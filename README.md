@@ -9,7 +9,7 @@ YT-DLP Studio is a desktop app for Windows and Linux that puts a graphical inter
 
 yt-dlp is a command-line tool. YT-DLP Studio lets you use it without the command line: paste a URL, pick a quality and download. It downloads video and audio from YouTube, Instagram, TikTok, Facebook, X and many more sites.
 
-YT-DLP Studio is part of [NXTools](https://nx1xlab.dev/nxtools), a collection of tools by NX1X. Project website: [studio.nx1xlab.dev](https://studio.nx1xlab.dev).
+YT-DLP Studio is part of [NXTools](https://nx1xlab.dev/nxtools), a collection of tools by NX1X. Project website: [studio.nx1xlab.dev](https://studio.nx1xlab.dev). Listed on [WhatAreYouBuilding.AI](https://whatareyoubuilding.ai/product/IE6FUWveRw9pSsRPkKv2).
 
 ## Contents
 
