@@ -714,3 +714,77 @@ def test_messages_exist_in_both_languages():
         assert text != english[key]
         assert "\u2014" not in text
         assert "\u2013" not in text
+
+
+# ----- strip_links and the template field pattern: no slow patterns -----
+
+
+def test_strip_links_matches_the_old_regex_on_tricky_input():
+    import re
+
+    from src.backend.twitter_photos import strip_links
+
+    old = re.compile(r"\s+(https?://[^ ]+)")
+    cases = [
+        "",
+        "plain text",
+        "text https://t.co/abc",
+        "text   https://t.co/abc more",
+        "a http://x b https://y c",
+        "a https://",
+        "a https:// b",
+        "a http://\tb",
+        "a\thttps://t.co/x\tb",
+        "a https://t.co/x\thttps://t.co/y",
+        "a https://t.co/x\t https://t.co/y z",
+        "https://start.example",
+        " https://start.example",
+        "a   https://t.co/x",
+        "a httpsx://t.co/x",
+        "a ftp://t.co/x",
+    ]
+    for text in cases:
+        assert strip_links(text) == old.sub("", text), repr(text)
+
+
+def test_strip_links_is_fast_on_a_long_run_of_white_space():
+    import time
+
+    from src.backend.twitter_photos import strip_links
+
+    text = "a" + " " * 200_000 + "b"
+    started = time.perf_counter()
+    assert strip_links(text) == text
+    assert time.perf_counter() - started < 1.0
+
+
+def test_field_pattern_is_fast_on_a_long_run_of_zeros():
+    import time
+
+    from src.backend.download_preferences import _FIELD_RE
+
+    text = "%(title)" + "0" * 100_000 + "!"
+    started = time.perf_counter()
+    assert _FIELD_RE.search(text) is None
+    assert time.perf_counter() - started < 1.0
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("%(title)s", "s"),
+        ("%(title)05d", "05d"),
+        ("%(title)-10s", "-10s"),
+        ("%(title)00s", "00s"),
+        ("%(title)010.3f", "010.3f"),
+        ("%(title)+ #0s", "+ #0s"),
+        ("%(title)5 s", None),
+        ("%(title)5-s", None),
+        ("%(title)0", None),
+    ],
+)
+def test_field_pattern_accepts_flags_then_width(text, expected):
+    from src.backend.download_preferences import _FIELD_RE
+
+    match = _FIELD_RE.fullmatch(text)
+    assert (match.group("conv") if match else None) == expected

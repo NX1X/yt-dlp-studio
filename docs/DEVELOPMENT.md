@@ -381,7 +381,7 @@ The `winget` job in `.github/workflows/release.yml` runs after each release. It 
 
 One-time setup for the maintainer:
 
-1. Wait until the new-package PR (microsoft/winget-pkgs#467730) is merged. Before that, `wingetcreate update` cannot work.
+1. Wait until the new-package PR (microsoft/winget-pkgs#491937) is merged. Before that, `wingetcreate update` cannot work.
 2. Open GitHub, Settings, Developer settings, Personal access tokens, Tokens (classic).
 3. Create a classic token. Select only the `public_repo` scope. Set an expiry date and note it.
 4. Open the repository, Settings, Secrets and variables, Actions.
@@ -390,6 +390,8 @@ One-time setup for the maintainer:
 `wingetcreate` forks `winget-pkgs` into the account that owns the token and opens the PR from that account. A winget moderator reviews the PR. The job gets no repository write access.
 
 To re-submit a version, run the Release workflow by hand (Actions, Release YT-DLP Studio, Run workflow). Enter the version in the `version` input, for example `0.5.0`.
+
+To stop the automatic submit after a release, set the repository variable `WINGET_AUTO_SUBMIT` to `false` (Settings, Secrets and variables, Actions, Variables). The job then skips with a notice. A manual run with a `version` still submits. To turn the automatic submit on again, delete the variable or set it to `true`.
 
 ## Update the vendored yt-dlp
 

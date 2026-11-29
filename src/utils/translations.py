@@ -7,6 +7,8 @@ Includes RTL (Right-to-Left) support for Hebrew.
 
 import json
 import locale
+import os
+import sys
 from pathlib import Path
 
 from ..utils.constants import APP_DATA_DIR
@@ -14,6 +16,41 @@ from ..utils.file_formats import LANGUAGE_FORMAT, load_json_file, save_json_file
 from ..utils.logger import get_logger
 
 logger = get_logger()
+
+
+def _windows_ui_locale() -> str | None:
+    """Return the Windows user locale as a locale name like "he_IL", or None."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+
+    lcid = ctypes.windll.kernel32.GetUserDefaultLCID()
+    name = locale.windows_locale.get(lcid)
+    return name or None
+
+
+def _system_locale_name() -> str | None:
+    """
+    Return the system locale name such as "he_IL", or None if there is none.
+
+    Replaces ``locale.getdefaultlocale()``, which Python 3.15 removes. Looks at
+    the LC_ALL, LC_CTYPE, LANG and LANGUAGE variables first, then at the
+    process locale, then (on Windows only) at the user locale.
+    """
+    for var in ("LC_ALL", "LC_CTYPE", "LANG", "LANGUAGE"):
+        value = os.environ.get(var, "")
+        if var == "LANGUAGE":
+            value = value.split(":")[0]
+        value = value.split(".")[0].split("@")[0]
+        if value and value not in ("C", "POSIX"):
+            return value
+    try:
+        name = locale.getlocale()[0]
+    except (ValueError, TypeError):
+        name = None
+    if name and name not in ("C", "POSIX"):
+        return name
+    return _windows_ui_locale()
 
 
 # Translation dictionaries
@@ -756,6 +793,8 @@ TRANSLATIONS = {
         "log_added_videos_subs_one": "Added 1 video to queue (subtitles: {langs})",
         "log_fetching_subs": "Fetching available subtitles for: {url}",
         "log_no_subs_found": "No subtitles found for this video",
+        "log_subs_none_available": "This video has no subtitles in any language. No subtitle file was saved.",
+        "log_subs_languages_missing": "These subtitle languages are not available for this video: {langs}",
         "log_selected_subs": "Selected {count} subtitle languages: {langs}",
         "log_selected_subs_one": "Selected 1 subtitle language: {langs}",
         "log_no_subs_selected": "No subtitles selected",
@@ -1591,6 +1630,8 @@ TRANSLATIONS = {
         "log_added_videos_subs_one": "נוסף סרטון אחד לתור (כתוביות: {langs})",
         "log_fetching_subs": "מביא כתוביות זמינות עבור: {url}",
         "log_no_subs_found": "לא נמצאו כתוביות לסרטון הזה",
+        "log_subs_none_available": "לסרטון הזה אין כתוביות באף שפה. לא נשמר קובץ כתוביות.",
+        "log_subs_languages_missing": "שפות הכתוביות האלה אינן זמינות לסרטון הזה: {langs}",
         "log_selected_subs": "נבחרו {count} שפות כתוביות: {langs}",
         "log_selected_subs_one": "נבחרה שפת כתוביות אחת: {langs}",
         "log_no_subs_selected": "לא נבחרו כתוביות",
@@ -1890,7 +1931,7 @@ class TranslationManager:
         # Fall back to system locale detection
         try:
             # Get system locale
-            system_locale = locale.getdefaultlocale()[0]
+            system_locale = _system_locale_name()
 
             if system_locale:
                 lang_code = system_locale.split("_")[0].lower()

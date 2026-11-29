@@ -313,7 +313,6 @@ YT-DLP Studio is built on these open-source projects:
 - [PySide6 / Qt 6](https://www.qt.io/qt-for-python): the GUI framework (LGPL).
 - [Python](https://www.python.org/): the programming language (PSF License).
 - [PyInstaller](https://pyinstaller.org/): builds the executables (GPL).
-- [UPX](https://upx.github.io/): compresses the executables (GPL).
 
 Thanks to all contributors and users.
 

@@ -852,9 +852,20 @@ jobs:
         INPUT_VERSION: ${{ inputs.version }}
         TAG_VERSION: ${{ needs.check-version.outputs.version }}
         HAS_TOKEN: ${{ secrets.WINGET_TOKEN != '' }}
+        # Repository variable. "false" stops the automatic submit after a
+        # release (decided 2026-11-29: wait for Microsoft to accept the first
+        # package before any update is sent). A manual run with a version
+        # still submits.
+        AUTO_SUBMIT: ${{ vars.WINGET_AUTO_SUBMIT }}
+        EVENT_NAME: ${{ github.event_name }}
         GH_TOKEN: ${{ github.token }}
       run: |
         $ErrorActionPreference = 'Stop'
+        if ($env:EVENT_NAME -ne 'workflow_dispatch' -and $env:AUTO_SUBMIT -eq 'false') {
+          Write-Host "::notice::skip: automatic winget submit is off (repository variable WINGET_AUTO_SUBMIT=false)"
+          "run=false" >> $env:GITHUB_OUTPUT
+          exit 0
+        }
         $version = if ($env:INPUT_VERSION) { $env:INPUT_VERSION } else { $env:TAG_VERSION }
         $version = $version.TrimStart('v')
         if ($version -notmatch '^\d+\.\d+\.\d+$') {
