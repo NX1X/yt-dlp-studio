@@ -7,6 +7,8 @@ Includes RTL (Right-to-Left) support for Hebrew.
 
 import json
 import locale
+import os
+import sys
 from pathlib import Path
 
 from ..utils.constants import APP_DATA_DIR
@@ -14,6 +16,41 @@ from ..utils.file_formats import LANGUAGE_FORMAT, load_json_file, save_json_file
 from ..utils.logger import get_logger
 
 logger = get_logger()
+
+
+def _windows_ui_locale() -> str | None:
+    """Return the Windows user locale as a locale name like "he_IL", or None."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+
+    lcid = ctypes.windll.kernel32.GetUserDefaultLCID()
+    name = locale.windows_locale.get(lcid)
+    return name or None
+
+
+def _system_locale_name() -> str | None:
+    """
+    Return the system locale name such as "he_IL", or None if there is none.
+
+    Replaces ``locale.getdefaultlocale()``, which Python 3.15 removes. Looks at
+    the LC_ALL, LC_CTYPE, LANG and LANGUAGE variables first, then at the
+    process locale, then (on Windows only) at the user locale.
+    """
+    for var in ("LC_ALL", "LC_CTYPE", "LANG", "LANGUAGE"):
+        value = os.environ.get(var, "")
+        if var == "LANGUAGE":
+            value = value.split(":")[0]
+        value = value.split(".")[0].split("@")[0]
+        if value and value not in ("C", "POSIX"):
+            return value
+    try:
+        name = locale.getlocale()[0]
+    except (ValueError, TypeError):
+        name = None
+    if name and name not in ("C", "POSIX"):
+        return name
+    return _windows_ui_locale()
 
 
 # Translation dictionaries
@@ -1894,7 +1931,7 @@ class TranslationManager:
         # Fall back to system locale detection
         try:
             # Get system locale
-            system_locale = locale.getdefaultlocale()[0]
+            system_locale = _system_locale_name()
 
             if system_locale:
                 lang_code = system_locale.split("_")[0].lower()

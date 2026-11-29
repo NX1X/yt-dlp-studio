@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A thumbnail that a site refuses no longer writes an error trace to the log.** When a site answers the thumbnail request of the Video Info dialog with an error (for example HTTP 403 from ynet), the log now has one warning line with the reason, such as `Thumbnail not loaded: HTTP 403 Forbidden`. The dialog still shows "Failed to load thumbnail", and the download works as before. Other unexpected errors still log the full trace.
 - Two text patterns (the X post title cleaner and the file name template check) could get very slow on a long run of spaces or zeros. They now run in one pass.
 - The X photo extractor is split into smaller functions. Behavior is the same.
+- **TikTok short links.** Links on `vt.tiktok.com` now count as the tested TikTok site, like `vm.tiktok.com`.
+- **Python 3.15.** The app no longer uses `locale.getdefaultlocale`, which Python 3.15 removes. It finds the system language from the locale variables, the process locale and, on Windows, the user locale.
 
 ---
 

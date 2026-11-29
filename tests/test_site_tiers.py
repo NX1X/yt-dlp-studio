@@ -20,6 +20,7 @@ TESTED_URLS = [
     ("https://www.tiktok.com/@user/video/123", "TikTok"),
     ("https://tiktok.com/@user/video/123", "TikTok"),
     ("https://vm.tiktok.com/ZMabc/", "TikTok"),
+    ("https://vt.tiktok.com/ZSabc/", "TikTok"),
     ("https://www.facebook.com/watch/?v=123", "Facebook"),
     ("https://facebook.com/user/videos/123", "Facebook"),
     ("https://m.facebook.com/watch/?v=123", "Facebook"),
