@@ -1,6 +1,6 @@
-# YT-DLP Studio v1.0.0 - Release Notes
+# YT-DLP Studio v1.1.0 - Release Notes
 
-**Release Date:** 2026-11-28
+**Release Date:** 2026-11-29
 **Status:** Stable
 
 > This file describes the **current release**. For full per-version history, see [CHANGELOG.md](CHANGELOG.md). For planned future work, see [ROADMAP.md](ROADMAP.md).
@@ -13,11 +13,31 @@
 
 A user-friendly desktop GUI for [yt-dlp](https://github.com/yt-dlp/yt-dlp) - download video and audio from YouTube, Instagram, TikTok, Facebook, X and many more sites without touching the command line.
 
-Version 1.0.0 is the **first stable release**. The feature set is frozen, and the settings, history and queue file formats stay compatible from here on. From now on the project is in maintenance mode: updates of the yt-dlp engine and dependencies, security fixes and fixes for sites.
+Version 1.0.0 was the **first stable release**, and 1.1.0 is a maintenance release with fixes and small improvements. The settings, history and queue file formats stay compatible. The project is in maintenance mode: updates of the yt-dlp engine and dependencies, security fixes and fixes for sites.
 
 ---
 
-## What's new in v1.0.0
+## What's new in v1.1.0
+
+**A maintenance release: fixes and small improvements.**
+
+- **A notice for missing subtitles.** If you ask for subtitles and the video has none, or lacks some of the languages, the Activity log now says so, in English and Hebrew.
+- **TikTok short links** (`vt.tiktok.com`) now count as the tested TikTok site.
+- **Quieter log:** when a site refuses the preview thumbnail, the log has one warning line instead of a long error trace. The download is not affected.
+- **Faster text checks:** two text patterns could get very slow on unusual input. They now run in one pass.
+- **Ready for Python 3.15:** the app finds the system language without a function that Python 3.15 removes.
+- **Builds:** the build files no longer ask for UPX compression. No release was ever compressed, so the files do not change.
+- **More tests** for the update dialog and the Settings tab.
+
+Not in this release: the Windows EXE is not code-signed, so SmartScreen may warn ("More info", then "Run anyway"). Every release lists a SHA-256 for each file. The winget package waits for Microsoft's review; 1.1.0 is not sent to winget before that.
+
+Tested on Windows 11. Windows 10 should work but is not tested.
+
+Full detail is in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## What was new in v1.0.0
 
 **The first stable release.**
 
@@ -29,12 +49,6 @@ Version 1.0.0 is the **first stable release**. The feature set is frozen, and th
   - Batch links ask about duplicates once, for all of them.
 - **Qt 6.12**, through the smaller PySide6-Essentials package.
 - **Translations:** any language can be added with a spreadsheet; see docs/TRANSLATING.md. Help with new languages is welcome.
-
-Not in this release: the Windows EXE is not code-signed, so SmartScreen may warn ("More info", then "Run anyway"). Every release lists a SHA-256 for each file and has a build provenance attestation. The winget package waits for Microsoft's review.
-
-Tested on Windows 11. Windows 10 should work but is not tested.
-
-Full detail is in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -178,13 +192,15 @@ macOS support is on the roadmap (see [ROADMAP.md](ROADMAP.md)).
 
 ---
 
-## Known Beta Limitations
+## Known Limitations
 
-- Some UI options could be more discoverable
-- Resume of interrupted downloads is not yet supported
-- macOS build not yet available
+- The Windows EXE is not code-signed, so SmartScreen may warn.
+- Cookies come from Firefox only. Chrome, Edge and Brave encrypt their cookies in a way that yt-dlp cannot read on Windows.
+- Photo posts download from Instagram and X only. Facebook photo posts are not supported, and a TikTok photo slideshow gives only its audio.
+- Five sites are tested before every release: YouTube, Instagram, TikTok, Facebook and X. Every other site that yt-dlp supports is experimental.
+- There is no macOS build.
 
-If you hit something unexpected, please open an [issue](https://github.com/NX1X/yt-dlp-studio/issues) - feedback shapes the path to v1.0.0.
+If you hit something unexpected, please open an [issue](https://github.com/NX1X/yt-dlp-studio/issues).
 
 ---
 
