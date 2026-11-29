@@ -112,6 +112,6 @@ echo "Smoke test passed: the frozen binary launched and initialized."
 
 # 7. AppImage, .deb and .rpm, then the end-to-end package test.
 version="${VERSION:-$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/__init__.py)}"
-test -n "${version}"
+[[ -n "${version}" ]]
 bash packaging/linux/build_packages.sh "${version}" dist/yt-dlp-studio dist/packages
 bash scripts/test_linux_packages.sh dist/yt-dlp-studio dist/packages

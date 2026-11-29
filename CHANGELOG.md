@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The builds no longer ask for UPX.** `upx=True` in `packaging/build.spec` and `packaging/build_linux.spec` had no effect, because the CI runners have no UPX, so no release was ever UPX-compressed. Both specs now say `upx=False`, so a build machine that has UPX installed gives the same files as CI. UPX-packed EXEs also trigger more antivirus false positives. The UPX credit is gone from the README and the About tab.
 - **The automatic winget submit can be turned off.** When the repository variable `WINGET_AUTO_SUBMIT` is `false`, the `winget` job in `release.yml` skips with a notice after a release. A manual run of the Release workflow with a `version` still submits. It is off for 1.1.0, until Microsoft accepts the first package (microsoft/winget-pkgs#491937).
 - **Renovate now tracks the Linux build image.** The `ubuntu:22.04` image of the Linux build (the `UBUNTU_IMAGE` env in `build.yml` and `release.yml`) gets digest updates, so security fixes in the image arrive. A rule keeps the tag at 22.04: a newer Ubuntu would raise the glibc 2.35 floor of the Linux packages.
+- **More tests for the update dialog and the Settings tab.** New test files cover the update dialog (threads, skip, download confirmation, progress, each platform path and the error boxes) and the Settings tab (save, folder check, language notice, reset, manual update check, theme). No app behavior changes.
+- **Cleaner translation scripts.** `scripts/i18n_audit.py` and `scripts/i18n_import.py` are split into smaller functions with the same behavior, and `--new` import has tests. `scripts/ci_build_linux.sh` uses `[[ ... ]]`.
 
 ### Fixed
 
