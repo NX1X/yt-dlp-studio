@@ -20,6 +20,7 @@ from ..utils.translations import tr
 from .download_options import DownloadOptions, build_ydl_opts, mask_proxy_url, redact_ydl_opts
 from .download_preferences import DownloadPreferences, explain_download_error, get_download_preferences
 from .side_files import iter_downloads, write_side_files
+from .subtitle_report import subtitle_notices
 from .twitter_photos import make_twitter_photo_ie
 
 logger = get_logger()
@@ -587,6 +588,7 @@ class YtDlpWrapper:
         self,
         progress_callback: Callable[[dict[str, Any]], None] | None = None,
         preferences: DownloadPreferences | None = None,
+        log_callback: Callable[[str], None] | None = None,
     ):
         """
         Initialize YtDlpWrapper.
@@ -596,8 +598,12 @@ class YtDlpWrapper:
                               Receives dict with progress data from yt-dlp
             preferences: Proxy and cookie settings for the info and subtitle
                 look-ups. None reads the current ones at each call.
+            log_callback: Function that gets a short message for the user's
+                Activity log (for example, a subtitle language that the
+                video does not have).
         """
         self.progress_callback = progress_callback
+        self._log_callback = log_callback
         self._preferences = preferences
         self._download_cancelled = False
         self._last_error = None
@@ -1085,6 +1091,7 @@ class YtDlpWrapper:
                 return False
 
             output_files = _require_output_files(info_dict, log_bridge, use_warning=supports_photo_posts(options.url))
+            self._report_missing_subtitles(options, info_dict)
             write_side_files(
                 info_dict,
                 metadata=options.download_metadata,
@@ -1093,6 +1100,33 @@ class YtDlpWrapper:
             )
             self._record_success(output_files, info_dict)
             return True
+
+    def _tell_user(self, message: str) -> None:
+        """Send a message to the Activity log, if the caller gave a callback."""
+        logger.info(message)
+        if self._log_callback:
+            try:
+                self._log_callback(message)
+            except Exception:
+                logger.exception("Error in log callback")
+
+    def _report_missing_subtitles(self, options: DownloadOptions, info_dict: dict[str, Any] | None) -> None:
+        """Tell the user when a requested subtitle language is not available.
+
+        yt-dlp skips such a language and logs it at DEBUG only.
+        """
+        if not options.download_subtitles:
+            return
+        try:
+            notices = subtitle_notices(info_dict, options.subtitle_language_list)
+        except Exception:
+            logger.debug("Could not check the subtitle languages", exc_info=True)
+            return
+        for kind, languages in notices:
+            if kind == "none":
+                self._tell_user(tr("log_subs_none_available"))
+            else:
+                self._tell_user(tr("log_subs_languages_missing", langs=", ".join(languages)))
 
     def _record_success(self, output_files: list[str], info_dict: dict[str, Any]) -> None:
         """Store the result of a finished download."""

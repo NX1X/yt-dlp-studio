@@ -20,10 +20,45 @@ vendored engine on ``sys.path``, and it does that before it calls this.
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 _ie_class: type | None = None
+
+# A link that follows white space, up to the next plain space.
+_LINK_START = ("http://", "https://")
+
+
+def strip_links(text: str) -> str:
+    """Remove each ``<white space>http(s)://<non-space characters>`` run.
+
+    This does what ``re.sub(r"\\s+(https?://[^ ]+)", "", text)`` does, in one
+    pass. That pattern is slow on a long run of white space with no link
+    behind it, because it retries at every position of the run. Here a failed
+    run is skipped as a whole.
+    """
+    out: list[str] = []
+    n = len(text)
+    pos = 0  # start of the text not yet copied
+    i = 0
+    while i < n:
+        if not text[i].isspace():
+            i += 1
+            continue
+        j = i
+        while j < n and text[j].isspace():
+            j += 1
+        if text.startswith(_LINK_START, j):
+            body = j + (7 if text.startswith("http://", j) else 8)
+            end = body
+            while end < n and text[end] != " ":
+                end += 1
+            if end > body:
+                out.append(text[pos:i])
+                pos = i = end
+                continue
+        i = j
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def make_twitter_photo_ie() -> type:
@@ -36,16 +71,7 @@ def make_twitter_photo_ie() -> type:
 
 def _build_ie_class() -> type:
     from yt_dlp.extractor.twitter import TwitterIE
-    from yt_dlp.utils import (
-        ExtractorError,
-        format_field,
-        int_or_none,
-        str_or_none,
-        traverse_obj,
-        truncate_string,
-        unified_timestamp,
-        update_url_query,
-    )
+    from yt_dlp.utils import ExtractorError, traverse_obj
 
     class TwitterPhotoIE(TwitterIE):
         """``TwitterIE`` that adds the photos of a post as image entries."""
@@ -87,29 +113,36 @@ def _build_ie_class() -> type:
             if not photos:
                 return super()._real_extract(url)
 
-            info = self._post_info(twid, status)
+            info = _post_info(twid, status)
             if selected_index and not self._yes_playlist(
                 twid, selected_index, video_label="URL-specified media number"
             ):
-                desired = media[int(selected_index) - 1] if 0 < int(selected_index) <= len(media) else None
-                if desired is None:
-                    raise ExtractorError(f"Media #{selected_index} is unavailable", expected=True)
-                if desired.get("type") == "photo":
-                    return self._photo_entry(info, twid, desired)
-                return super()._real_extract(url)
+                return self._extract_selected(url, twid, selected_index, media, info)
 
             others = [m for m in media if m.get("type") != "photo"]
-            base = None
-            if others or status.get("card"):
-                try:
-                    base = super()._real_extract(url)
-                except ExtractorError:
-                    base = None  # photos only
+            base = self._extract_base(url) if (others or status.get("card")) else None
             entries = self._entries_of(base)
-            photo_entries = [self._photo_entry(info, twid, m) for m in photos]
+            photo_entries = [_photo_entry(info, twid, m) for m in photos]
             if not entries and len(photo_entries) == 1:
                 return photo_entries[0]
             return self._merge(info, base, entries, photo_entries)
+
+        def _extract_selected(self, url, twid, selected_index, media, info):
+            """The URL names one media item (``/photo/2``): return just that one."""
+            number = int(selected_index)
+            desired = media[number - 1] if 0 < number <= len(media) else None
+            if desired is None:
+                raise ExtractorError(f"Media #{selected_index} is unavailable", expected=True)
+            if desired.get("type") == "photo":
+                return _photo_entry(info, twid, desired)
+            return super()._real_extract(url)
+
+        def _extract_base(self, url):
+            """The engine's own result (videos, cards), or None for photos only."""
+            try:
+                return super()._real_extract(url)
+            except ExtractorError:
+                return None
 
         @staticmethod
         def _entries_of(result):
@@ -127,53 +160,55 @@ def _build_ie_class() -> type:
                 entry["title"] = f"{entry['title']} #{number}"
             return self.playlist_result([*entries, *photo_entries], **info)
 
-        def _post_info(self, twid, status):
-            """The fields every entry of the post shares (as the engine builds them)."""
-            title = description = (
-                traverse_obj(status, (("full_text", "text"), {lambda x: x.replace("\n", " ")}), get_all=False) or ""
-            )
-            title = truncate_string(self._strip_links(title), left=72)
-            user = status.get("user") or {}
-            uploader = user.get("name")
-            if uploader:
-                title = f"{uploader} - {title}"
-            uploader_id = user.get("screen_name")
-            return {
-                "id": twid,
-                "title": title,
-                "description": description,
-                "uploader": uploader,
-                "timestamp": unified_timestamp(status.get("created_at")),
-                "channel_id": str_or_none(status.get("user_id_str")) or str_or_none(user.get("id_str")),
-                "uploader_id": uploader_id,
-                "uploader_url": format_field(uploader_id, None, "https://twitter.com/%s"),
-                "view_count": int_or_none(status.get("view_count")),
-                "like_count": int_or_none(status.get("favorite_count")),
-                "repost_count": int_or_none(status.get("retweet_count")),
-                "comment_count": int_or_none(status.get("reply_count")),
-                "age_limit": 18 if status.get("possibly_sensitive") else 0,
-                "tags": traverse_obj(status, ("entities", "hashtags", ..., "text")),
-            }
-
-        @staticmethod
-        def _strip_links(text):
-            # Drop 'https://t.co/...' links from file names, as the engine does.
-            return re.sub(r"\s+(https?://[^ ]+)", "", text)
-
-        def _photo_entry(self, info, twid, media):
-            media_id = traverse_obj(media, "id_str", "id", expected_type=str_or_none) or twid
-            media_url = media.get("media_url_https") or media.get("media_url")
-            size = media.get("original_info") or {}
-            thumbnails = []
-            if media_url:
-                thumbnails.append(
-                    {
-                        "id": "orig",
-                        "url": update_url_query(media_url, {"name": "orig"}),
-                        "width": int_or_none(size.get("width") or size.get("w")),
-                        "height": int_or_none(size.get("height") or size.get("h")),
-                    }
-                )
-            return {**info, "id": media_id, "display_id": twid, "formats": [], "thumbnails": thumbnails}
-
     return TwitterPhotoIE
+
+
+def _post_info(twid, status):
+    """The fields every entry of the post shares (as the engine builds them)."""
+    from yt_dlp.utils import format_field, int_or_none, str_or_none, traverse_obj, truncate_string, unified_timestamp
+
+    title = description = (
+        traverse_obj(status, (("full_text", "text"), {lambda x: x.replace("\n", " ")}), get_all=False) or ""
+    )
+    # Drop 'https://t.co/...' links from file names, as the engine does.
+    title = truncate_string(strip_links(title), left=72)
+    user = status.get("user") or {}
+    uploader = user.get("name")
+    if uploader:
+        title = f"{uploader} - {title}"
+    uploader_id = user.get("screen_name")
+    return {
+        "id": twid,
+        "title": title,
+        "description": description,
+        "uploader": uploader,
+        "timestamp": unified_timestamp(status.get("created_at")),
+        "channel_id": str_or_none(status.get("user_id_str")) or str_or_none(user.get("id_str")),
+        "uploader_id": uploader_id,
+        "uploader_url": format_field(uploader_id, None, "https://twitter.com/%s"),
+        "view_count": int_or_none(status.get("view_count")),
+        "like_count": int_or_none(status.get("favorite_count")),
+        "repost_count": int_or_none(status.get("retweet_count")),
+        "comment_count": int_or_none(status.get("reply_count")),
+        "age_limit": 18 if status.get("possibly_sensitive") else 0,
+        "tags": traverse_obj(status, ("entities", "hashtags", ..., "text")),
+    }
+
+
+def _photo_entry(info, twid, media):
+    from yt_dlp.utils import int_or_none, str_or_none, traverse_obj, update_url_query
+
+    media_id = traverse_obj(media, "id_str", "id", expected_type=str_or_none) or twid
+    media_url = media.get("media_url_https") or media.get("media_url")
+    size = media.get("original_info") or {}
+    thumbnails = []
+    if media_url:
+        thumbnails.append(
+            {
+                "id": "orig",
+                "url": update_url_query(media_url, {"name": "orig"}),
+                "width": int_or_none(size.get("width") or size.get("w")),
+                "height": int_or_none(size.get("height") or size.get("h")),
+            }
+        )
+    return {**info, "id": media_id, "display_id": twid, "formats": [], "thumbnails": thumbnails}

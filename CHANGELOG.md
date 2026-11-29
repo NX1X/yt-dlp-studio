@@ -16,7 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Added
+
+- **A notice for missing subtitles.** If you ask for subtitles and the video has none, or lacks some of the languages, the Activity log now says so (in English and Hebrew). Before, yt-dlp skipped them without a word.
+
+### Fixed
+
+- Two text patterns (the X post title cleaner and the file name template check) could get very slow on a long run of spaces or zeros. They now run in one pass.
+- The X photo extractor is split into smaller functions. Behavior is the same.
 
 ---
 
