@@ -729,6 +729,8 @@ log_added_videos_subs,Added {count} videos to queue (subtitles: {langs}),,missin
 log_added_videos_subs_one,Added 1 video to queue (subtitles: {langs}),,missing
 log_fetching_subs,Fetching available subtitles for: {url},,missing
 log_no_subs_found,No subtitles found for this video,,missing
+log_subs_none_available,This video has no subtitles in any language. No subtitle file was saved.,,missing
+log_subs_languages_missing,These subtitle languages are not available for this video: {langs},,missing
 log_selected_subs,Selected {count} subtitle languages: {langs},,missing
 log_selected_subs_one,Selected 1 subtitle language: {langs},,missing
 log_no_subs_selected,No subtitles selected,,missing
