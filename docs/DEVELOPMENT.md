@@ -391,6 +391,8 @@ One-time setup for the maintainer:
 
 To re-submit a version, run the Release workflow by hand (Actions, Release YT-DLP Studio, Run workflow). Enter the version in the `version` input, for example `0.5.0`.
 
+To stop the automatic submit after a release, set the repository variable `WINGET_AUTO_SUBMIT` to `false` (Settings, Secrets and variables, Actions, Variables). The job then skips with a notice. A manual run with a `version` still submits. To turn the automatic submit on again, delete the variable or set it to `true`.
+
 ## Update the vendored yt-dlp
 
 Use the **Bump yt-dlp engine** workflow (`.github/workflows/bump-yt-dlp-engine.yml`). Start it by hand from the Actions tab. It:
