@@ -222,6 +222,17 @@ class Finding:
     key: str
 
 
+def _joined_text(node: ast.JoinedStr) -> str:
+    return "".join(str(v.value) if isinstance(v, ast.Constant) else _PLACEHOLDER for v in node.values)
+
+
+def _binop_text(node: ast.BinOp) -> str | None:
+    left, right = _literal_text(node.left), _literal_text(node.right)
+    if left is None and right is None:
+        return None
+    return (left if left is not None else _PLACEHOLDER) + (right if right is not None else _PLACEHOLDER)
+
+
 def _literal_text(node: ast.AST) -> str | None:
     """Return the English text of an untranslated literal expression.
 
@@ -231,12 +242,9 @@ def _literal_text(node: ast.AST) -> str | None:
     if isinstance(node, ast.Constant):
         return node.value if isinstance(node.value, str) else None
     if isinstance(node, ast.JoinedStr):
-        return "".join(str(v.value) if isinstance(v, ast.Constant) else _PLACEHOLDER for v in node.values)
+        return _joined_text(node)
     if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Mod)):
-        left, right = _literal_text(node.left), _literal_text(node.right)
-        if left is None and right is None:
-            return None
-        return (left if left is not None else _PLACEHOLDER) + (right if right is not None else _PLACEHOLDER)
+        return _binop_text(node)
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "format":
         return _literal_text(node.func.value)
     return None
@@ -364,15 +372,8 @@ class _Visitor(ast.NodeVisitor):
                     self.report(child, f"{node.name}()", child.value)
         self.generic_visit(node)
 
-    def visit_Call(self, node: ast.Call) -> None:
-        name = _call_name(node.func)
+    def _check_sink(self, node: ast.Call, name: str, short: str, receiver: str) -> None:
         is_attr = isinstance(node.func, ast.Attribute)
-        short = node.func.attr if is_attr else name
-        receiver = _receiver_name(node.func) if is_attr else ""
-        if short == "tr":
-            return  # translated: do not look inside
-        if receiver in {"logger", "logging"}:
-            return  # the log file stays English
         if name in STATIC_DIALOGS:
             self._check_args(node, name, STATIC_DIALOGS[name])
         elif name in CONSTRUCTOR_SINKS:
@@ -383,31 +384,52 @@ class _Visitor(ast.NodeVisitor):
         elif short in METHOD_SINKS and (is_attr or short == "show_status"):
             if short != "append" or receiver in LOG_RECEIVERS:
                 self._check_args(node, short, METHOD_SINKS[short])
+
+    def visit_Call(self, node: ast.Call) -> None:
+        name = _call_name(node.func)
+        is_attr = isinstance(node.func, ast.Attribute)
+        short = node.func.attr if is_attr else name
+        receiver = _receiver_name(node.func) if is_attr else ""
+        if short == "tr":
+            return  # translated: do not look inside
+        if receiver in {"logger", "logging"}:
+            return  # the log file stays English
+        self._check_sink(node, name, short, receiver)
         self.generic_visit(node)
+
+
+_LOOKUP_CALLS = {"lower", "startswith", "endswith", "get", "split", "replace", "join", "getattr"}
+
+
+def _constant_ids(node: ast.AST) -> set[int]:
+    return {id(n) for n in ast.walk(node) if isinstance(n, ast.Constant)}
+
+
+def _call_skip_ids(node: ast.Call) -> set[int]:
+    """Literals of a call that are not text: ``tr()``, logger calls and lookups."""
+    short = node.func.attr if isinstance(node.func, ast.Attribute) else _call_name(node.func)
+    receiver = _receiver_name(node.func) if isinstance(node.func, ast.Attribute) else ""
+    if short == "tr" or receiver in {"logger", "logging"}:
+        return _constant_ids(node)
+    skip: set[int] = set()
+    if short in _LOOKUP_CALLS:
+        for arg in node.args:
+            skip |= _constant_ids(arg)
+    return skip
 
 
 def _skip_ids(scope: ast.AST) -> set[int]:
     """Ids of the literals in ``scope`` that are not text for the user."""
     skip = set(_docstring_ids(scope))
-
-    def skip_all(node: ast.AST) -> None:
-        skip.update(id(n) for n in ast.walk(node) if isinstance(n, ast.Constant))
-
     for node in ast.walk(scope):
         if isinstance(node, ast.Call):
-            short = node.func.attr if isinstance(node.func, ast.Attribute) else _call_name(node.func)
-            receiver = _receiver_name(node.func) if isinstance(node.func, ast.Attribute) else ""
-            if short == "tr" or receiver in {"logger", "logging"}:
-                skip_all(node)
-            elif short in {"lower", "startswith", "endswith", "get", "split", "replace", "join", "getattr"}:
-                for arg in node.args:
-                    skip_all(arg)
+            skip |= _call_skip_ids(node)
         elif isinstance(node, (ast.Compare, ast.Raise, ast.Assert)):
-            skip_all(node)
+            skip |= _constant_ids(node)
         elif isinstance(node, ast.Dict):
             for key in node.keys:
                 if key is not None:
-                    skip_all(key)
+                    skip |= _constant_ids(key)
     return skip
 
 

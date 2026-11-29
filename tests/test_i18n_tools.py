@@ -210,6 +210,53 @@ class TestRefusals:
         assert i18n_import.main(["--csv", str(exported), "--translations", str(copy)]) == 0
 
 
+class TestNewLanguage:
+    """``--new`` adds a language block; ``main`` answers 0 on success and 1 on a refusal."""
+
+    @pytest.fixture
+    def sw_csv(self, tmp_path):
+        path = tmp_path / "sw.csv"
+        write_rows(path, [["key", "en", "sw"], ["tab_queue", "Queue", "Cola"]])
+        return path
+
+    def run(self, sw_csv, copy, *extra):
+        return i18n_import.main(["--csv", str(sw_csv), "--translations", str(copy), "--lang", "sw", "--new", *extra])
+
+    def test_dry_run_writes_nothing(self, sw_csv, copy, capsys):
+        before = copy.read_bytes()
+        code = self.run(sw_csv, copy, "--native-name", "Kiswahili", "--english-name", "Swahili", "--dry-run")
+        assert code == 0
+        assert copy.read_bytes() == before
+        assert "Dry run" in capsys.readouterr().out
+
+    def test_new_language_is_added_with_english_for_the_rest(self, sw_csv, copy):
+        code = self.run(sw_csv, copy, "--native-name", "Kiswahili", "--english-name", "Swahili")
+        assert code == 0
+        added = values(copy)["sw"]
+        assert added["tab_queue"] == "Cola"
+        assert added["tab_history"] == values(copy)["en"]["tab_history"]
+        assert set(added) == set(values(copy)["en"])
+
+    def test_language_that_exists_is_refused(self, sw_csv, copy, capsys):
+        write_rows(sw_csv, [["key", "en", "he"], ["tab_queue", "Queue", "התור"]])
+        before = copy.read_bytes()
+        code = i18n_import.main(["--csv", str(sw_csv), "--translations", str(copy), "--lang", "he", "--new"])
+        assert code == 1
+        assert copy.read_bytes() == before
+        assert "already" in capsys.readouterr().err
+
+    def test_missing_names_for_an_unlisted_code_are_refused(self, sw_csv, copy, capsys):
+        before = copy.read_bytes()
+        assert self.run(sw_csv, copy) == 1
+        assert copy.read_bytes() == before
+        assert "LANGUAGE_INFO" in capsys.readouterr().err
+
+    def test_english_cannot_be_imported_as_a_translation(self, sw_csv, copy, capsys):
+        code = i18n_import.main(["--csv", str(sw_csv), "--translations", str(copy), "--lang", "en"])
+        assert code == 1
+        assert "source language" in capsys.readouterr().err
+
+
 def test_the_csv_file_is_ignored_by_git():
     ignore = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert "translations.csv" in ignore

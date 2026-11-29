@@ -91,6 +91,25 @@ def _check_keys(rows: dict[str, dict[str, str]], data: dict) -> None:
         )
 
 
+def _plan_value(
+    data: dict, key: str, row: dict[str, str], code: str, update_en: bool
+) -> tuple[tuple[str, str, tuple[int, int, int, int], str] | None, str | None]:
+    """The change for one key and language, or the problem that blocks it. Both None when unchanged."""
+    current = data[code].get(key)
+    new_text = row["en"] if code == "en" else row["text"]
+    if current is None or new_text == current.text:
+        return None, None
+    if not new_text.strip():
+        return None, f"{key}: the {code} text is empty"
+    reference = row["en"] if update_en else data["en"][key].text
+    if placeholders(new_text, key) != placeholders(reference, key):
+        return None, (
+            f"{key}: {code} has the fields {sorted(placeholders(new_text, key))}, "
+            f"expected {sorted(placeholders(reference, key))}"
+        )
+    return (code, key, current.span, new_text), None
+
+
 def plan_changes(
     csv_path: Path, translations_path: Path = TRANSLATIONS_PATH, lang: str = "he", update_en: bool = False
 ) -> list[tuple[str, str, tuple[int, int, int, int], str]]:
@@ -112,21 +131,11 @@ def plan_changes(
     problems = []
     for key, row in rows.items():
         for code in languages:
-            current = data[code].get(key)
-            new_text = row["en"] if code == "en" else row["text"]
-            if current is None or new_text == current.text:
-                continue
-            if not new_text.strip():
-                problems.append(f"{key}: the {code} text is empty")
-                continue
-            reference = row["en"] if update_en else data["en"][key].text
-            if placeholders(new_text, key) != placeholders(reference, key):
-                problems.append(
-                    f"{key}: {code} has the fields {sorted(placeholders(new_text, key))}, "
-                    f"expected {sorted(placeholders(reference, key))}"
-                )
-                continue
-            changes.append((code, key, current.span, new_text))
+            change, problem = _plan_value(data, key, row, code, update_en)
+            if change:
+                changes.append(change)
+            if problem:
+                problems.append(problem)
     if problems:
         raise ImportProblem("Cannot import:\n  " + "\n  ".join(problems))
     return changes
@@ -199,7 +208,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.new:
-            return _import_new(args)
+            _import_new(args)
+            return 0
         changes = plan_changes(args.csv, args.translations, args.lang, args.update_en)
     except (ImportProblem, ValueError) as error:
         print(error, file=sys.stderr)
@@ -218,20 +228,19 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _import_new(args: argparse.Namespace) -> int:
+def _import_new(args: argparse.Namespace) -> None:
     lines, info_line = plan_new_language(
         args.csv, args.translations, args.lang, args.native_name, args.english_name, args.rtl
     )
     keys = len(lines) - 2
     if args.dry_run:
         print(f"Would add the language '{args.lang}' with {keys} keys. Dry run, nothing written.")
-        return 0
+        return
     # LANGUAGE_INFO is below TRANSLATIONS in the file, so it goes in first.
     if info_line:
         insert_lines(args.translations, dict_end_line(args.translations, "LANGUAGE_INFO"), [info_line])
     insert_lines(args.translations, dict_end_line(args.translations, "TRANSLATIONS"), lines)
     print(f"Added the language '{args.lang}' with {keys} keys to {args.translations}.")
-    return 0
 
 
 if __name__ == "__main__":

@@ -16,7 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Changed
+
+- **More tests for the update dialog and the Settings tab.** New test files cover the update dialog (threads, skip, download confirmation, progress, each platform path and the error boxes) and the Settings tab (save, folder check, language notice, reset, manual update check, theme). No app behavior changes.
+- **Cleaner translation scripts.** `scripts/i18n_audit.py` and `scripts/i18n_import.py` are split into smaller functions with the same behavior, and `--new` import has tests. `scripts/ci_build_linux.sh` uses `[[ ... ]]`.
 
 ---
 

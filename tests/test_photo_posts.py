@@ -631,7 +631,8 @@ def test_x_fixture_photos_only(monkeypatch):
         assert entry["uploader_id"] == "perrypumas"
         assert not entry["formats"]
         (thumb,) = entry["thumbnails"]
-        assert thumb["url"].startswith("http://127.0.0.1:9/x/") and thumb["url"].endswith("?name=orig")
+        assert thumb["url"].startswith("http://127.0.0.1:9/x/")
+        assert thumb["url"].endswith("?name=orig")
         assert looks_like_image_item(entry)
     assert info["entries"][0]["thumbnails"][0]["width"] > 0
 
@@ -669,7 +670,8 @@ def test_x_fixtures_still_have_the_shape_the_extractor_reads():
             assert item["id_str"]
             assert item["media_url_https"].startswith("https://")
             if item["type"] == "photo":
-                assert item["original_info"]["width"] and item["original_info"]["height"]
+                assert item["original_info"]["width"]
+                assert item["original_info"]["height"]
         assert status["user"]["screen_name"]
         assert status["full_text"]
 
@@ -710,4 +712,5 @@ def test_messages_exist_in_both_languages():
     for key, text in hebrew.items():
         assert text != key
         assert text != english[key]
-        assert "\u2014" not in text and "\u2013" not in text
+        assert "\u2014" not in text
+        assert "\u2013" not in text
