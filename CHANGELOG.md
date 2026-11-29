@@ -16,7 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Changed
+
+- **The automatic winget submit can be turned off.** When the repository variable `WINGET_AUTO_SUBMIT` is `false`, the `winget` job in `release.yml` skips with a notice after a release. A manual run of the Release workflow with a `version` still submits. It is off for 1.1.0, until Microsoft accepts the first package (microsoft/winget-pkgs#491937).
+- **Renovate now tracks the Linux build image.** The `ubuntu:22.04` image of the Linux build (the `UBUNTU_IMAGE` env in `build.yml` and `release.yml`) gets digest updates, so security fixes in the image arrive. A rule keeps the tag at 22.04: a newer Ubuntu would raise the glibc 2.35 floor of the Linux packages.
 
 ---
 
