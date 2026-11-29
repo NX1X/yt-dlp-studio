@@ -8,8 +8,8 @@ This page says where the app is and where it may go. What changed in each versio
 
 ## Status
 
-- **Current version:** 1.0.0, the first stable release (2026-11-28).
-- **Next version:** 1.1.0, a maintenance release with fixes and small improvements. It is in preparation.
+- **Current version:** 1.1.0, a maintenance release (2026-11-29). 1.0.0 (2026-11-28) was the first stable release.
+- **Next version:** none planned yet. Fixes ship when they are needed.
 - **Maintenance mode:** since 1.0.0 the app gets updates of the yt-dlp engine and other dependencies, security fixes and fixes for sites that stop working. New features come only by decision; see "Future ideas" below.
 - **winget:** the package `NX1X.YTDLPStudio` waits for Microsoft's review. Until then, download from [GitHub Releases](https://github.com/NX1X/yt-dlp-studio/releases/latest).
 - **Code signing:** the Windows files are not code-signed yet, so Windows SmartScreen may warn. Each release lists a SHA-256 for every file. See [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md).
@@ -35,6 +35,7 @@ This page says where the app is and where it may go. What changed in each versio
 
 | Version | Date | Theme |
 |---|---|---|
+| 1.1.0 | 2026-11-29 | Maintenance: subtitle notices, TikTok short links, fixes |
 | 1.0.0 | 2026-11-28 | Stable: photo posts, help links to the website guide |
 | 0.5.0 | 2026-11-28 | Complete: cookies, proxy, file names, formats, new UI |
 | 0.4.0 | 2026-11-01 | Reliable: bug fixes, tray mode, safer updates |
