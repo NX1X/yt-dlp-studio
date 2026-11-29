@@ -82,6 +82,16 @@
 
   // ----- Package rules -------------------------------------------------------
   "packageRules": [
+    // === Linux build image: stay on Ubuntu 22.04 ===
+    // A newer Ubuntu raises the glibc floor (2.35) for every Linux package
+    // (#92 was closed for that). Only digest updates of 22.04 are allowed.
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ubuntu"],
+      "allowedVersions": "/^22\\.04$/",
+      "commitMessagePrefix": "ci:",
+      "labels": ["dependencies", "ci"],
+    },
     // === Python runtime deps (pyproject.toml [project.dependencies]) ===
     {
       "matchManagers": ["pep621"],
@@ -220,6 +230,19 @@
       "depNameTemplate": "GyanD/codexffmpeg",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "loose",
+    },
+    {
+      "customType": "regex",
+      // The Linux build runs in an ubuntu:22.04 container (glibc 2.35 floor),
+      // pinned by tag and digest in the UBUNTU_IMAGE env of build.yml and
+      // release.yml. Renovate only refreshes the digest (security fixes in
+      // the image); the rule in packageRules keeps the tag at 22.04.
+      "description": "Linux build image ubuntu:22.04 (digest only) in the build/release workflows",
+      "managerFilePatterns": ["\\.github/workflows/(build|release)\\.yml$"],
+      "matchStrings": [
+        "UBUNTU_IMAGE:\\s*(?<depName>ubuntu):(?<currentValue>[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      "datasourceTemplate": "docker",
     },
   ],
 }

@@ -16,8 +16,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A notice for missing subtitles.** If you ask for subtitles and the video has none, or lacks some of the languages, the Activity log now says so (in English and Hebrew). Before, yt-dlp skipped them without a word.
+
+### Changed
+
+- **The builds no longer ask for UPX.** `upx=True` in `packaging/build.spec` and `packaging/build_linux.spec` had no effect, because the CI runners have no UPX, so no release was ever UPX-compressed. Both specs now say `upx=False`, so a build machine that has UPX installed gives the same files as CI. UPX-packed EXEs also trigger more antivirus false positives. The UPX credit is gone from the README and the About tab.
+- **The automatic winget submit can be turned off.** When the repository variable `WINGET_AUTO_SUBMIT` is `false`, the `winget` job in `release.yml` skips with a notice after a release. A manual run of the Release workflow with a `version` still submits. It is off for 1.1.0, until Microsoft accepts the first package (microsoft/winget-pkgs#491937).
+- **Renovate now tracks the Linux build image.** The `ubuntu:22.04` image of the Linux build (the `UBUNTU_IMAGE` env in `build.yml` and `release.yml`) gets digest updates, so security fixes in the image arrive. A rule keeps the tag at 22.04: a newer Ubuntu would raise the glibc 2.35 floor of the Linux packages.
+
 ### Fixed
 
+- **A thumbnail that a site refuses no longer writes an error trace to the log.** When a site answers the thumbnail request of the Video Info dialog with an error (for example HTTP 403 from ynet), the log now has one warning line with the reason, such as `Thumbnail not loaded: HTTP 403 Forbidden`. The dialog still shows "Failed to load thumbnail", and the download works as before. Other unexpected errors still log the full trace.
+- Two text patterns (the X post title cleaner and the file name template check) could get very slow on a long run of spaces or zeros. They now run in one pass.
+- The X photo extractor is split into smaller functions. Behavior is the same.
 - **TikTok short links.** Links on `vt.tiktok.com` now count as the tested TikTok site, like `vm.tiktok.com`.
 - **Python 3.15.** The app no longer uses `locale.getdefaultlocale`, which Python 3.15 removes. It finds the system language from the locale variables, the process locale and, on Windows, the user locale.
 

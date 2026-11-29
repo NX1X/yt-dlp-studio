@@ -147,7 +147,11 @@ class DownloadWorker(QThread):
             preferences = get_download_preferences()
 
             # Create wrapper with progress callback
-            self.wrapper = YtDlpWrapper(progress_callback=self._on_progress, preferences=preferences)
+            self.wrapper = YtDlpWrapper(
+                progress_callback=self._on_progress,
+                preferences=preferences,
+                log_callback=self.log_message.emit,
+            )
 
             # Emit log message
             self.log_message.emit(f"Starting download: {self.task.url}")

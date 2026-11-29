@@ -178,7 +178,13 @@ TEMPLATE_FIELDS = frozenset(
 )
 
 # One "%(...)X" field, or "%%". The type letters are the ones yt-dlp accepts.
-_FIELD_RE = re.compile(r"%(?:%|\((?P<expr>[^()]*)\)(?P<conv>[-#0+ ]*\d*(?:\.\d+)?[diouxXeEfFgGcrsaBjhlqDSU]))")
+# The flags and the width are written so that a "0" can only be a flag or part
+# of the width in one way ("[-#0+ ]*" then an optional width that starts with
+# 1-9). The simple form "[-#0+ ]*\d*" accepts the same text but retries every
+# split of a long run of zeros when the type letter is missing.
+_FIELD_RE = re.compile(
+    r"%(?:%|\((?P<expr>[^()]*)\)(?P<conv>[-#0+ ]*(?:[1-9]\d*)?(?:\.\d+)?[diouxXeEfFgGcrsaBjhlqDSU]))"
+)
 # Inside the parentheses: name, optional >strftime, optional ,alternates,
 # optional |default. Field arithmetic, &replacement and object traversal are
 # not accepted, to keep the check simple.

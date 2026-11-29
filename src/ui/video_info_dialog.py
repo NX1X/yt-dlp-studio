@@ -5,6 +5,7 @@ This module provides a dialog to display video metadata including
 thumbnail, title, duration, uploader, and other information.
 """
 
+import urllib.error
 import urllib.request
 
 from PySide6.QtCore import QMetaMethod, QSize, Qt, Signal
@@ -34,6 +35,18 @@ THUMBNAIL_SIZE = QSize(320, 180)
 
 # Site names that str.capitalize() gets wrong
 _PLATFORM_NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "soundcloud": "SoundCloud", "twitter": "X (Twitter)"}
+
+
+def _thumbnail_error_text(error: BaseException) -> str:
+    """One short, single-line reason for a failed thumbnail request, safe to log."""
+    if isinstance(error, urllib.error.HTTPError):
+        text = f"HTTP {int(error.code)} {error.reason}"
+    elif isinstance(error, urllib.error.URLError):
+        text = str(error.reason)
+    else:
+        text = f"{type(error).__name__}: {error}"
+    # The reason comes from the remote server: keep it on one line and short.
+    return " ".join(text.split())[:200]
 
 
 def platform_name(extractor: str) -> str:
@@ -251,6 +264,11 @@ class VideoInfoDialog(QDialog):
             self.set_thumbnail(pixmap)
             logger.info("Thumbnail loaded successfully")
 
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            # A site that refuses or drops the thumbnail request (often HTTP 403)
+            # is a harmless miss: the download itself does not need it.
+            self.thumbnail_label.setText(tr("text_failed_load_thumbnail"))
+            logger.warning(f"Thumbnail not loaded: {_thumbnail_error_text(e)}")
         except Exception:
             self.thumbnail_label.setText(tr("text_failed_load_thumbnail"))
             logger.exception("Error loading thumbnail")
