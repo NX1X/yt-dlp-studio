@@ -16,7 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Changed
+
+- **The builds no longer ask for UPX.** `upx=True` in `packaging/build.spec` and `packaging/build_linux.spec` had no effect, because the CI runners have no UPX, so no release was ever UPX-compressed. Both specs now say `upx=False`, so a build machine that has UPX installed gives the same files as CI. UPX-packed EXEs also trigger more antivirus false positives. The UPX credit is gone from the README and the About tab.
+
+### Fixed
+
+- **A thumbnail that a site refuses no longer writes an error trace to the log.** When a site answers the thumbnail request of the Video Info dialog with an error (for example HTTP 403 from ynet), the log now has one warning line with the reason, such as `Thumbnail not loaded: HTTP 403 Forbidden`. The dialog still shows "Failed to load thumbnail", and the download works as before. Other unexpected errors still log the full trace.
 
 ---
 
