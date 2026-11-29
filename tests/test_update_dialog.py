@@ -314,7 +314,8 @@ def test_linux_reveals_the_file_when_the_user_agrees(qtbot, boxes, linux, kind, 
     dialog = make_dialog(qtbot, update_kind=kind)
     dialog._on_download_finished(DownloadResult(success=True, file_path="/dl/app.bin"))
     assert boxes.shown[0][2] == tr(key, path="/dl/app.bin")
-    linux.assert_called_once_with(["xdg-open", "/dl"])
+    # The folder is str(Path(...).parent): "\\dl" when the test runs on Windows.
+    linux.assert_called_once_with(["xdg-open", str(Path("/dl/app.bin").parent)])
     assert dialog.result() == dialog.DialogCode.Accepted
     assert dialog.status_label.text() == tr("text_download_verified")
 

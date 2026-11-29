@@ -7,6 +7,7 @@ Message boxes, file dialogs, the browser, the theme manager, the language
 file and the update thread are replaced. The config lives in tmp_path.
 """
 
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -247,7 +248,8 @@ class TestPaths:
         folder = tmp_path / "new" / "folder"
         tab._open_folder(folder)
         assert folder.is_dir()
-        assert opened == [str(folder)]
+        # Qt returns forward slashes on Windows; compare as paths, not strings.
+        assert [Path(p) for p in opened] == [folder]
 
     def test_open_folder_survives_a_folder_that_cannot_be_made(self, tab, tmp_path, monkeypatch):
         blocker = tmp_path / "file"
