@@ -16,7 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Fixed
+
+- **TikTok short links.** Links on `vt.tiktok.com` now count as the tested TikTok site, like `vm.tiktok.com`.
+- **Python 3.15.** The app no longer uses `locale.getdefaultlocale`, which Python 3.15 removes. It finds the system language from the locale variables, the process locale and, on Windows, the user locale.
 
 ---
 

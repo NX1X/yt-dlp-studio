@@ -563,7 +563,7 @@ class QueueTab(QWidget):
 
     def _remove_stopped_tasks(self) -> None:
         """Remove the cancelled tasks that the user removed while they ran."""
-        for key, task in list(self._remove_when_stopped.items()):
+        for key, task in list(self._remove_when_stopped.items()):  # NOSONAR: the loop deletes from the dict
             if self.queue_manager.get_worker(task) is not None:
                 continue
             del self._remove_when_stopped[key]

@@ -32,7 +32,7 @@ TESTED_SITES: dict[str, frozenset[str]] = {
         {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"},
     ),
     "Instagram": frozenset({"instagram.com", "www.instagram.com"}),
-    "TikTok": frozenset({"tiktok.com", "www.tiktok.com", "vm.tiktok.com"}),
+    "TikTok": frozenset({"tiktok.com", "www.tiktok.com", "vm.tiktok.com", "vt.tiktok.com"}),
     "Facebook": frozenset({"facebook.com", "www.facebook.com", "m.facebook.com", "fb.watch"}),
     "X": frozenset({"x.com", "www.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"}),
 }
