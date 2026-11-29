@@ -381,7 +381,7 @@ The `winget` job in `.github/workflows/release.yml` runs after each release. It 
 
 One-time setup for the maintainer:
 
-1. Wait until the new-package PR (microsoft/winget-pkgs#467730) is merged. Before that, `wingetcreate update` cannot work.
+1. Wait until the new-package PR (microsoft/winget-pkgs#491937) is merged. Before that, `wingetcreate update` cannot work.
 2. Open GitHub, Settings, Developer settings, Personal access tokens, Tokens (classic).
 3. Create a classic token. Select only the `public_repo` scope. Set an expiry date and note it.
 4. Open the repository, Settings, Secrets and variables, Actions.

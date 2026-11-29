@@ -305,7 +305,6 @@ class AboutTab(QWidget):
             + project("PySide6 (Qt6)", "LGPL", "https://www.qt.io/qt-for-python")
             + f"<h3>{tr('header_credits_build_dist')}</h3>"
             + project("PyInstaller", "GPL", "https://pyinstaller.org/")
-            + project("UPX", "GPL", "https://upx.github.io/")
             + f"<p><i>{tr('text_credits_thanks')}</i></p>"
         )
 

@@ -215,7 +215,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,  # no UPX: CI has none, and UPX-packed EXEs get more antivirus false positives
     upx_exclude=[],
     runtime_tmpdir=None,
     console=False,  # Set to True for debugging
@@ -238,7 +238,7 @@ exe = EXE(
 #     a.zipfiles,
 #     a.datas,
 #     strip=False,
-#     upx=True,
+#     upx=False,
 #     upx_exclude=[],
 #     name='yt-dlp-studio',
 # )

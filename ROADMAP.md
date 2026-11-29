@@ -104,8 +104,8 @@ First officially built and published Linux desktop package, alongside the existi
 
 #### Open follow-ups (carried past the release)
 - ⬜ Community testing on multiple distributions before promoting to "stable Linux"
-- ⬜ **Website:** add the Linux download to the website, and update docs + marketing to say the app is available for **Windows and Linux** (was Windows-only). Lives in the separate `yt-dlp-studio-website` repo.
-- ⬜ **Website SEO / GEO pass:** update on-page keywords for cross-platform reach (e.g. "yt-dlp GUI for Windows and Linux", "Linux video downloader", "Ubuntu / Debian / Fedora yt-dlp desktop app", "open-source YouTube downloader"), refresh page titles + meta descriptions + OpenGraph/Twitter cards, add/verify JSON-LD `SoftwareApplication` structured data listing both `operatingSystem` values, keep `sitemap.xml` / `robots.txt` / `llms.txt` current so AI answer engines surface the Linux support too.
+- ✅ **Website:** add the Linux download to the website, and update docs + marketing to say the app is available for **Windows and Linux** (was Windows-only). Lives in the separate `yt-dlp-studio-website` repo.
+- ✅ **Website SEO / GEO pass:** update on-page keywords for cross-platform reach (e.g. "yt-dlp GUI for Windows and Linux", "Linux video downloader", "Ubuntu / Debian / Fedora yt-dlp desktop app", "open-source YouTube downloader"), refresh page titles + meta descriptions + OpenGraph/Twitter cards, add/verify JSON-LD `SoftwareApplication` structured data listing both `operatingSystem` values, keep `sitemap.xml` / `robots.txt` / `llms.txt` current so AI answer engines surface the Linux support too.
 
 ### Path to 1.0
 
@@ -184,7 +184,7 @@ The first non-beta release. Reached when:
 - ✅ Tested clean on Windows 11 by hand (a manual checklist). Windows 10 should work but is not tested. CI runs the tests on `windows-2025` (Windows Server 2025) and `windows-2022`. These are Windows Server images, not Windows 10 or 11, so CI does not replace the hand test.
 - ✅ Documentation complete: [user guide](docs/USER_GUIDE.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [install guide](docs/INSTALLATION_GUIDE.md) are written and the website guide (studio.nx1xlab.dev/guide.html) matches the finished UI
 - ✅ The repository is public, so users can download releases and the in-app updater can find them
-- ⏳ **winget:** the package `NX1X.YTDLPStudio` is in review (`microsoft/winget-pkgs` pull request #467730, waiting for a Microsoft moderator). It is part of 1.0.0 as soon as Microsoft accepts it. After that, `release.yml` opens a winget update pull request for each release.
+- ⏳ **winget:** the package `NX1X.YTDLPStudio` is in review (`microsoft/winget-pkgs` pull request #491937, opened 2026-11-28 for 1.0.0, waiting for a Microsoft moderator; it replaces #467730 for 0.3.1, which was closed). It is part of 1.0.0 as soon as Microsoft accepts it. After that, `release.yml` opens a winget update pull request for each release.
 - Windows release signing is **not** part of 1.0.0. The maintainer decided on 2026-11-28 to release 1.0.0 without it, and the SignPath Foundation declined the application on the same day.
 - ⬜ Optional, moved after 1.0.0: release artifacts for Linux and Windows are Sigstore-signed (cosign + keyless OIDC) so any
   user - Linux, macOS, or Windows - can cryptographically verify the
