@@ -42,7 +42,7 @@ jobs:
       # Tightest list in this workflow: only checkout (with full history),
       # local-only python script, and a `git ls-remote --tags origin` to
       # decide release immutability. Everything contacts github.com.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true
@@ -129,7 +129,7 @@ jobs:
       # StepSecurity harden-runner: per-job egress allowlist in `block` mode.
       # Mirrors build.yml's test job: pip from PyPI, Linux leg uses apt for
       # xvfb/EGL/dbus libs (so disable-sudo MUST be false).
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: false                # Linux leg runs `sudo apt-get`
@@ -211,7 +211,7 @@ jobs:
       # objects.githubusercontent.com for Deno/FFmpeg release downloads, and
       # the four Sigstore endpoints (incl. sigstore.github.com) for the
       # attest-build-provenance step.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true                 # Windows; no sudo step
@@ -488,7 +488,7 @@ jobs:
       # Ubuntu archive for apt inside the container, PyPI wheels, and the
       # Sigstore endpoints required by attest-build-provenance (incl. the
       # often-missed sigstore.github.com). Kept in lockstep with build.yml.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true                 # docker needs no sudo here
@@ -640,7 +640,7 @@ jobs:
       # asset upload. uploads.github.com is the multipart PUT endpoint for
       # release assets and is required ONLY by this job — without it the
       # release object is created but file uploads silently fail.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true
@@ -832,7 +832,7 @@ jobs:
       # api.github.com: package check, fork, branch and PR calls. The list for
       # the submit step itself is from the wingetcreate docs; check the
       # harden-runner log of the first real run and trim or extend it.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true
