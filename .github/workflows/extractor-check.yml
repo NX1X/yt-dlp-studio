@@ -63,7 +63,7 @@ jobs:
       # www.tiktok.com. Its mobile API host (api16-normal-c-useast1a.tiktokv.com)
       # is used only when the app_info extractor argument is set, which this
       # app never does, and the media CDN hosts only for a download.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true                 # no apt/sudo step in this job
@@ -168,7 +168,7 @@ jobs:
       issues: write       # create the label, open, comment on and close the issue
     steps:
     - name: Harden runner
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true                 # no sudo step in this job
