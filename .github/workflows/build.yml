@@ -36,7 +36,7 @@ jobs:
       build: ${{ steps.diff.outputs.build }}
     steps:
     - name: Harden runner
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true
@@ -91,7 +91,7 @@ jobs:
       # dependency exfiltrating data or pulling from an unexpected origin.
       # SHA pinned (Renovate keeps the digest current; matches the repo
       # convention for every other third-party action).
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true                 # no apt/sudo step in this job
@@ -157,7 +157,7 @@ jobs:
       # job). The job itself must still run and report: a skipped matrix job
       # shows an unexpanded name, which would leave the required "Tests
       # (ubuntu-26.04)" and "Tests (windows-2025)" checks pending.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: false                # Linux leg runs `sudo apt-get`
@@ -284,7 +284,7 @@ jobs:
       # redirect to objects.githubusercontent.com (the GitHub release CDN) -
       # both already in the baseline. Sigstore endpoints (incl. the often-
       # missed sigstore.github.com) are required by attest-build-provenance.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true                 # Windows; no sudo step
@@ -497,7 +497,7 @@ jobs:
       # Baseline plus the certificate revocation hosts that Windows asks when
       # it checks the signature of the installer and the installed EXE
       # (blocked, they may stall a launch while Windows waits for an answer).
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true                 # Windows; no sudo step
@@ -575,7 +575,7 @@ jobs:
       # and the Ubuntu archive for apt inside the container. uv,
       # python-build-standalone and the AppImage tools come from github.com
       # release assets; wheels from PyPI.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true                 # docker needs no sudo here
@@ -667,7 +667,7 @@ jobs:
       # See lint job for rationale. Baseline plus the Fedora registry and its
       # layer CDN (image pull) and the single dnf mirror. No sudo:
       # the runner user can use docker without it.
-      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: block
         disable-sudo: true                 # docker needs no sudo here
