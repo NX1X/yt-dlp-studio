@@ -35,13 +35,25 @@
   // Per-package overrides live in packageRules below.
   "minimumReleaseAge": "14 days",
 
+  // ----- When Renovate may open PRs ------------------------------------------
+  // The hosted Renovate app (Mend) decides how often it runs. These two
+  // windows let it open PRs twice a day, about 12 hours apart (operator,
+  // 2026-12-15: "every 12 hours"). Security PRs ignore the schedule (see
+  // vulnerabilityAlerts below).
+  "timezone": "Asia/Jerusalem",
+  "schedule": ["* 0-5 * * *", "* 12-17 * * *"],
+
   // ----- Dependency Dashboard (in-repo issue, NOT an external UI) ------------
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "Dependency Dashboard",
-  "dependencyDashboardLabels": ["dependencies", "dashboard"],
-  // Show OSV vulnerability data inside the dashboard so we can decide quickly
-  // whether a CVE warrants manual expediting past the cooldown.
-  "dependencyDashboardOSVVulnerabilitySummary": "all",
+  // One object since 2026-12-15 (Renovate's "Config Migration Needed";
+  // the migration PR #142 also dropped every comment, so it was done here).
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Dependency Dashboard",
+    "labels": ["dependencies", "dashboard"],
+    // Show OSV vulnerability data inside the dashboard so we can decide
+    // quickly whether a CVE warrants manual expediting past the cooldown.
+    "osvVulnerabilitySummary": "all",
+  },
 
   // ----- PR behavior ---------------------------------------------------------
   "labels": ["dependencies"],
@@ -51,6 +63,11 @@
   "prHourlyLimit": 2,             // rate-limit PR creation (defence in depth)
   "rangeStrategy": "bump",        // bump version ranges to match new version
   "rebaseWhen": "behind-base-branch",
+  // No Merge Confidence column: its badges load images from developer.mend.io.
+  "prBodyColumns": ["Package", "Type", "Update", "Change", "Pending"],
+  // Off: a whole-lock refresh would move transitive packages past the
+  // cooldown. scripts/relock.sh regenerates the locks with the cutoff.
+  "lockFileMaintenance": { "enabled": false },
 
   // ----- Security alerts -----------------------------------------------------
   // Security PRs skip the cooldown (decided 2026-10-30): known
@@ -65,6 +82,8 @@
     "assignees": ["NX1X"],
     "reviewers": ["NX1X"],
     "minimumReleaseAge": "0 days",
+    "automerge": false,
+    "schedule": ["at any time"],
     // NOTE: `prPriority` used to live here but Renovate's schema only
     // allows it inside `packageRules`. It was removed in 0.1.3 (Renovate
     // was emitting a WARN config warning on every run).

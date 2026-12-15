@@ -188,6 +188,12 @@ jobs:
       contents: read
       security-events: write   # upload SARIF to code scanning
       id-token: write          # publish_results provenance
+      # Read-only access Scorecard needs to see CI and SAST runs. Without it
+      # the CI-Tests and SAST checks read "0 out of 30" (alerts 35 and 36,
+      # 2026-12): the token could not list check runs or PRs.
+      actions: read
+      checks: read
+      pull-requests: read
     steps:
     - name: Harden runner
       # StepSecurity harden-runner: per-job egress allowlist in `block` mode.
