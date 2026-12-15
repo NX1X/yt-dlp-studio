@@ -577,7 +577,7 @@ Please run it manually:
 {path}",ok
 msg_update_check_rate_limited,GitHub's update server is rate-limiting requests. Please try again later.,שרת העדכונים של GitHub מגביל בקשות. אנא נסה שוב מאוחר יותר.,ok
 label_credits,Credits,קרדיטים,ok
-text_credits_description,This application is built using the following open-source projects:,אפליקציה זו בנויה באמצעות הפרוייקטים הקוד-פתוח הבאים:,ok
+text_credits_description,This application is built using the following open-source projects:,אפליקציה זו בנויה באמצעות הפרוייקטים הבאים:,ok
 site_tier_tested,Tested site,אתר שנבדק,ok
 site_tier_experimental,Experimental site: may not work,אתר ניסיוני: ייתכן שלא יעבוד,ok
 tooltip_site_tier_tested,"YT-DLP Studio checks downloads from YouTube, Instagram, TikTok, Facebook and X before every release.","YT-DLP Studio בודק הורדות מהאתרים YouTube, Instagram, TikTok, Facebook ו-X לפני כל גרסה.",ok

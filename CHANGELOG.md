@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Playlists with a missing video no longer crash the app.** A deleted, private or upcoming video in a YouTube playlist has no duration, and yt-dlp sends the value as empty. The playlist dialog then crashed (crash reports from 1.0.0). Missing duration, title, uploader and view count now get safe defaults; the duration shows as "Unknown".
+- **Hebrew credits sentence.** The About tab's credits line now reads "אפליקציה זו בנויה באמצעות הפרוייקטים הבאים:".
+- **Very long titles no longer stop a download on Windows.** Some sites use a whole post text as the title (a Facebook reel had hundreds of characters), and Windows refused the file name ("Invalid argument"). The built-in file name templates now cut the title to 150 characters, so the parts after it (the video id, photo numbers, the extension) always stay. For a custom template, yt-dlp cuts any name longer than 240 characters.
+
 - **A thumbnail that a site refuses no longer writes an error trace to the log.** When a site answers the thumbnail request of the Video Info dialog with an error (for example HTTP 403 from ynet), the log now has one warning line with the reason, such as `Thumbnail not loaded: HTTP 403 Forbidden`. The dialog still shows "Failed to load thumbnail", and the download works as before. Other unexpected errors still log the full trace.
 - Two text patterns (the X post title cleaner and the file name template check) could get very slow on a long run of spaces or zeros. They now run in one pass.
 - The X photo extractor is split into smaller functions. Behavior is the same.
