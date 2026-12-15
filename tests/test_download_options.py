@@ -73,6 +73,7 @@ def test_build_is_pure_without_runtimes():
         "quiet": False,
         "no_warnings": False,
         "windowsfilenames": True,
+        "trim_file_name": 240,
         "ignoreerrors": "only_download",
         "noplaylist": True,
         "nooverwrites": True,
