@@ -48,6 +48,11 @@ security_fixes=(
   # filelock 4.3.0: GHSA-jcf5-mpj4-xfg8, GHSA-fmp2-7mgr-gp5h and 29 more
   # (CI tools only). Released 2026-11-22, inside the global cooldown.
   filelock
+  # yt-dlp-ejs 0.9.0 (2026-12-05) is not a security fix: it pairs with the
+  # yt-dlp 2026.12.12 engine, whose built-in solver is 0.9.0. The operator
+  # took that engine before its cooldown (2026-12-15). Remove this entry
+  # once the global cutoff passes 2026-12-06.
+  yt-dlp-ejs=2026-12-06T00:00:00Z
   # urllib3 2.8.0: GHSA-vxq7-64xx-v4gw, GHSA-8988-9cw3-xx77 and 1 more.
   urllib3
   # msgpack 1.2.3: GHSA-j586-36cw-2gc2 (CI tools only).
