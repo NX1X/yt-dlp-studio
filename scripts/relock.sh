@@ -42,13 +42,17 @@ fi
 # "package" (fix already past the cooldown) or "package=cutoff" (cutoff
 # just after the patched release's PyPI upload time).
 security_fixes=(
-  # certifi 2026.10.18: GHSA-6q48-6c7w-9gw2 (critical, emSign root CAs).
-  certifi=2026-10-19T00:00:00Z
-  # filelock 4.2.1: GHSA-v4x8-3wr5-3wq8 and 9 more (CI tools only).
-  filelock=2026-10-18T00:00:00Z
-  # setuptools 84.1.0: GHSA-xmj3-9gf7-h52w (build tools only). 84.2.0
-  # followed 27 minutes later, so the cutoff sits between the two.
-  setuptools=2026-10-19T20:20:00Z
+  # The certifi, filelock and setuptools cutoffs of 2026-10 were removed on
+  # 2026-12-15: the global cutoff passed them, and the filelock cap held
+  # filelock at 4.2.1 while 4.3.0 fixes 31 advisories (CI tools only).
+  # filelock 4.3.0: GHSA-jcf5-mpj4-xfg8, GHSA-fmp2-7mgr-gp5h and 29 more
+  # (CI tools only). Released 2026-11-22, inside the global cooldown.
+  filelock
+  # yt-dlp-ejs 0.9.0 (2026-12-05) is not a security fix: it pairs with the
+  # yt-dlp 2026.12.12 engine, whose built-in solver is 0.9.0. The operator
+  # took that engine before its cooldown (2026-12-15). Remove this entry
+  # once the global cutoff passes 2026-12-06.
+  yt-dlp-ejs=2026-12-06T00:00:00Z
   # urllib3 2.8.0: GHSA-vxq7-64xx-v4gw, GHSA-8988-9cw3-xx77 and 1 more.
   urllib3
   # msgpack 1.2.3: GHSA-j586-36cw-2gc2 (CI tools only).

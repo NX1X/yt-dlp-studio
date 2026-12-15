@@ -28,13 +28,13 @@ from ..utils.photo_posts import supports_photo_posts
 # apart. "%(height&_{}p|)s" gives "_720p", or nothing when the format has no
 # height (Facebook sd/hd, Instagram progressive files), so the name never
 # holds "_NAp". Duplicate numbering adds " (1)" before ".%(ext)s".
-VIDEO_FILENAME_TEMPLATE = "%(title)s%(height&_{}p|)s.%(ext)s"
-AUDIO_FILENAME_TEMPLATE = "%(title)s_%(quality)s.%(ext)s"
+VIDEO_FILENAME_TEMPLATE = "%(title).150s%(height&_{}p|)s.%(ext)s"
+AUDIO_FILENAME_TEMPLATE = "%(title).150s_%(quality)s.%(ext)s"
 # A photo has no height or quality in its name. The id keeps the photos of one
 # post apart (they often share the title).
-IMAGE_FILENAME_TEMPLATE = "%(title)s [%(id)s].%(ext)s"
-UPLOADER_TITLE_TEMPLATE = "%(uploader)s - %(title)s.%(ext)s"
-DATE_TITLE_TEMPLATE = "%(upload_date>%Y-%m-%d)s - %(title)s.%(ext)s"
+IMAGE_FILENAME_TEMPLATE = "%(title).150s [%(id)s].%(ext)s"
+UPLOADER_TITLE_TEMPLATE = "%(uploader)s - %(title).150s.%(ext)s"
+DATE_TITLE_TEMPLATE = "%(upload_date>%Y-%m-%d)s - %(title).150s.%(ext)s"
 
 # File name presets. "title_quality" is the template the app always used.
 FILENAME_PRESET_TITLE_QUALITY = "title_quality"
@@ -209,6 +209,15 @@ class DownloadOptions:
         return self.download_metadata or self.download_comments
 
 
+# The built-in templates cut the title to 150 characters (%(title).150s), so
+# the parts after it (" [id]", photo numbers) always stay. MAX_FILE_NAME_CHARS
+# is the last safety net for custom templates: yt-dlp cuts the END of a longer
+# name. Windows allows 255 characters per name; side files add suffixes such
+# as ".info.json".
+TITLE_MAX_CHARS = 150
+MAX_FILE_NAME_CHARS = 240
+
+
 def build_ydl_opts(
     options: DownloadOptions,
     *,
@@ -319,6 +328,10 @@ def _base_opts(options: DownloadOptions, progress_hooks: Sequence[Callable]) -> 
         "quiet": False,
         "no_warnings": False,
         "windowsfilenames": True,  # Use Windows-safe filenames (removes invalid characters)
+        # Some sites use a whole post text as the title (a Facebook reel had
+        # hundreds of characters), and Windows refuses a name that long
+        # (Errno 22). The templates cut the title; this catches the rest.
+        "trim_file_name": MAX_FILE_NAME_CHARS,
         # IMPORTANT: yt-dlp's "only_download" does NOT silence subtitle errors.
         # YoutubeDL._write_subtitles raises DownloadError unless ignoreerrors is
         # literally True, which would also mask real video download errors.

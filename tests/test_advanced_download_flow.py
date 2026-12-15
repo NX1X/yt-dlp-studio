@@ -187,7 +187,7 @@ def test_worker_sends_proxy_and_cookies_to_info_and_download(tmp_path, fake_ydl,
         assert params["proxy"] == SECRET_PROXY
         assert params["cookiesfrombrowser"] == ("firefox", PROFILE, None, None)
     assert run["params"]["format_sort"] == ["vcodec:h264", "acodec:aac"]
-    assert run["params"]["outtmpl"] == os.path.join(str(tmp_path), "%(uploader)s - %(title)s.%(ext)s")
+    assert run["params"]["outtmpl"] == os.path.join(str(tmp_path), "%(uploader)s - %(title).150s.%(ext)s")
 
 
 def test_worker_uses_one_snapshot(tmp_path, fake_ydl, no_sound):
