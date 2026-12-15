@@ -99,9 +99,11 @@ def test_a_long_title_keeps_the_id_and_the_extension(tmp_path):
 
     from src.backend.download_options import IMAGE_FILENAME_TEMPLATE
 
-    opts = {"outtmpl": str(tmp_path / IMAGE_FILENAME_TEMPLATE), "trim_file_name": MAX_FILE_NAME_CHARS}
+    # The name alone, without a folder: on Windows yt-dlp also keeps the whole
+    # path under about 260 characters, and a long test folder (the runner's
+    # temp path) would cut the name further. A Downloads folder leaves room.
+    opts = {"outtmpl": IMAGE_FILENAME_TEMPLATE, "trim_file_name": MAX_FILE_NAME_CHARS}
     info = {"title": "x" * 600, "id": "894001431010656256", "ext": "jpg"}
     with yt_dlp.YoutubeDL(opts) as ydl:
         name = ydl.prepare_filename(info)
-    base = name.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
-    assert base == "x" * 150 + " [894001431010656256].jpg"
+    assert name == "x" * 150 + " [894001431010656256].jpg"
