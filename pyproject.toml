@@ -86,7 +86,7 @@ build = [
 ]
 docs = [
     "mkdocs>=1.6.1",
-    "mkdocs-material>=9.8.1",
+    "mkdocs-material>=9.8.2",
 ]
 
 # No `[project.scripts]` / `[project.gui-scripts]` entries are declared.
