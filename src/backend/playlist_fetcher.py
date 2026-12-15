@@ -53,7 +53,7 @@ class PlaylistVideoInfo:
 
     def get_duration_formatted(self) -> str:
         """Get formatted duration string."""
-        if self.duration <= 0:
+        if not self.duration or self.duration <= 0:
             return "Unknown"  # i18n-ok: the dialogs show tr("text_unknown_label") when there is no duration
 
         # yt-dlp reports duration as a float (e.g. 245.0); the ``:02d`` format
@@ -147,12 +147,15 @@ class PlaylistFetcher:
                         continue
 
                     video = PlaylistVideoInfo(
-                        title=entry.get("title", tr("text_unknown_title")),
-                        url=entry.get("url", entry.get("webpage_url", "")),
-                        duration=entry.get("duration", 0),
+                        # yt-dlp may send a key with the value None (a deleted,
+                        # private or upcoming video has no duration), so use
+                        # "or" defaults, not .get(key, default).
+                        title=entry.get("title") or tr("text_unknown_title"),
+                        url=entry.get("url") or entry.get("webpage_url") or "",
+                        duration=entry.get("duration") or 0,
                         thumbnail=entry.get("thumbnail"),
-                        uploader=entry.get("uploader", entry.get("channel", "")),
-                        view_count=entry.get("view_count", 0),
+                        uploader=entry.get("uploader") or entry.get("channel") or "",
+                        view_count=entry.get("view_count") or 0,
                         index=idx + 1,
                     )
                     videos.append(video)

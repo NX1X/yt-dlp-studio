@@ -1382,7 +1382,7 @@ TRANSLATIONS = {
         "msg_update_check_rate_limited": "שרת העדכונים של GitHub מגביל בקשות. אנא נסה שוב מאוחר יותר.",
         # About Tab
         "label_credits": "קרדיטים",
-        "text_credits_description": "אפליקציה זו בנויה באמצעות הפרוייקטים הקוד-פתוח הבאים:",
+        "text_credits_description": "אפליקציה זו בנויה באמצעות הפרוייקטים הבאים:",
         # אתרים שנבדקו (תווית ליד שדה הכתובת)
         "site_tier_tested": "אתר שנבדק",
         "site_tier_experimental": "אתר ניסיוני: ייתכן שלא יעבוד",

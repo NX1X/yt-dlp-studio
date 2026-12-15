@@ -18,7 +18,7 @@ Changed on purpose in 0.5.0 (each change is marked "Fixed in 0.5.0" below):
   "postprocessors" key is now always the last option.
 Changed on purpose in the site-gaps fix (marked "Fixed with the site-gaps fix"):
 
-- The video template is "%(title)s%(height&_{}p|)s.%(ext)s": the "_720p" part
+- The video template is "%(title).150s%(height&_{}p|)s.%(ext)s": the "_720p" part
   is left out when the format has no height, so no "_NAp" in the name.
 - The height-capped presets also accept formats without a height and fall
   back to the smallest format (see ``_height_capped`` in constants.py).
@@ -177,17 +177,23 @@ def _capped(height):
 # Base options every download gets (with FFmpeg and Deno found).
 _BASE = {
     "format": "bestvideo+bestaudio/best",
-    "outtmpl": OUT + "/%(title)s%(height&_{}p|)s.%(ext)s",
+    "outtmpl": OUT + "/%(title).150s%(height&_{}p|)s.%(ext)s",
     "quiet": False,
     "no_warnings": False,
     "windowsfilenames": True,
+    "trim_file_name": 240,
     "ignoreerrors": "only_download",
     "noplaylist": True,
     "nooverwrites": True,
     "ffmpeg_location": FFMPEG_DIR,
     "js_runtimes": {"deno": {"path": DENO_PATH}},
 }
-_AUDIO_BASE = {**_BASE, "format": "bestaudio", "outtmpl": OUT + "/%(title)s_%(quality)s.%(ext)s", "keepvideo": False}
+_AUDIO_BASE = {
+    **_BASE,
+    "format": "bestaudio",
+    "outtmpl": OUT + "/%(title).150s_%(quality)s.%(ext)s",
+    "keepvideo": False,
+}
 _THUMB_PP = {"key": "FFmpegThumbnailsConvertor", "format": "jpg"}
 _METADATA_PP = {"key": "FFmpegMetadata", "add_infojson": "if_exists"}
 _EMBED_SUBS_PP = {"key": "FFmpegEmbedSubtitle"}
@@ -203,7 +209,7 @@ _METADATA = {
     "writedescription": True,
     "getcomments": True,
 }
-_VIDEO_TEMPLATE = OUT + "/%(title)s%(height&_{}p|)s.%(ext)s"
+_VIDEO_TEMPLATE = OUT + "/%(title).150s%(height&_{}p|)s.%(ext)s"
 # Fixed with the site-gaps fix: the second entry puts the plain template back.
 _VIDEO_NUMBERING = [
     {"when": "video", "template": _VIDEO_TEMPLATE, "audio_format": None},
@@ -221,7 +227,7 @@ def _audio_pp(codec, quality):
 
 
 def _audio_numbering(codec):
-    template = OUT + "/%(title)s_%(quality)s.%(ext)s"
+    template = OUT + "/%(title).150s_%(quality)s.%(ext)s"
     return [
         {"when": "video", "template": template, "audio_format": codec},
         {"when": "after_video", "template": template, "audio_format": codec},
@@ -479,6 +485,7 @@ def test_option_key_order_is_kept(tmp_path, fake_ydl):
         "quiet",
         "no_warnings",
         "windowsfilenames",
+        "trim_file_name",
         "ignoreerrors",
         "noplaylist",
         "nooverwrites",
