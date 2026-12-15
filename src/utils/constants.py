@@ -26,7 +26,7 @@ APP_DESCRIPTION = "A user-friendly GUI for yt-dlp video downloader"
 APP_GUIDE_URL = "https://studio.nx1xlab.dev/guide.html"
 
 # yt-dlp Engine Information
-YTDLP_VERSION = "2026.11.23"  # Version of bundled yt-dlp
+YTDLP_VERSION = "2026.12.12"  # Version of bundled yt-dlp
 YTDLP_ENGINE_DIR = "vendor/yt_dlp_engine"
 
 # File Names
