@@ -1,6 +1,6 @@
 # YT-DLP Studio v1.1.0 - Release Notes
 
-**Release Date:** 2026-11-29
+**Release Date:** 2026-12-15
 **Status:** Stable
 
 > This file describes the **current release**. For full per-version history, see [CHANGELOG.md](CHANGELOG.md). For planned future work, see [ROADMAP.md](ROADMAP.md).
@@ -21,6 +21,10 @@ Version 1.0.0 was the **first stable release**, and 1.1.0 is a maintenance relea
 
 **A maintenance release: fixes and small improvements.**
 
+- **Playlists with a missing video no longer crash the app.** A deleted, private or upcoming video in a YouTube playlist now shows "Unknown" as its duration.
+- **Very long titles no longer stop a download on Windows.** The file name keeps the first 150 characters of the title, plus the video id and the extension. This fixes long Facebook reel titles.
+- **Newer yt-dlp engine 2026.12.12** with YouTube fixes, and its matching challenge solver yt-dlp-ejs 0.9.0.
+- **Hebrew:** the credits line in the About tab is shorter.
 - **A notice for missing subtitles.** If you ask for subtitles and the video has none, or lacks some of the languages, the Activity log now says so, in English and Hebrew.
 - **TikTok short links** (`vt.tiktok.com`) now count as the tested TikTok site.
 - **Quieter log:** when a site refuses the preview thumbnail, the log has one warning line instead of a long error trace. The download is not affected.
@@ -28,6 +32,7 @@ Version 1.0.0 was the **first stable release**, and 1.1.0 is a maintenance relea
 - **Ready for Python 3.15:** the app finds the system language without a function that Python 3.15 removes.
 - **Builds:** the build files no longer ask for UPX compression. No release was ever compressed, so the files do not change.
 - **More tests** for the update dialog and the Settings tab.
+- **Dependency updates**, including a security update of filelock in the CI tools (not part of the app).
 
 Not in this release: the Windows EXE is not code-signed, so SmartScreen may warn ("More info", then "Run anyway"). Every release lists a SHA-256 for each file. The winget package waits for Microsoft's review; 1.1.0 is not sent to winget before that.
 
