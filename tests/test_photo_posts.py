@@ -39,8 +39,8 @@ from src.utils.translations import tr
 
 FIXTURES = Path(__file__).parent / "fixtures"
 IG_URL = "https://www.instagram.com/p/FAKEPOST1/"
-X_PHOTOS_URL = "https://twitter.com/perrypumas/status/894001459754180609"
-X_MIXED_URL = "https://x.com/carrotsprout_/status/1577924293023133696"
+X_PHOTOS_URL = "https://twitter.com/sampleuser/status/1000000000000000001"
+X_MIXED_URL = "https://x.com/sampleperson/status/1000000000000000002"
 
 
 # ---------- no network ----------
@@ -546,7 +546,7 @@ def test_x_post_with_four_photos_downloads_four_files(tmp_path, server, download
     assert all(n.endswith(".jpg") for n in names)
     assert all("[" in n for n in names)  # the media id keeps them apart
     assert sorted(server.hits) == sorted(
-        f"/x/{n}.jpg?name=orig" for n in ("DGghkJwUwAAM42D", "DGghkJwVYAA8UFT", "DGghkJ8UAAAHrSH", "DGghkJ8VYAAE87W")
+        f"/x/{n}.jpg?name=orig" for n in ("SamplePhotoA001", "SamplePhotoB002", "SamplePhotoC003", "SamplePhotoD004")
     )
 
 
@@ -572,7 +572,7 @@ def test_x_photo_index_url_downloads_that_photo_only(tmp_path, server, downloade
         tmp_path, server, downloader, monkeypatch, "x_status_photos_only.json", X_PHOTOS_URL + "/photo/2"
     )
     assert ok is True, wrapper.last_error
-    assert server.hits == ["/x/DGghkJwVYAA8UFT.jpg?name=orig"]
+    assert server.hits == ["/x/SamplePhotoB002.jpg?name=orig"]
     assert len(_files(tmp_path)) == 1
 
 
@@ -620,15 +620,15 @@ def test_x_fixture_photos_only(monkeypatch):
     info = _extract_x("x_status_photos_only.json", X_PHOTOS_URL, monkeypatch)
     assert info["_type"] == "playlist"
     assert [e["id"] for e in info["entries"]] == [
-        "894001431010656256",
-        "894001431010697216",
-        "894001431060938752",
-        "894001431061028864",
+        "2000000000000000001",
+        "2000000000000000002",
+        "2000000000000000003",
+        "2000000000000000004",
     ]
     for number, entry in enumerate(info["entries"], 1):
         assert entry["title"].endswith(f" #{number}")
-        assert entry["display_id"] == "894001459754180609"
-        assert entry["uploader_id"] == "perrypumas"
+        assert entry["display_id"] == "1000000000000000001"
+        assert entry["uploader_id"] == "sampleuser"
         assert not entry["formats"]
         (thumb,) = entry["thumbnails"]
         assert thumb["url"].startswith("http://127.0.0.1:9/x/")
@@ -693,7 +693,7 @@ def test_facebook_photo_posts_are_said_to_be_unsupported():
     assert "Facebook" in english
     assert "not supported" in english
     assert "later version" not in english
-    url = "https://www.facebook.com/photo/?fbid=10160743390456729"
+    url = "https://www.facebook.com/photo/?fbid=1234567890"
     assert explain_download_error(["ERROR: Unsupported URL: " + url], url=url) == english
     assert (
         explain_download_error(["There is no video in this post"], url="https://www.facebook.com/x/posts/1") == english
@@ -788,3 +788,18 @@ def test_field_pattern_accepts_flags_then_width(text, expected):
 
     match = _FIELD_RE.fullmatch(text)
     assert (match.group("conv") if match else None) == expected
+
+
+# ---------- file names (release check: same names as 1.0.0) ----------
+
+
+def test_x_photo_files_are_jpg_with_title_number_and_media_id(tmp_path, server, downloader, monkeypatch):
+    ok, wrapper = _x_run(tmp_path, server, downloader, monkeypatch, "x_status_photos_only.json", X_PHOTOS_URL)
+    assert ok is True, wrapper.last_error
+    names = _files(tmp_path)
+    assert len(names) == 4
+    media_ids = ["2000000000000000001", "2000000000000000002", "2000000000000000003", "2000000000000000004"]
+    for number, media_id in enumerate(media_ids, 1):
+        (match,) = [n for n in names if n.endswith(f"#{number} [{media_id}].jpg")]
+        assert match.startswith("Sample Team - ")
+    assert not any(n.endswith((".webp", ".png", ".jpeg")) for n in names)

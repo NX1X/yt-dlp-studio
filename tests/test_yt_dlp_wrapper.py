@@ -459,13 +459,13 @@ def test_existing_output_files_filters_missing(tmp_path):
 
 
 def test_download_exposes_output_files_and_title(monkeypatch, tmp_path):
-    out = tmp_path / "Me at the zoo_240p.mp4"
+    out = tmp_path / "Sample clip_240p.mp4"
     out.write_bytes(b"x")
-    info = {"title": "Me at the zoo", "requested_downloads": [{"filepath": str(out)}]}
+    info = {"title": "Sample clip", "requested_downloads": [{"filepath": str(out)}]}
     ok, wrapper = _run_download_returning(monkeypatch, tmp_path, info)
     assert ok is True
     assert wrapper.last_output_files == [str(out)]
-    assert wrapper.last_title == "Me at the zoo"
+    assert wrapper.last_title == "Sample clip"
     assert wrapper.last_error is None
 
 

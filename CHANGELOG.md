@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Tests use only yt-dlp's own test links or made-up ids, and more release checks run by themselves.** Tests no longer name real videos or posts. New offline tests cover Hebrew subtitle notices, the close prompt during a download, settings and history files from older versions, the 720p format and the X photo file names.
 - **yt-dlp engine 2026.12.12** (was 2026.11.23), with YouTube fixes, and **yt-dlp-ejs 0.9.0**, the challenge solver that matches it. Taken before the usual 7-day engine cooldown (operator decision, 2026-12-15); neither change lists a security fix.
 
 - **Renovate opens PRs twice a day.** Two windows (00:00-05:59 and 12:00-17:59, Israel time); security PRs at any time. The four `dependencyDashboard*` settings are one object now (Renovate's config migration, done by hand to keep the comments). No Merge Confidence column, lock file maintenance off.

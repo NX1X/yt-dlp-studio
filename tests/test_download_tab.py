@@ -25,7 +25,7 @@ from src.ui.download_tab import PLAYLIST_CANCEL, PLAYLIST_CHOOSE, PLAYLIST_WHOLE
 from src.utils.site_tiers import SiteTier
 from src.utils.translations import get_translation_manager, tr
 
-VIDEO = "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+VIDEO = "https://www.youtube.com/watch?v=aBcDeFgHiJk"
 PLAYLIST = "https://www.youtube.com/playlist?list=PLsample123"
 
 

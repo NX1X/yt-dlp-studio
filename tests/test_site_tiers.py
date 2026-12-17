@@ -9,11 +9,11 @@ from src.utils.site_tiers import TESTED_SITES, SiteTier, classify_url, tested_si
 from src.utils.translations import TRANSLATIONS
 
 TESTED_URLS = [
-    ("https://www.youtube.com/watch?v=jNQXAC9IVRw", "YouTube"),
-    ("https://youtube.com/watch?v=jNQXAC9IVRw", "YouTube"),
-    ("https://m.youtube.com/watch?v=jNQXAC9IVRw", "YouTube"),
+    ("https://www.youtube.com/watch?v=aBcDeFgHiJk", "YouTube"),
+    ("https://youtube.com/watch?v=aBcDeFgHiJk", "YouTube"),
+    ("https://m.youtube.com/watch?v=aBcDeFgHiJk", "YouTube"),
     ("https://music.youtube.com/watch?v=abc", "YouTube"),
-    ("https://youtu.be/jNQXAC9IVRw", "YouTube"),
+    ("https://youtu.be/aBcDeFgHiJk", "YouTube"),
     ("https://www.youtube.com/playlist?list=PL123", "YouTube"),
     ("https://www.instagram.com/reel/abc/", "Instagram"),
     ("https://instagram.com/p/abc/", "Instagram"),
