@@ -1,6 +1,6 @@
 # YT-DLP Studio v1.1.0 - Release Notes
 
-**Release Date:** 2026-12-17
+**Release Date:** 2026-12-18
 **Status:** Stable
 
 > This file describes the **current release**. For full per-version history, see [CHANGELOG.md](CHANGELOG.md). For planned future work, see [ROADMAP.md](ROADMAP.md).

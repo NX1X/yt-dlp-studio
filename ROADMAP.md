@@ -8,7 +8,7 @@ This page says where the app is and where it may go. What changed in each versio
 
 ## Status
 
-- **Current version:** 1.1.0, a maintenance release (2026-12-17). 1.0.0 (2026-11-28) was the first stable release.
+- **Current version:** 1.1.0, a maintenance release (2026-12-18). 1.0.0 (2026-11-28) was the first stable release.
 - **Next version:** 1.2.0, no date yet. It adds a legal notice to the app: a short text in the About tab, a one-time notice at the first start, and the same text in the Windows installer. Before that, a disclaimer page comes to this repository and the website, soon after 1.1.0.
 - **Maintenance mode:** since 1.0.0 the app gets updates of the yt-dlp engine and other dependencies, security fixes and fixes for sites that stop working. New features come only by decision; see "Future ideas" below.
 - **winget:** the first package `NX1X.YTDLPStudio` (version 1.0.0) passed Microsoft's automatic checks on 2026-11-28 and waits for a volunteer moderator to approve it. Newer versions go to winget after that. Until then, download from [GitHub Releases](https://github.com/NX1X/yt-dlp-studio/releases/latest).
@@ -35,7 +35,7 @@ This page says where the app is and where it may go. What changed in each versio
 
 | Version | Date | Theme |
 |---|---|---|
-| 1.1.0 | 2026-12-17 | Maintenance: playlist crash fix, long file names, newer yt-dlp engine, subtitle notices |
+| 1.1.0 | 2026-12-18 | Maintenance: playlist crash fix, long file names, newer yt-dlp engine, subtitle notices |
 | 1.0.0 | 2026-11-28 | Stable: photo posts, help links to the website guide |
 | 0.5.0 | 2026-11-28 | Complete: cookies, proxy, file names, formats, new UI |
 | 0.4.0 | 2026-11-01 | Reliable: bug fixes, tray mode, safer updates |
@@ -90,4 +90,4 @@ These are ideas for future releases. None of them has a date.
 
 ---
 
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-18
