@@ -16,15 +16,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The extractor check takes its links from yt-dlp's own tests.** The weekly check reads its video, playlist and TikTok links at run time from the `_TESTS` of the vendored yt-dlp extractors, so the repository names no media. If no test fits, the check fails.
+- **Tests use only yt-dlp's own test links or made-up ids, and more release checks run by themselves.** Tests no longer name real videos or posts. New offline tests cover Hebrew subtitle notices, the close prompt during a download, settings and history files from older versions, the 720p format and the X photo file names.
+
+---
+
+## [1.1.0] - 2026-12-18
+
 ### Added
 
+- **DISCLAIMER.md** with the terms of use: no warranty, the user is responsible for what they download, the app hosts no content, intended uses, and a contact. The README has a short Legal section that links to it.
 - **A notice for missing subtitles.** If you ask for subtitles and the video has none, or lacks some of the languages, the Activity log now says so (in English and Hebrew). Before, yt-dlp skipped them without a word.
 
 ### Changed
 
-- **Tests use only yt-dlp's own test links or made-up ids, and more release checks run by themselves.** Tests no longer name real videos or posts. New offline tests cover Hebrew subtitle notices, the close prompt during a download, settings and history files from older versions, the 720p format and the X photo file names.
+- **The Fedora package test has a second mirror.** dnf tries Fedora's own server first and mirrors.kernel.org next, so one mirror outage no longer fails the test.
 - **yt-dlp engine 2026.12.12** (was 2026.11.23), with YouTube fixes, and **yt-dlp-ejs 0.9.0**, the challenge solver that matches it. Taken before the usual 7-day engine cooldown (operator decision, 2026-12-15); neither change lists a security fix.
-
 - **Renovate opens PRs twice a day.** Two windows (00:00-05:59 and 12:00-17:59, Israel time); security PRs at any time. The four `dependencyDashboard*` settings are one object now (Renovate's config migration, done by hand to keep the comments). No Merge Confidence column, lock file maintenance off.
 - **Scorecard can see the CI and SAST runs.** The Scorecard job gets read access to actions, checks and pull requests. Without it, the CI-Tests and SAST checks read "0 out of 30" (code scanning alerts 35 and 36).
 - **The builds no longer ask for UPX.** `upx=True` in `packaging/build.spec` and `packaging/build_linux.spec` had no effect, because the CI runners have no UPX, so no release was ever UPX-compressed. Both specs now say `upx=False`, so a build machine that has UPX installed gives the same files as CI. UPX-packed EXEs also trigger more antivirus false positives. The UPX credit is gone from the README and the About tab.
@@ -40,7 +49,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Info dialog no longer crashes on X and Facebook videos.** These sites give the video length as a decimal number (for example 37.5 seconds), and the Info dialog crashed when it showed it (crash reports from the 1.1.0 test build). The length now shows in whole seconds.
 - **Hebrew credits sentence.** The About tab's credits line now reads "אפליקציה זו בנויה באמצעות הפרוייקטים הבאים:".
 - **Very long titles no longer stop a download on Windows.** Some sites use a whole post text as the title (a Facebook reel had hundreds of characters), and Windows refused the file name ("Invalid argument"). The built-in file name templates now cut the title to 150 characters, so the parts after it (the video id, photo numbers, the extension) always stay. For a custom template, yt-dlp cuts any name longer than 240 characters.
-
 - **A thumbnail that a site refuses no longer writes an error trace to the log.** When a site answers the thumbnail request of the Video Info dialog with an error (for example HTTP 403 from ynet), the log now has one warning line with the reason, such as `Thumbnail not loaded: HTTP 403 Forbidden`. The dialog still shows "Failed to load thumbnail", and the download works as before. Other unexpected errors still log the full trace.
 - Two text patterns (the X post title cleaner and the file name template check) could get very slow on a long run of spaces or zeros. They now run in one pass.
 - The X photo extractor is split into smaller functions. Behavior is the same.
