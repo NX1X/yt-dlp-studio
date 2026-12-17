@@ -24,6 +24,7 @@ YT-DLP Studio is part of [NXTools](https://nx1xlab.dev/nxtools), a collection of
 - [Contributing](#contributing)
 - [Security](#security)
 - [License](#license)
+- [Legal](#legal)
 - [Credits](#credits)
 
 ## Project status
@@ -302,6 +303,10 @@ Bundled third-party components keep their own licenses. Inclusion in this projec
 | yt-dlp | The Unlicense (public domain) |
 | FFmpeg | LGPL or GPL, depending on the build |
 | Deno | MIT |
+
+## Legal
+
+YT-DLP Studio comes "as is", without warranty (see the [license](LICENSE), sections 7 and 8). The app hosts no content and does not break copy protection. You choose what to download, and you are responsible for it: follow copyright law, the terms of the site and the laws of your country. The full text is in [DISCLAIMER.md](DISCLAIMER.md).
 
 ## Credits
 
