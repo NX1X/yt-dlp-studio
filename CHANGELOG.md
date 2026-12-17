@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Changed
+
+- **The extractor check takes its links from yt-dlp's own tests.** The weekly check reads its video, playlist and TikTok links at run time from the `_TESTS` of the vendored yt-dlp extractors, so the repository names no media. If no test fits, the check fails.
 
 ---
 
