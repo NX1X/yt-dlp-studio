@@ -24,6 +24,7 @@ _(no entries yet)_
 
 ### Added
 
+- **DISCLAIMER.md** with the terms of use: no warranty, the user is responsible for what they download, the app hosts no content, intended uses, and a contact. The README has a short Legal section that links to it.
 - **A notice for missing subtitles.** If you ask for subtitles and the video has none, or lacks some of the languages, the Activity log now says so (in English and Hebrew). Before, yt-dlp skipped them without a word.
 
 ### Changed
