@@ -326,10 +326,10 @@ def test_custom_without_template_or_unknown_preset_falls_back(preset):
 
 
 _INFO = {
-    "id": "jNQXAC9IVRw",
-    "title": 'Me at the zoo: a/b "test"?',
-    "uploader": "jawed",
-    "upload_date": "20050424",
+    "id": "aBcDeFgHiJk",
+    "title": 'Sample clip: a/b "test"?',
+    "uploader": "sampleuploader",
+    "upload_date": "20010203",
     "ext": "mp4",
     "height": 240,
     "quality": 3.0,
@@ -339,17 +339,22 @@ _INFO = {
 @pytest.mark.parametrize(
     ("preset", "template", "plain", "numbered"),
     [
-        (FILENAME_PRESET_TITLE_QUALITY, "", "Me at the zoo_240p.mp4", "Me at the zoo_240p (1).mp4"),
-        (FILENAME_PRESET_UPLOADER_TITLE, "", "jawed - Me at the zoo.mp4", "jawed - Me at the zoo (1).mp4"),
-        (FILENAME_PRESET_DATE_TITLE, "", "2005-04-24 - Me at the zoo.mp4", "2005-04-24 - Me at the zoo (1).mp4"),
-        (FILENAME_PRESET_CUSTOM, "%(id)s.%(ext)s", "jNQXAC9IVRw.mp4", "jNQXAC9IVRw (1).mp4"),
+        (FILENAME_PRESET_TITLE_QUALITY, "", "Sample clip_240p.mp4", "Sample clip_240p (1).mp4"),
+        (
+            FILENAME_PRESET_UPLOADER_TITLE,
+            "",
+            "sampleuploader - Sample clip.mp4",
+            "sampleuploader - Sample clip (1).mp4",
+        ),
+        (FILENAME_PRESET_DATE_TITLE, "", "2001-02-03 - Sample clip.mp4", "2001-02-03 - Sample clip (1).mp4"),
+        (FILENAME_PRESET_CUSTOM, "%(id)s.%(ext)s", "aBcDeFgHiJk.mp4", "aBcDeFgHiJk (1).mp4"),
     ],
 )
 def test_yt_dlp_names_and_duplicate_numbering(preset, template, plain, numbered):
     """Each preset gives a Windows-safe name, and duplicate numbering still works."""
     o = _opts(filename_preset=preset, custom_filename_template=template)
     ydl = wrapper_mod.YoutubeDL({"quiet": True, "windowsfilenames": True, "outtmpl": o.output_template})
-    title_info = dict(_INFO, title="Me at the zoo")
+    title_info = dict(_INFO, title="Sample clip")
     assert os.path.basename(ydl.prepare_filename(title_info)) == plain
     numbered_template = wrapper_mod._numbered_template(o.output_template, 1)
     assert os.path.basename(ydl.prepare_filename(title_info, outtmpl=numbered_template)) == numbered

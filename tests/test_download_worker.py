@@ -42,14 +42,14 @@ def no_sound(monkeypatch):
 
 def test_success_uses_real_file_name_and_title():
     task = make_task()
-    path = os.path.join(OUT_DIR, "Me at the zoo_240p.mp4")
-    emitted = finish(task, [path], "Me at the zoo")
+    path = os.path.join(OUT_DIR, "Sample clip_240p.mp4")
+    emitted = finish(task, [path], "Sample clip")
 
     assert task.status == TaskStatus.COMPLETED
-    assert task.filename == "Me at the zoo_240p.mp4"
-    assert task.title == "Me at the zoo"
+    assert task.filename == "Sample clip_240p.mp4"
+    assert task.title == "Sample clip"
     assert task.output_path() == path
-    assert emitted == ["Me at the zoo_240p.mp4"]
+    assert emitted == ["Sample clip_240p.mp4"]
 
 
 def test_success_uses_first_output_file():
@@ -85,13 +85,13 @@ def test_history_uses_title_and_file_name(tmp_path, monkeypatch):
     monkeypatch.setattr(hm_module, "APP_DATA_DIR", tmp_path)
     manager = hm_module.HistoryManager()
     task = make_task()
-    finish(task, [os.path.join(OUT_DIR, "Me at the zoo_240p.mp4")], "Me at the zoo")
+    finish(task, [os.path.join(OUT_DIR, "Sample clip_240p.mp4")], "Sample clip")
 
     manager.add_download(task, "completed")
 
     entry = manager.get_history()[0]
-    assert entry.title == "Me at the zoo"
-    assert entry.filename == "Me at the zoo_240p.mp4"
+    assert entry.title == "Sample clip"
+    assert entry.filename == "Sample clip_240p.mp4"
     assert entry.output_directory == OUT_DIR
 
 
