@@ -118,7 +118,7 @@ def test_hebrew_text_is_hebrew_and_differs_from_english():
 
 def test_installer_shows_the_notice_page_from_a_plain_text_file():
     iss = (ROOT / "packaging" / "installer.iss").read_bytes().decode("utf-8-sig")
-    assert re.search(r"^InfoBeforeFile=disclaimer\.txt$", iss, re.MULTILINE)
+    assert re.search(r"^InfoBeforeFile=disclaimer\.txt\r?$", iss, re.MULTILINE)
     notice = ROOT / "packaging" / "disclaimer.txt"
     raw = notice.read_bytes()
     raw.decode("ascii")
