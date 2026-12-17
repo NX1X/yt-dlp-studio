@@ -26,7 +26,7 @@ RPM_FILE="$(realpath "$1")"
 # One or more mirrors, separated by spaces. dnf tries them in order, so a
 # second mirror covers an outage of the first (mirrors.kernel.org timed out
 # on several runs in December 2026).
-FEDORA_MIRROR="${FEDORA_MIRROR:-https://mirrors.kernel.org/fedora https://dl.fedoraproject.org/pub/fedora/linux}"
+FEDORA_MIRROR="${FEDORA_MIRROR:-https://dl.fedoraproject.org/pub/fedora/linux https://mirrors.kernel.org/fedora}"
 export QT_QPA_PLATFORM=offscreen
 
 fail() { echo "FAIL: $*" >&2; exit 1; }

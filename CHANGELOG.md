@@ -28,7 +28,7 @@ _(no entries yet)_
 
 ### Changed
 
-- **The Fedora package test has a second mirror.** dnf tries mirrors.kernel.org first and Fedora's own server next, so one mirror outage no longer fails the test.
+- **The Fedora package test has a second mirror.** dnf tries Fedora's own server first and mirrors.kernel.org next, so one mirror outage no longer fails the test.
 - **yt-dlp engine 2026.12.12** (was 2026.11.23), with YouTube fixes, and **yt-dlp-ejs 0.9.0**, the challenge solver that matches it. Taken before the usual 7-day engine cooldown (operator decision, 2026-12-15); neither change lists a security fix.
 - **Renovate opens PRs twice a day.** Two windows (00:00-05:59 and 12:00-17:59, Israel time); security PRs at any time. The four `dependencyDashboard*` settings are one object now (Renovate's config migration, done by hand to keep the comments). No Merge Confidence column, lock file maintenance off.
 - **Scorecard can see the CI and SAST runs.** The Scorecard job gets read access to actions, checks and pull requests. Without it, the CI-Tests and SAST checks read "0 out of 30" (code scanning alerts 35 and 36).
