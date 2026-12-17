@@ -108,12 +108,15 @@ class VideoInfo:
         Returns:
             Duration in format "HH:MM:SS" or "MM:SS"
         """
-        if self.duration <= 0:
+        if not self.duration or self.duration <= 0:
             return "Unknown"  # i18n-ok: the dialogs show tr("text_unknown_label") when there is no duration
 
-        hours = self.duration // 3600
-        minutes = (self.duration % 3600) // 60
-        seconds = self.duration % 60
+        # Some extractors (X, Facebook) give the duration as a float, such as
+        # 37.5; the ``:02d`` format code below needs ints, so normalise first.
+        total = int(self.duration)
+        hours = total // 3600
+        minutes = (total % 3600) // 60
+        seconds = total % 60
 
         if hours > 0:
             return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
