@@ -659,9 +659,12 @@ jobs:
       # Bump both together; read the digest from the registry with
       # `docker buildx imagetools inspect registry.fedoraproject.org/fedora:<N>`.
       FEDORA_IMAGE: registry.fedoraproject.org/fedora:45@sha256:1bd80cd53c142fe07d25dac925494e02fa7aec33534ea30440e74f85014359a1
-      # dnf uses this one https mirror instead of the Fedora metalink, so the
-      # allowlist below stays small (Linux Foundation, US).
-      FEDORA_MIRROR: https://mirrors.kernel.org/fedora
+      # dnf uses these https mirrors in order instead of the Fedora metalink,
+      # so the allowlist below stays small: Fedora's own server (US) first,
+      # because it is never behind, then kernel.org (Linux Foundation, US).
+      # kernel.org first failed: it gave the index, then reset the
+      # connections for the files, and a newer index elsewhere names other files.
+      FEDORA_MIRROR: https://dl.fedoraproject.org/pub/fedora/linux https://mirrors.kernel.org/fedora
     steps:
     - name: Harden runner
       # See lint job for rationale. Baseline plus the Fedora registry and its
@@ -675,6 +678,7 @@ jobs:
           api.github.com:443
           cdn.registry.fedoraproject.org:443
           codeload.github.com:443
+          dl.fedoraproject.org:443
           github.com:443
           mirrors.kernel.org:443
           objects.githubusercontent.com:443
