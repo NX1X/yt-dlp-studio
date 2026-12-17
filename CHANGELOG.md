@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A legal notice in the app and the installer.** The About tab has a short Legal text with a link to `DISCLAIMER.md`. A dialog shows the notice once at the first start (also after an upgrade) and saves "I understand" in the config. The Windows installer shows the notice on a page before the install. English and Hebrew in the app.
 - **A notice for missing subtitles.** If you ask for subtitles and the video has none, or lacks some of the languages, the Activity log now says so (in English and Hebrew). Before, yt-dlp skipped them without a word.
 
 ### Changed

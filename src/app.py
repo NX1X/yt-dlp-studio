@@ -120,6 +120,12 @@ class App:
         # Show main window
         self.main_window.show()
 
+        # One-time legal notice. It lives here, not in MainWindow, so tests
+        # that build a window never meet a modal dialog.
+        from .ui.legal_notice_dialog import show_legal_notice_once
+
+        show_legal_notice_once(self.main_window, self.config_manager)
+
         # Log startup complete
         logger.info(f"{APP_NAME} started successfully")
 
