@@ -125,3 +125,13 @@ def test_installer_shows_the_notice_page_from_a_plain_text_file():
     assert b"as is" in raw
     assert DISCLAIMER_URL.encode() in raw
     assert not any(ch in notice.read_text(encoding="ascii") for ch in "\u2013\u2014")
+
+
+def test_start_line_is_logged_before_the_notice():
+    # CI waits for "started successfully" in the log; a modal notice before
+    # it would stop the installer and package tests.
+    from pathlib import Path
+
+    src = Path(__file__).resolve().parent.parent.joinpath("src", "app.py").read_text(encoding="utf-8")
+    assert src.index("started successfully") < src.index("show_legal_notice_once(self.main_window")
+    assert "QTimer.singleShot(0, lambda: show_legal_notice_once" in src

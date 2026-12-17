@@ -120,14 +120,19 @@ class App:
         # Show main window
         self.main_window.show()
 
+        # Log startup complete. The installer and package tests in CI wait
+        # for this line, so it must come before the legal notice below.
+        logger.info(f"{APP_NAME} started successfully")
+
         # One-time legal notice. It lives here, not in MainWindow, so tests
-        # that build a window never meet a modal dialog.
+        # that build a window never meet a modal dialog. It opens once the
+        # event loop runs, so the window is drawn first and start-up never
+        # waits on it.
+        from PySide6.QtCore import QTimer
+
         from .ui.legal_notice_dialog import show_legal_notice_once
 
-        show_legal_notice_once(self.main_window, self.config_manager)
-
-        # Log startup complete
-        logger.info(f"{APP_NAME} started successfully")
+        QTimer.singleShot(0, lambda: show_legal_notice_once(self.main_window, self.config_manager))
 
         # One line with the versions and install kind, for bug reports. It
         # runs in a background thread because it starts FFmpeg once.
