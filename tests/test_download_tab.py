@@ -431,12 +431,12 @@ class TestSectionState:
 
 class TestActivityLog:
     def test_queue_events_go_to_the_log(self, tab, queue_manager):
-        queue_manager.task_started.emit(0, "Me at the zoo")
-        queue_manager.task_completed.emit(0, "Me at the zoo.mp4")
+        queue_manager.task_started.emit(0, "Sample clip")
+        queue_manager.task_completed.emit(0, "Sample clip.mp4")
         queue_manager.task_failed.emit(0, "boom")
         text = tab.log_widget.toPlainText()
-        assert "Me at the zoo" in text
-        assert "Me at the zoo.mp4" in text
+        assert "Sample clip" in text
+        assert "Sample clip.mp4" in text
         assert "boom" in text
 
     def test_subtitles_none_found_is_a_status_message(self, window, tab):
