@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Playlists with a missing video no longer crash the app.** A deleted, private or upcoming video in a YouTube playlist has no duration, and yt-dlp sends the value as empty. The playlist dialog then crashed (crash reports from 1.0.0). Missing duration, title, uploader and view count now get safe defaults; the duration shows as "Unknown".
+- **The Info dialog no longer crashes on X and Facebook videos.** These sites give the video length as a decimal number (for example 37.5 seconds), and the Info dialog crashed when it showed it (crash reports from the 1.1.0 test build). The length now shows in whole seconds.
 - **Hebrew credits sentence.** The About tab's credits line now reads "אפליקציה זו בנויה באמצעות הפרוייקטים הבאים:".
 - **Very long titles no longer stop a download on Windows.** Some sites use a whole post text as the title (a Facebook reel had hundreds of characters), and Windows refused the file name ("Invalid argument"). The built-in file name templates now cut the title to 150 characters, so the parts after it (the video id, photo numbers, the extension) always stay. For a custom template, yt-dlp cuts any name longer than 240 characters.
 
