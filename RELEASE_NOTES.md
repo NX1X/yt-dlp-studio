@@ -1,6 +1,6 @@
 # YT-DLP Studio v1.1.0 - Release Notes
 
-**Release Date:** 2026-12-15
+**Release Date:** 2026-12-17
 **Status:** Stable
 
 > This file describes the **current release**. For full per-version history, see [CHANGELOG.md](CHANGELOG.md). For planned future work, see [ROADMAP.md](ROADMAP.md).
@@ -22,6 +22,7 @@ Version 1.0.0 was the **first stable release**, and 1.1.0 is a maintenance relea
 **A maintenance release: fixes and small improvements.**
 
 - **Playlists with a missing video no longer crash the app.** A deleted, private or upcoming video in a YouTube playlist now shows "Unknown" as its duration.
+- **The Info dialog no longer crashes on X and Facebook videos.** These sites give the video length as a decimal number.
 - **Very long titles no longer stop a download on Windows.** The file name keeps the first 150 characters of the title, plus the video id and the extension. This fixes long Facebook reel titles.
 - **Newer yt-dlp engine 2026.12.12** with YouTube fixes, and its matching challenge solver yt-dlp-ejs 0.9.0.
 - **Hebrew:** the credits line in the About tab is shorter.
