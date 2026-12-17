@@ -107,3 +107,23 @@ def test_a_long_title_keeps_the_id_and_the_extension(tmp_path):
     with yt_dlp.YoutubeDL(opts) as ydl:
         name = ydl.prepare_filename(info)
     assert name == "x" * 150 + " [894001431010656256].jpg"
+
+
+@pytest.mark.parametrize(("duration", "text"), [(37.5, "00:37"), (3725.9, "01:02:05"), (61, "01:01")])
+def test_video_info_duration_accepts_a_float(duration, text):
+    # X and Facebook give a float duration; the Info dialog crashed on it
+    # (crash reports of 2026-12-17, app 1.1.0 test build).
+    from src.models.video_info import VideoInfo
+
+    info = VideoInfo.from_yt_dlp_dict({"title": "t", "webpage_url": "https://x.example/1", "duration": duration})
+    assert info.get_duration_formatted() == text
+
+
+def test_info_dialog_opens_with_a_float_duration(qtbot, monkeypatch):
+    from src.models.video_info import VideoInfo
+    from src.ui import video_info_dialog
+
+    monkeypatch.setattr(video_info_dialog.VideoInfoDialog, "_load_thumbnail", lambda self, *a, **k: None)
+    info = VideoInfo.from_yt_dlp_dict({"title": "t", "webpage_url": "https://x.example/1", "duration": 37.5})
+    dialog = video_info_dialog.VideoInfoDialog(info)
+    qtbot.addWidget(dialog)
