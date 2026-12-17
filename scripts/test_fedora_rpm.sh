@@ -11,7 +11,7 @@
 #
 #     scripts/test_fedora_rpm.sh <path-to-rpm>
 #
-# dnf uses ONE https mirror (FEDORA_MIRROR, default mirrors.kernel.org)
+# dnf uses fixed https mirrors (FEDORA_MIRROR, see below)
 # instead of the metalink, so the CI egress allowlist stays small and fixed.
 # The stock repo definitions are kept, so packages are still checked against
 # the Fedora GPG keys that ship in the image.
@@ -23,7 +23,10 @@ if [[ $# -ne 1 ]]; then
     exit 2
 fi
 RPM_FILE="$(realpath "$1")"
-FEDORA_MIRROR="${FEDORA_MIRROR:-https://mirrors.kernel.org/fedora}"
+# One or more mirrors, separated by spaces. dnf tries them in order, so a
+# second mirror covers an outage of the first (mirrors.kernel.org timed out
+# on several runs in December 2026).
+FEDORA_MIRROR="${FEDORA_MIRROR:-https://mirrors.kernel.org/fedora https://dl.fedoraproject.org/pub/fedora/linux}"
 export QT_QPA_PLATFORM=offscreen
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
@@ -36,14 +39,21 @@ ok() { echo "ok: $*"; }
 releasever="${VERSION_ID}"
 ok "Fedora ${releasever} ($(uname -m))"
 
+fedora_urls=""
+updates_urls=""
+for m in ${FEDORA_MIRROR}; do
+    fedora_urls+="${fedora_urls:+,}${m}/releases/${releasever}/Everything/\$basearch/os/"
+    updates_urls+="${updates_urls:+,}${m}/updates/${releasever}/Everything/\$basearch/"
+done
+
 dnf_opts=(
     -y
     --setopt=install_weak_deps=False
     --disablerepo=fedora-cisco-openh264
     --setopt=fedora.metalink=
-    "--setopt=fedora.baseurl=${FEDORA_MIRROR}/releases/${releasever}/Everything/\$basearch/os/"
+    "--setopt=fedora.baseurl=${fedora_urls}"
     --setopt=updates.metalink=
-    "--setopt=updates.baseurl=${FEDORA_MIRROR}/updates/${releasever}/Everything/\$basearch/"
+    "--setopt=updates.baseurl=${updates_urls}"
 )
 
 # The .rpm requires the system libraries the bundled Qt needs by soname
