@@ -700,6 +700,12 @@ checkbox_thumbnail_short,Thumbnail,תמונה ממוזערת,ok
 checkbox_metadata_short,"Metadata (description, info.json)","מטא-דאטה (info.json, תיאור)",ok
 checkbox_comments_short,Comments,תגובות,ok
 label_speed_limit_short,Speed limit,הגבלת מהירות,ok
+label_max_fps,Max frame rate,קצב פריימים מרבי,ok
+max_fps_any,Any,כלשהו,ok
+max_fps_value,{fps} fps,{fps} פריימים לשנייה,ok
+tooltip_max_fps,"Prefer video up to this frame rate. If no format fits, the best one is used. Not used for audio.","העדף וידאו עד קצב הפריימים הזה. אם אין פורמט מתאים, יורד הפורמט הטוב ביותר. לא חל על אודיו.",ok
+summary_max_fps,Up to {fps} fps,עד {fps} פריימים לשנייה,ok
+tooltip_audio_bitrate_lossless,"FLAC and WAV are lossless, so the bitrate has no effect.","FLAC ו-WAV הם ללא אובדן איכות, ולכן קצב הסיביות לא משפיע.",ok
 text_advanced_in_settings,"Browser cookies, proxy, file names and format options are in the Settings tab.","עוגיות מהדפדפן, פרוקסי, שמות קבצים ואפשרויות פורמט נמצאים בלשונית ההגדרות.",ok
 button_open_settings,Open Settings,פתח הגדרות,ok
 label_presets,Preset,תבנית הורדה,ok

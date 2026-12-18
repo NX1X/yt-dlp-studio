@@ -608,6 +608,12 @@ checkbox_thumbnail_short,Thumbnail,,missing
 checkbox_metadata_short,"Metadata (description, info.json)",,missing
 checkbox_comments_short,Comments,,missing
 label_speed_limit_short,Speed limit,,missing
+label_max_fps,Max frame rate,,missing
+max_fps_any,Any,,missing
+max_fps_value,{fps} fps,,missing
+tooltip_max_fps,"Prefer video up to this frame rate. If no format fits, the best one is used. Not used for audio.",,missing
+summary_max_fps,Up to {fps} fps,,missing
+tooltip_audio_bitrate_lossless,"FLAC and WAV are lossless, so the bitrate has no effect.",,missing
 text_advanced_in_settings,"Browser cookies, proxy, file names and format options are in the Settings tab.",,missing
 button_open_settings,Open Settings,,missing
 label_presets,Preset,,missing

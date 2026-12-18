@@ -676,6 +676,15 @@ TRANSLATIONS = {
         "checkbox_metadata_short": "Metadata (description, info.json)",
         "checkbox_comments_short": "Comments",
         "label_speed_limit_short": "Speed limit",
+        # 1.3.0: frame rate cap and lossless audio
+        "label_max_fps": "Max frame rate",
+        "max_fps_any": "Any",
+        "max_fps_value": "{fps} fps",
+        "tooltip_max_fps": (
+            "Prefer video up to this frame rate. If no format fits, the best one is used. Not used for audio."
+        ),
+        "summary_max_fps": "Up to {fps} fps",
+        "tooltip_audio_bitrate_lossless": "FLAC and WAV are lossless, so the bitrate has no effect.",
         "text_advanced_in_settings": "Browser cookies, proxy, file names and format options are in the Settings tab.",
         "button_open_settings": "Open Settings",
         # 1.2.0: download presets
@@ -1612,6 +1621,15 @@ TRANSLATIONS = {
         "checkbox_metadata_short": "מטא-דאטה (info.json, תיאור)",
         "checkbox_comments_short": "תגובות",
         "label_speed_limit_short": "הגבלת מהירות",
+        # 1.3.0: frame rate cap and lossless audio
+        "label_max_fps": "קצב פריימים מרבי",
+        "max_fps_any": "כלשהו",
+        "max_fps_value": "{fps} פריימים לשנייה",
+        "tooltip_max_fps": (
+            "העדף וידאו עד קצב הפריימים הזה. אם אין פורמט מתאים, יורד הפורמט הטוב ביותר. לא חל על אודיו."
+        ),
+        "summary_max_fps": "עד {fps} פריימים לשנייה",
+        "tooltip_audio_bitrate_lossless": "FLAC ו-WAV הם ללא אובדן איכות, ולכן קצב הסיביות לא משפיע.",
         "text_advanced_in_settings": "עוגיות מהדפדפן, פרוקסי, שמות קבצים ואפשרויות פורמט נמצאים בלשונית ההגדרות.",
         "button_open_settings": "פתח הגדרות",
         # 1.2.0: download presets
