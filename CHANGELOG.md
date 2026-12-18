@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Changed
+
+- **SonarCloud cleanup, with no change to how the app works.** Three long functions are split into small helpers: the preset check, the link filter for X post titles and the X photo extractor. The thumbnail loader catches `OSError` alone, because `URLError` and `TimeoutError` are kinds of `OSError`. Two comments with a wrong `NOSONAR` form now explain the `list()` call on their own line. Tests check one condition per `assert` and change shared test classes only through `monkeypatch`.
 
 ---
 
@@ -37,7 +39,6 @@ _(no entries yet)_
 - **Tests use only yt-dlp's own test links or made-up ids, and more release checks run by themselves.** Tests no longer name real videos or posts. New offline tests cover Hebrew subtitle notices, the close prompt during a download, settings and history files from older versions, the 720p format and the X photo file names.
 - **The Stop all tooltip says that it also cancels a scheduled start**, in English and Hebrew.
 - **Counts of one read correctly in Hebrew and English.** The batch dialog, the playlist dialog and the "Stop all" question now have their own text for exactly one item, for example "1 valid URL" and "שורה לא תקינה אחת" instead of "1 valid URLs" and "1 שורות לא תקינות".
-- **SonarCloud cleanup, with no change to how the app works.** Three long functions are split into small helpers: the preset check, the link filter for X post titles and the X photo extractor. The thumbnail loader catches `OSError` alone, because `URLError` and `TimeoutError` are kinds of `OSError`. Two comments with a wrong `NOSONAR` form now explain the `list()` call on their own line. Tests check one condition per `assert` and change shared test classes only through `monkeypatch`.
 
 ### Fixed
 
