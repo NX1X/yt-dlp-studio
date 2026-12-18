@@ -173,3 +173,75 @@ class TestOtherMovedTexts:
         qtbot.addWidget(log)
         log.append_error("x")
         assert "ERROR: x" in log.toPlainText()
+
+
+class TestSingularCounts:
+    """1.2.0: the batch, playlist and stop-all texts have their own form for one."""
+
+    def test_batch_counts_in_hebrew(self, language):
+        from src.ui.batch_input_dialog import _count_parts
+
+        language("he")
+        one = _count_parts(["https://a.example.com/x"], [(2, "nope")])
+        assert one == {"valid": "כתובת URL תקינה אחת", "invalid": "שורה לא תקינה אחת"}
+        many = _count_parts(["a", "b"], [(1, "x"), (2, "y"), (3, "z")])
+        assert many == {"valid": "2 כתובות URL תקינות", "invalid": "3 שורות לא תקינות"}
+
+    def test_batch_counts_in_english(self, language):
+        from src.ui.batch_input_dialog import _count_parts
+
+        language("en")
+        assert _count_parts(["a"], [(1, "x")]) == {"valid": "1 valid URL", "invalid": "1 invalid line"}
+        assert _count_parts(["a", "b"], []) == {"valid": "2 valid URLs", "invalid": "0 invalid lines"}
+
+    def test_batch_feedback_uses_the_singular(self, qtbot, language):
+        from src.ui.batch_input_dialog import BatchInputDialog
+
+        language("he")
+        dialog = BatchInputDialog()
+        qtbot.addWidget(dialog)
+        dialog.url_text.setPlainText("https://a.example.com/x\nnope")
+        dialog._validate_urls()
+        first_line = dialog.feedback_label.text().splitlines()[0]
+        # Hebrew texts can end with a right-to-left mark, so compare the start.
+        assert first_line.startswith("כתובת URL תקינה אחת, שורה לא תקינה אחת:")
+
+    def test_proceed_question_singular_and_plural(self, language):
+        language("en")
+        one = tr_count("msg_proceed_with_valid_counts", 1, valid="1 valid URL", invalid="2 invalid lines")
+        assert one.endswith("Add only the valid URL?")
+        many = tr_count("msg_proceed_with_valid_counts", 2, valid="2 valid URLs", invalid="1 invalid line")
+        assert many.endswith("Add only the valid URLs?")
+        language("he")
+        assert tr_count("msg_proceed_with_valid_counts", 1, valid="v", invalid="i").endswith("את הכתובת התקינה?")
+
+    def test_stop_all_question_for_one_download(self, language):
+        language("en")
+        assert tr_count("msg_stop_all_confirm", 1).startswith("1 download is running.")
+        assert tr_count("msg_stop_all_confirm", 3).startswith("Downloads running: 3.")
+        language("he")
+        assert tr_count("msg_stop_all_confirm", 1) == "הורדה אחת פעילה.\n\nלבטל אותה ולהשהות את התור?"
+        assert "אותן" in tr_count("msg_stop_all_confirm", 2)
+
+    def test_playlist_selected_count_for_one(self, qtbot, language):
+        from src.backend.playlist_fetcher import PlaylistInfo, PlaylistVideoInfo
+        from src.ui.playlist_dialog import PlaylistDialog
+
+        language("he")
+        videos = [
+            PlaylistVideoInfo(title=f"V{i}", url=f"https://example.com/v{i}", duration=60, uploader="U", index=i)
+            for i in (1, 2)
+        ]
+        info = PlaylistInfo(title="L", url="https://example.com/list", video_count=2, uploader="U", videos=videos)
+        dialog = PlaylistDialog(info)
+        qtbot.addWidget(dialog)
+        assert dialog.selected_count_label.text() == "2 מתוך 2 נבחרו"
+        dialog.set_row_checked(0, False)
+        assert dialog.selected_count_label.text() == "1 מתוך 2 נבחר"
+
+    def test_and_more_for_one_line(self, language):
+        language("he")
+        assert tr_count("text_and_more", 1) == "... ועוד שורה אחת"
+        assert tr_count("text_and_more", 4) == "... ועוד 4"
+        language("en")
+        assert tr_count("text_and_more", 1) == "... and 1 more"

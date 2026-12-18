@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The extractor check takes its links from yt-dlp's own tests.** The weekly check reads its video, playlist and TikTok links at run time from the `_TESTS` of the vendored yt-dlp extractors, so the repository names no media. If no test fits, the check fails.
 - **Tests use only yt-dlp's own test links or made-up ids, and more release checks run by themselves.** Tests no longer name real videos or posts. New offline tests cover Hebrew subtitle notices, the close prompt during a download, settings and history files from older versions, the 720p format and the X photo file names.
+- **Counts of one read correctly in Hebrew and English.** The batch dialog, the playlist dialog and the "Stop all" question now have their own text for exactly one item, for example "1 valid URL" and "שורה לא תקינה אחת" instead of "1 valid URLs" and "1 שורות לא תקינות".
 
 ---
 
