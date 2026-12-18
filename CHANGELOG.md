@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Linux CI jobs can reach Ubuntu's package servers on every runner.** A runner in AWS uses `*.ec2.archive.ubuntu.com` and the HTTPS addresses of `archive.ubuntu.com` and `security.ubuntu.com`. The harden-runner allowlist had only the Azure mirror, so `apt-get` failed with "Connection refused" on those runners. `apt-get` also retries a failed download 3 times now.
 - **The installer's legal notice uses the section numbers of DISCLAIMER.md.** It is a short version with sections 1, 2 and 4, and says so. Before, "The app hosts no content" was section 3 there and section 4 in DISCLAIMER.md.
 - **The local pre-commit hook accepts CRLF line ends.** It took the CR of a CRLF line end for trailing whitespace, so it refused files such as `packaging/disclaimer.txt`. Spaces and tabs at a line end still fail.
+- **More tests for the interface and for `download()`.** New tests cover the Download tab form and Info look-ups, the History and Queue tab actions, the main window start-up update check, the batch links and subtitle dialogs, and the background look-up workers. The download characterization tests now also pin the options for cookies, proxy, codecs, a custom format, file name presets and automatic folders, so the coming refactor of `YtDlpWrapper.download()` cannot change them unnoticed. No change in the app.
 
 ### Fixed
 
