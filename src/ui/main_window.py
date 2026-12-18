@@ -8,7 +8,7 @@ import sys
 from datetime import UTC
 from pathlib import Path
 
-from PySide6.QtCore import QLibraryInfo, QSize, Qt, QTranslator
+from PySide6.QtCore import QLibraryInfo, QSize, Qt, QTimer, QTranslator
 from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QMessageBox, QStatusBar, QTabWidget
 
@@ -91,6 +91,9 @@ class MainWindow(QMainWindow):
         self._apply_theme()
         self._apply_rtl_layout()
         self._restore_window_state()
+        # Larger text may need a wider window than the normal minimum.
+        self.theme_manager.theme_changed.connect(self._schedule_fit_minimum_size)
+        self._schedule_fit_minimum_size()
         # Restore the saved queue after the Queue tab exists, so the tab
         # shows the restored tasks. Saving starts only after this call.
         self.queue_manager.load_queue()
@@ -450,8 +453,33 @@ class MainWindow(QMainWindow):
     def _apply_theme(self) -> None:
         """Apply the saved theme (dark or light) to the whole application."""
         mode = ThemeMode.from_value(getattr(self.config_manager.get_config(), "theme", ThemeMode.DARK.value))
+        self.theme_manager.text_scale = getattr(self.config_manager.get_config(), "text_scale", 100)
         self.theme_manager.apply_theme(mode)
         logger.info(f"Theme applied: {mode.value}")
+
+    def _schedule_fit_minimum_size(self, _mode: str = "") -> None:
+        """Fit the minimum size once the layouts know the new text size."""
+        QTimer.singleShot(0, self._fit_minimum_size)
+
+    def _fit_minimum_size(self) -> None:
+        """
+        Keep the content from clipping with larger text.
+
+        At 100% the minimum stays WINDOW_MIN_WIDTH x WINDOW_MIN_HEIGHT. With
+        larger text the minimum grows to what the tabs need, but never beyond
+        the screen.
+        """
+        width, height = WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT
+        if self.theme_manager.text_scale > 100:
+            hint = self.tabs.minimumSizeHint()
+            frame = self.size() - self.tabs.size()
+            width = max(width, hint.width() + frame.width())
+            height = max(height, hint.height() + frame.height())
+            screen = self.screen()
+            if screen is not None:
+                available = screen.availableGeometry()
+                width, height = min(width, available.width()), min(height, available.height())
+        self.setMinimumSize(QSize(width, height))
 
     def _apply_rtl_layout(self) -> None:
         """Apply the layout direction of the UI language (RTL for Hebrew, Persian, Urdu, Yiddish)."""

@@ -16,8 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Download statistics.** A new Statistics button on the History tab opens a window with the total, completed, failed and cancelled downloads, the total size, and counts and sizes per site and per month (YYYY-MM). Site names match the automatic folders, so `YouTube` is one row. An old entry with no saved size is counted, and its size shows as unknown, not 0. The numbers come from the history on your computer; nothing new is stored or sent. English and Hebrew.
+- **Maximum frame rate and the audio bitrate.** A new "Max frame rate" list in the Download tab (Any, 60 or 30 fps) makes yt-dlp prefer video formats at or below that rate. If no format fits, or a video has no frame rate data, the download still works with the normal choice. A custom format string still replaces it, and audio-only downloads ignore it. The audio bitrate (Best, 320, 256, 192 or 128 kbps) is the quality list in audio mode and goes to the converter as its quality for MP3, M4A, Opus and Vorbis. The list is now off for FLAC and WAV, where it has no effect. Download presets save, apply, export and import the frame rate, and older preset files load as Any. The default is Any, so nothing changes unless you pick a rate.
+- **Text size setting.** A new Text size choice under Appearance in Settings (100%, 115%, 130% or 150%) makes the text and the minimum size of buttons and fields larger. It applies at once and is saved. The default is 100%, so older config files keep today's look, and an unknown saved value falls back to 100%.
+
 ### Changed
 
+- **SonarCloud cleanup, with no change to how the app works.** Three long functions are split into small helpers: the preset check, the link filter for X post titles and the X photo extractor. The thumbnail loader catches `OSError` alone, because `URLError` and `TimeoutError` are kinds of `OSError`. Two comments with a wrong `NOSONAR` form now explain the `list()` call on their own line. Tests check one condition per `assert` and change shared test classes only through `monkeypatch`.
+- **Last English-only texts in the Hebrew UI.** The errors that the video, playlist and subtitle lookups and the download worker report (for example "Error fetching video info" and "Unexpected error") now have Hebrew text, and so does the fallback title "Video". The error categories and the format and quality lists were already translated, and a new test keeps them so. Saved settings keep their English values.
 - **The Linux CI jobs can reach Ubuntu's package servers on every runner.** A runner in AWS uses `*.ec2.archive.ubuntu.com` and the HTTPS addresses of `archive.ubuntu.com` and `security.ubuntu.com`. The harden-runner allowlist had only the Azure mirror, so `apt-get` failed with "Connection refused" on those runners. `apt-get` also retries a failed download 3 times now.
 
 ---

@@ -26,6 +26,7 @@ Style contract (see the style guide in docs and the review notes):
   spin boxes are 32 px high.
 """
 
+import re
 from enum import Enum
 from pathlib import Path
 
@@ -33,6 +34,7 @@ from PySide6.QtCore import QDir, QEasingCurve, QObject, QPropertyAnimation, QRec
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication, QProgressBar, QPushButton, QWidget
 
+from ..models.app_config import TEXT_SCALES
 from ..utils.logger import get_logger
 
 logger = get_logger()
@@ -199,16 +201,21 @@ class ModernTheme:
         return palette
 
     @staticmethod
-    def get_stylesheet(mode: ThemeMode = ThemeMode.DARK) -> str:
+    def get_stylesheet(mode: ThemeMode = ThemeMode.DARK, scale: int = 100) -> str:
         """
         Get complete stylesheet for the application.
 
         Args:
             mode: Theme mode (DARK or LIGHT)
+            scale: Text size in percent (100 keeps the sizes as written)
 
         Returns:
             Complete Qt style sheet
         """
+        return scale_stylesheet(ModernTheme._stylesheet(mode), scale)
+
+    @staticmethod
+    def _stylesheet(mode: ThemeMode) -> str:
         theme_name = "light" if mode == ThemeMode.LIGHT else "dark"
         c = ModernTheme.COLORS[theme_name]
         _register_icon_path()
@@ -996,6 +1003,32 @@ def _register_icon_path() -> None:
         QDir.addSearchPath(_ICON_PREFIX, str(ICON_DIR))
 
 
+_FONT_SIZE_RE = re.compile(r"font-size:\s*([\d.]+)pt")
+_MIN_SIZE_RE = re.compile(r"(min-(?:height|width):\s*)(\d+)px")
+
+
+def scale_stylesheet(stylesheet: str, scale: int = 100) -> str:
+    """
+    Scale the font sizes and the minimum control sizes of a style sheet.
+
+    Font sizes are in pt and scale with the text. Minimum sizes of 20 px or
+    more (buttons, fields, scroll handles) scale too, so larger text does not
+    clip. Small sizes (a thin bar, a zero) and icon sizes stay.
+    """
+    if scale == 100:
+        return stylesheet
+    factor = scale / 100
+
+    def font(match: re.Match) -> str:
+        return f"font-size: {round(float(match.group(1)) * factor, 1):g}pt"
+
+    def minimum(match: re.Match) -> str:
+        size = int(match.group(2))
+        return match.group(0) if size < 20 else f"{match.group(1)}{round(size * factor)}px"
+
+    return _MIN_SIZE_RE.sub(minimum, _FONT_SIZE_RE.sub(font, stylesheet))
+
+
 def repolish(widget: QWidget) -> None:
     """Apply the style sheet again after a style property of ``widget`` changed."""
     style = widget.style()
@@ -1020,6 +1053,9 @@ class ThemeManager(QObject):
         """Initialize theme manager."""
         super().__init__()
         self.current_mode = ThemeMode.DARK
+        # Text size in percent (see TEXT_SCALES in the app config).
+        self.text_scale = 100
+        self._base_point_size: float | None = None
         logger.info(f"ThemeManager initialized with mode: {self.current_mode.value}")
 
     def set_theme(self, mode: ThemeMode) -> str:
@@ -1033,7 +1069,7 @@ class ThemeManager(QObject):
             Stylesheet string
         """
         self.current_mode = ThemeMode.from_value(mode.value)
-        stylesheet = ModernTheme.get_stylesheet(self.current_mode)
+        stylesheet = ModernTheme.get_stylesheet(self.current_mode, self.text_scale)
         logger.info(f"Theme set to: {self.current_mode.value}")
         return stylesheet
 
@@ -1051,9 +1087,27 @@ class ThemeManager(QObject):
         app = QApplication.instance()
         if app is not None:
             app.setPalette(ModernTheme.palette(self.current_mode))
+            self._apply_font(app)
             app.setStyleSheet(stylesheet)
         self.theme_changed.emit(self.current_mode.value)
         return stylesheet
+
+    def _apply_font(self, app: QApplication) -> None:
+        """Scale the application font (text outside the style sheet follows it)."""
+        font = app.font()
+        if self._base_point_size is None:
+            self._base_point_size = font.pointSizeF()
+        if self._base_point_size <= 0:
+            return
+        font.setPointSizeF(self._base_point_size * self.text_scale / 100)
+        app.setFont(font)
+
+    def set_text_scale(self, scale: int) -> None:
+        """Set the text size in percent and apply it at once (also when the theme stays)."""
+        if scale not in TEXT_SCALES:
+            scale = 100
+        self.text_scale = scale
+        self.apply_theme(self.current_mode)
 
     def get_current_mode(self) -> ThemeMode:
         """Get current theme mode."""
