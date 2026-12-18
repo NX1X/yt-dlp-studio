@@ -1,37 +1,36 @@
 """
 Secret storage for the remote notifications.
 
-Secrets (webhook URLs, the Telegram bot token, the SMTP password) never go
-into the config file, a preset, an export, the log or a crash report. They
-live behind the small ``SecretStore`` interface.
+Secrets (webhook URLs, the bot token, the SMTP password) never go into the
+config file, a preset, an export, the log or a crash report. They live behind
+the small ``SecretStore`` interface. No third-party package is used.
 
-Two stores exist:
+Stores:
 
-* ``KeyringSecretStore`` uses the operating system key store through the
-  optional ``keyring`` package. It is used only when ``keyring`` can be
-  imported and has a real backend. On Linux the ``SecretStorage`` backend is
-  refused (see ``_REFUSED_BACKEND_MODULES``) until its origin is cleared.
-* ``MemorySecretStore`` keeps the secrets in memory for the session. It is
-  the fallback and says so with ``persistent = False``, so the UI can tell
-  the user that the secrets are forgotten when the app closes.
+* ``WindowsCredentialStore``: Windows Credential Manager, through ``ctypes``
+  and ``advapi32`` (CredWriteW, CredReadW, CredDeleteW, CredFree).
+* ``SecretToolStore``: the ``secret-tool`` command (libsecret) on Linux. The
+  secret goes to its standard input, never to the command line.
+* ``MemorySecretStore``: the fallback. Secrets last for the session only, and
+  ``is_available()`` is False so the UI can say so.
 
-``get_secret_store()`` picks one. ``keyring`` is not a dependency of the app.
+``get_secret_store()`` picks the first one that works.
 """
 
 from __future__ import annotations
 
-import importlib
+import ctypes
+import shutil
+import subprocess
+import sys
 from abc import ABC, abstractmethod
+from ctypes import wintypes
 
 from ..utils.logger import get_logger
 
 logger = get_logger()
 
 SERVICE_NAME = "YT-DLP Studio"
-
-# keyring backends that must not be used: the origin of SecretStorage is not
-# cleared yet (see the origin check in the task notes).
-_REFUSED_BACKEND_MODULES = ("keyring.backends.SecretService", "keyring.backends.libsecret", "keyring.backends.kwallet")
 
 
 class SecretStore(ABC):
@@ -83,58 +82,174 @@ class MemorySecretStore(SecretStore):
         self._values.pop(key, None)
 
 
-def _load_keyring():
-    """Import ``keyring`` if it is installed, else return None."""
+# ---------------------------------------------------------------- Windows
+
+_CRED_TYPE_GENERIC = 1
+_CRED_PERSIST_LOCAL_MACHINE = 2
+_ERROR_NOT_FOUND = 1168
+_MAX_BLOB_BYTES = 5 * 512  # CRED_MAX_CREDENTIAL_BLOB_SIZE
+
+
+def _target_name(key: str) -> str:
+    return f"{SERVICE_NAME}/{key}"
+
+
+class _CREDENTIALW(ctypes.Structure):
+    _fields_ = (
+        ("Flags", wintypes.DWORD),
+        ("Type", wintypes.DWORD),
+        ("TargetName", wintypes.LPWSTR),
+        ("Comment", wintypes.LPWSTR),
+        ("LastWritten", wintypes.FILETIME),
+        ("CredentialBlobSize", wintypes.DWORD),
+        ("CredentialBlob", ctypes.POINTER(ctypes.c_ubyte)),
+        ("Persist", wintypes.DWORD),
+        ("AttributeCount", wintypes.DWORD),
+        ("Attributes", ctypes.c_void_p),
+        ("TargetAlias", wintypes.LPWSTR),
+        ("UserName", wintypes.LPWSTR),
+    )
+
+
+def _load_advapi32():
+    """Return the real advapi32 on Windows, else None."""
+    if sys.platform != "win32":
+        return None
     try:
-        return importlib.import_module("keyring")
-    except ImportError:
+        lib = ctypes.WinDLL("advapi32", use_last_error=True)  # type: ignore[attr-defined]
+        lib.CredWriteW.argtypes = [ctypes.POINTER(_CREDENTIALW), wintypes.DWORD]
+        lib.CredWriteW.restype = wintypes.BOOL
+        lib.CredReadW.argtypes = [
+            wintypes.LPCWSTR,
+            wintypes.DWORD,
+            wintypes.DWORD,
+            ctypes.POINTER(ctypes.POINTER(_CREDENTIALW)),
+        ]
+        lib.CredReadW.restype = wintypes.BOOL
+        lib.CredDeleteW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD]
+        lib.CredDeleteW.restype = wintypes.BOOL
+        lib.CredFree.argtypes = [ctypes.c_void_p]
+        lib.CredFree.restype = None
+        return lib
+    except (OSError, AttributeError):
         return None
 
 
-class KeyringSecretStore(SecretStore):
-    """Secrets in the operating system key store, through the ``keyring`` package."""
+class WindowsCredentialStore(SecretStore):
+    """Windows Credential Manager (generic credentials, kept for this machine)."""
 
     persistent = True
 
-    def __init__(self, keyring_module=None) -> None:
-        self._keyring = keyring_module if keyring_module is not None else _load_keyring()
+    def __init__(self, advapi32=None, get_last_error=None) -> None:
+        self._api = advapi32 if advapi32 is not None else _load_advapi32()
+        self._get_last_error = get_last_error or getattr(ctypes, "get_last_error", lambda: 0)
+
+    def is_available(self) -> bool:
+        return self._api is not None
+
+    def get(self, key: str) -> str:
+        if self._api is None:
+            return ""
+        pointer = ctypes.POINTER(_CREDENTIALW)()
+        try:
+            ok = self._api.CredReadW(_target_name(key), _CRED_TYPE_GENERIC, 0, ctypes.byref(pointer))
+            if not ok:
+                if self._get_last_error() != _ERROR_NOT_FOUND:
+                    logger.warning("Could not read a secret from Credential Manager")
+                return ""
+            try:
+                cred = pointer.contents
+                blob = ctypes.string_at(cred.CredentialBlob, cred.CredentialBlobSize)
+                return blob.decode("utf-16-le")
+            finally:
+                self._api.CredFree(pointer)
+        except Exception as error:
+            logger.warning(f"Could not read a secret from Credential Manager: {type(error).__name__}")
+            return ""
+
+    def set(self, key: str, value: str) -> bool:
+        if not value:
+            self.delete(key)
+            return True
+        if self._api is None:
+            return False
+        blob = value.encode("utf-16-le")
+        if len(blob) > _MAX_BLOB_BYTES:
+            logger.warning("A secret is too long for Credential Manager")
+            return False
+        try:
+            buffer = (ctypes.c_ubyte * len(blob)).from_buffer_copy(blob)
+            cred = _CREDENTIALW()
+            cred.Type = _CRED_TYPE_GENERIC
+            cred.TargetName = _target_name(key)
+            cred.CredentialBlobSize = len(blob)
+            cred.CredentialBlob = ctypes.cast(buffer, ctypes.POINTER(ctypes.c_ubyte))
+            cred.Persist = _CRED_PERSIST_LOCAL_MACHINE
+            cred.UserName = SERVICE_NAME
+            if not self._api.CredWriteW(ctypes.byref(cred), 0):
+                logger.warning("Could not save a secret in Credential Manager")
+                return False
+        except Exception as error:
+            logger.warning(f"Could not save a secret in Credential Manager: {type(error).__name__}")
+            return False
+        return True
+
+    def delete(self, key: str) -> None:
+        if self._api is None:
+            return
+        try:
+            self._api.CredDeleteW(_target_name(key), _CRED_TYPE_GENERIC, 0)  # "not found" is fine
+        except Exception as error:
+            logger.debug(f"Credential Manager delete skipped: {type(error).__name__}")
+
+
+# ---------------------------------------------------------------- Linux
+
+SECRET_TOOL_TIMEOUT_S = 5
+
+
+class SecretToolStore(SecretStore):
+    """libsecret through the ``secret-tool`` command. Secrets go through stdin only."""
+
+    persistent = True
+
+    def __init__(self, path: str | None = None, runner=None) -> None:
+        self._path = path if path is not None else shutil.which("secret-tool")
+        self._run = runner or subprocess.run
         self._usable: bool | None = None
+
+    def _call(self, args: list[str], stdin: str | None = None) -> subprocess.CompletedProcess | None:
+        """Run secret-tool with an argument list (no shell). None on timeout or error."""
+        try:
+            return self._run(  # noqa: S603 - fixed binary, argument list, no shell
+                [self._path, *args],
+                input=stdin.encode("utf-8") if stdin is not None else None,
+                stdin=None if stdin is not None else subprocess.DEVNULL,
+                capture_output=True,
+                timeout=SECRET_TOOL_TIMEOUT_S,
+                check=False,
+            )
+        except (subprocess.TimeoutExpired, OSError, subprocess.SubprocessError, ValueError) as error:
+            logger.warning(f"secret-tool failed: {type(error).__name__}")
+            return None
 
     def is_available(self) -> bool:
         if self._usable is None:
-            self._usable = self._check_backend()
+            self._usable = False
+            if self._path:
+                # A lookup of a name that does not exist: exit code 1 with no output
+                # means the key store works; a missing service gives another error.
+                result = self._call(["lookup", "application", "yt-dlp-studio", "name", "_probe"])
+                self._usable = result is not None and result.returncode in (0, 1) and not result.stderr
         return self._usable
-
-    def _check_backend(self) -> bool:
-        if self._keyring is None:
-            return False
-        try:
-            backend = self._keyring.get_keyring()
-        except Exception as error:
-            logger.warning(f"Key store not usable: {type(error).__name__}")
-            return False
-        module = type(backend).__module__ or ""
-        name = type(backend).__name__
-        if module.startswith(_REFUSED_BACKEND_MODULES) or module.startswith("keyring.backends.fail") or name == "fail":
-            logger.info("No usable key store backend; secrets stay in memory")
-            return False
-        # Chainer and null backends with no real child are also unusable.
-        priority = getattr(backend, "priority", 1)
-        try:
-            if float(priority) <= 0:
-                return False
-        except (TypeError, ValueError):
-            return False
-        return True
 
     def get(self, key: str) -> str:
         if not self.is_available():
             return ""
-        try:
-            return self._keyring.get_password(SERVICE_NAME, key) or ""
-        except Exception as error:
-            logger.warning(f"Could not read a secret from the key store: {type(error).__name__}")
+        result = self._call(["lookup", "application", "yt-dlp-studio", "name", key])
+        if result is None or result.returncode != 0:
             return ""
+        return result.stdout.decode("utf-8", errors="replace")
 
     def set(self, key: str, value: str) -> bool:
         if not value:
@@ -142,21 +257,14 @@ class KeyringSecretStore(SecretStore):
             return True
         if not self.is_available():
             return False
-        try:
-            self._keyring.set_password(SERVICE_NAME, key, value)
-        except Exception as error:
-            logger.warning(f"Could not save a secret in the key store: {type(error).__name__}")
-            return False
-        return True
+        label = f"{SERVICE_NAME} {key}"
+        result = self._call(["store", f"--label={label}", "application", "yt-dlp-studio", "name", key], stdin=value)
+        return result is not None and result.returncode == 0
 
     def delete(self, key: str) -> None:
         if not self.is_available():
             return
-        try:
-            self._keyring.delete_password(SERVICE_NAME, key)
-        except Exception as error:
-            # "Not found" is normal here; keep the log short.
-            logger.debug(f"Key store delete skipped: {type(error).__name__}")
+        self._call(["clear", "application", "yt-dlp-studio", "name", key])
 
 
 class FallbackSecretStore(SecretStore):
@@ -194,7 +302,8 @@ def get_secret_store() -> SecretStore:
     """Return the app-wide secret store (key store if usable, else memory)."""
     global _store
     if _store is None:
-        _store = FallbackSecretStore(KeyringSecretStore(), MemorySecretStore())
+        primary: SecretStore = WindowsCredentialStore() if sys.platform == "win32" else SecretToolStore()
+        _store = FallbackSecretStore(primary, MemorySecretStore())
     return _store
 
 

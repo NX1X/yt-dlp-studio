@@ -5,8 +5,6 @@ import logging
 import smtplib
 import socket
 import ssl
-import sys
-import types
 import urllib.error
 from unittest.mock import MagicMock
 
@@ -16,8 +14,6 @@ from PySide6.QtWidgets import QApplication
 from src.backend import remote_notifier as rn
 from src.backend.config_manager import ConfigManager
 from src.backend.secret_store import (
-    FallbackSecretStore,
-    KeyringSecretStore,
     MemorySecretStore,
     set_secret_store,
 )
@@ -407,7 +403,7 @@ class TestSettingsAndConfig:
         assert settings.secrets[rn.SECRET_WEBHOOK_URL] == "https://ntfy.example.net/t"
 
 
-class TestSecretStore:
+class TestMemoryStore:
     def test_memory_store(self):
         store = MemorySecretStore()
         assert store.is_available() is False
@@ -420,60 +416,6 @@ class TestSecretStore:
         store.delete("c")
         store.delete("missing")
         assert store.get("c") == ""
-
-    def test_keyring_missing_gives_unavailable(self, monkeypatch):
-        monkeypatch.setitem(sys.modules, "keyring", None)
-        store = KeyringSecretStore()
-        assert store.is_available() is False
-        assert store.get("a") == ""
-        assert store.set("a", "b") is False
-
-    def _fake_keyring(self, backend_module="keyring.backends.Windows", priority=5):
-        data = {}
-        backend_cls = type("WinBackend", (), {"priority": priority, "__module__": backend_module})
-        module = types.SimpleNamespace(
-            get_keyring=lambda: backend_cls(),
-            get_password=lambda s, k: data.get((s, k)),
-            set_password=lambda s, k, v: data.__setitem__((s, k), v),
-            delete_password=lambda s, k: data.pop((s, k)),
-        )
-        return module, data
-
-    def test_keyring_store_with_a_fake_module(self):
-        module, data = self._fake_keyring()
-        store = KeyringSecretStore(module)
-        assert store.is_available() is True
-        assert store.persistent is True
-        assert store.set("k", "v") is True
-        assert store.get("k") == "v"
-        assert list(data) == [("YT-DLP Studio", "k")]
-        store.delete("k")
-        store.delete("k")  # a second delete does not raise
-        assert store.get("k") == ""
-
-    def test_secret_service_backend_is_refused(self):
-        module, _ = self._fake_keyring(backend_module="keyring.backends.SecretService")
-        assert KeyringSecretStore(module).is_available() is False
-
-    def test_fail_backend_is_refused(self):
-        module, _ = self._fake_keyring(backend_module="keyring.backends.fail", priority=0)
-        assert KeyringSecretStore(module).is_available() is False
-
-    def test_keyring_errors_do_not_raise(self):
-        module, _ = self._fake_keyring()
-        module.get_password = MagicMock(side_effect=RuntimeError("locked"))
-        module.set_password = MagicMock(side_effect=RuntimeError("locked"))
-        store = KeyringSecretStore(module)
-        assert store.get("k") == ""
-        assert store.set("k", "v") is False
-
-    def test_fallback_uses_memory_when_keyring_is_not_available(self):
-        store = FallbackSecretStore(
-            KeyringSecretStore(types.SimpleNamespace(get_keyring=MagicMock(side_effect=OSError))), MemorySecretStore()
-        )
-        assert store.persistent is False
-        store.set("k", "v")
-        assert store.get("k") == "v"
 
 
 class TestNotifier:
