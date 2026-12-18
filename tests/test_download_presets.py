@@ -13,6 +13,7 @@ import pytest
 
 from src.backend.config_manager import ConfigManager
 from src.backend.download_presets import (
+    BUILTIN_PRESETS,
     FILE_FORMAT,
     FILE_VERSION,
     MAX_FILE_BYTES,
@@ -20,6 +21,7 @@ from src.backend.download_presets import (
     MAX_PRESETS,
     DownloadPreset,
     PresetFileError,
+    builtin_presets,
     export_data,
     load_presets,
     name_error,
@@ -407,3 +409,108 @@ class TestConfig:
         preset = DownloadPreset(name="Music", audio_only=True, quality="Audio 320kbps")
         manager.update_config(download_presets=[preset.to_dict()])
         assert load_presets(ConfigManager(config_path=path).load_config()) == [preset]
+
+
+class TestBuiltinPresets:
+    def test_ids_and_name_keys_are_unique(self):
+        assert len({b.id for b in BUILTIN_PRESETS}) == len(BUILTIN_PRESETS) == 4
+        assert len({b.name_key for b in BUILTIN_PRESETS}) == 4
+
+    @pytest.mark.parametrize("builtin", BUILTIN_PRESETS, ids=lambda b: b.id)
+    def test_passes_the_same_validation(self, builtin):
+        preset = builtin.to_preset("X")
+        parsed, adjusted = preset_from_dict(preset.to_dict())
+        assert parsed == preset
+        assert not adjusted
+        assert preset.output_directory == ""
+        assert preset.download_metadata is False and preset.download_comments is False
+
+    def test_names_are_translated_in_both_languages(self):
+        from src.utils.translations import get_translation_manager, tr
+
+        try:
+            for lang in ("en", "he"):
+                get_translation_manager().set_language(lang)
+                names = [p.name for p in builtin_presets(tr)]
+                assert len(set(names)) == 4
+                assert all(name and not name.startswith("preset_builtin_") for name in names)
+        finally:
+            get_translation_manager().set_language("en")
+
+
+def _ydl_opts_for(builtin_id):
+    from src.backend.download_options import DownloadOptions, build_ydl_opts
+    from src.backend.format_handler import FormatHandler
+    from src.utils.constants import AUDIO_FORMATS, VIDEO_CONTAINER_FORMATS
+
+    preset = next(b for b in BUILTIN_PRESETS if b.id == builtin_id).to_preset("X")
+    options = DownloadOptions(
+        "https://youtube.com.example.net/watch",
+        "/tmp/out",
+        FormatHandler.get_format_string(preset.quality),
+        audio_only=preset.audio_only,
+        audio_quality=FormatHandler.get_audio_quality(preset.quality) if preset.audio_only else "192",
+        audio_format=AUDIO_FORMATS[preset.audio_format],
+        video_container=VIDEO_CONTAINER_FORMATS[preset.video_container],
+        download_thumbnail=preset.download_thumbnail,
+        embed_thumbnail=preset.embed_thumbnail,
+        subtitle_mode=preset.subtitle_mode,
+        download_subtitles=preset.download_subtitles,
+        subtitle_languages=preset.subtitle_languages,
+        video_codec=preset.video_codec_preference,
+        audio_codec=preset.audio_codec_preference,
+        custom_format=preset.custom_format,
+    )
+    return build_ydl_opts(options)
+
+
+class TestBuiltinYdlOptions:
+    def test_music(self):
+        opts = _ydl_opts_for("music")
+        assert opts["format"] == "bestaudio"
+        assert opts["writethumbnail"] is True
+        assert opts["postprocessors"][-1] == {"key": "EmbedThumbnail", "already_have_thumbnail": False}
+        assert "writesubtitles" not in opts
+        extract = next(p for p in opts["postprocessors"] if p["key"] == "FFmpegExtractAudio")
+        assert extract["preferredcodec"] == "mp3"
+        assert extract["preferredquality"] == "320"
+
+    def test_video(self):
+        opts = _ydl_opts_for("video")
+        assert "height<=?1080" in opts["format"]
+        assert opts["merge_output_format"] == "mp4"
+        assert opts["format_sort"] == ["vcodec:h264", "acodec:aac"]
+        assert "writesubtitles" not in opts
+
+    def test_small(self):
+        opts = _ydl_opts_for("small")
+        assert "height<=?480" in opts["format"]
+        assert opts["merge_output_format"] == "mp4"
+        assert "format_sort" not in opts
+
+    def test_subtitles(self):
+        opts = _ydl_opts_for("subtitles")
+        assert opts["format"] == "bestvideo+bestaudio/best"
+        assert opts["subtitleslangs"] == ["he", "en"]
+        assert opts["writesubtitles"] is True
+        assert "merge_output_format" not in opts
+        assert {"key": "FFmpegEmbedSubtitle", "already_have_subtitle": True} in opts["postprocessors"]
+
+
+class TestNewPresetFields:
+    def test_old_preset_loads_with_defaults(self):
+        parsed, adjusted = preset_from_dict({"name": "Old", "download_subtitles": True})
+        assert parsed.subtitle_mode == "embed"
+        assert parsed.embed_thumbnail is False
+        assert not adjusted
+
+    def test_bad_values_fall_back(self):
+        parsed, adjusted = preset_from_dict({"name": "P", "subtitle_mode": "everywhere", "embed_thumbnail": "yes"})
+        assert parsed.subtitle_mode == "embed"
+        assert parsed.embed_thumbnail is False
+        assert adjusted
+
+    @pytest.mark.parametrize("mode", ["embed", "separate", "both"])
+    def test_good_modes_round_trip(self, mode):
+        preset = DownloadPreset(name="P", subtitle_mode=mode, embed_thumbnail=True)
+        assert preset_from_dict(preset.to_dict()) == (preset, False)

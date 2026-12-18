@@ -2,7 +2,7 @@ YT-DLP Studio - Legal notice
 
 This notice applies to YT-DLP Studio (the app). If you use the app, you accept it. It is not legal advice. If you are not sure that a download is legal for you, ask a lawyer in your country.
 
-The full, current text is at:
+This is a short version. It has sections 1, 2 and 4 of the full text, with the same numbers. The full, current text is at:
 https://github.com/NX1X/yt-dlp-studio/blob/main/DISCLAIMER.md
 
 1. No warranty
@@ -23,6 +23,6 @@ Before you download, make sure that you have the right to do it. You must obey:
 
 The author does not check, approve or control what users download, and is not responsible for it.
 
-3. The app hosts no content
+4. The app hosts no content
 
 The app does not host, store, index or share any media. Every file goes from the site straight to your computer. The app does not break DRM or other copy protection.
