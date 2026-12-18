@@ -18,7 +18,7 @@ from PySide6.QtGui import QDesktopServices
 from ..utils.file_helper import FileHelper
 from ..utils.logger import get_logger
 from ..utils.translations import tr
-from .theme import ModernTheme, ThemeMode, get_theme_manager
+from .theme import ModernTheme, ThemeMode, get_theme_manager, palette_name
 
 logger = get_logger()
 
@@ -98,8 +98,7 @@ def quality_label(quality: str) -> str:
 def theme_colors() -> dict:
     """Colors of the theme that is active now."""
     mode = get_theme_manager().get_current_mode()
-    name = "light" if mode == ThemeMode.LIGHT else "dark"
-    return ModernTheme.COLORS[name]
+    return ModernTheme.COLORS[palette_name(mode)]
 
 
 def status_color(kind: str) -> str:

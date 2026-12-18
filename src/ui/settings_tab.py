@@ -180,6 +180,7 @@ class SettingsTab(QWidget):
         self.theme_combo = QComboBox()
         self.theme_combo.addItem(tr("theme_dark"), ThemeMode.DARK.value)
         self.theme_combo.addItem(tr("theme_light"), ThemeMode.LIGHT.value)
+        self.theme_combo.addItem(tr("theme_high_contrast"), ThemeMode.HIGH_CONTRAST.value)
         self.theme_combo.setToolTip(tr("tooltip_theme_combo"))
         self.theme_combo.currentIndexChanged.connect(self._on_theme_selected)
         self._add_row(form, tr("label_theme"), self._row(self.theme_combo, stretch=True), self.theme_combo)
@@ -489,7 +490,9 @@ class SettingsTab(QWidget):
 
     def _toggle_theme(self) -> None:
         """Switch between the dark and the light theme (saved at once)."""
-        self.theme_combo.setCurrentIndex(1 - self.theme_combo.currentIndex())
+        light = self.theme_combo.findData(ThemeMode.LIGHT.value)
+        dark = self.theme_combo.findData(ThemeMode.DARK.value)
+        self.theme_combo.setCurrentIndex(dark if self.theme_combo.currentIndex() == light else light)
 
     # --------------------------------------------------------------- files
 

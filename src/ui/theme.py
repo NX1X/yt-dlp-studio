@@ -1,7 +1,7 @@
 """
 UI theme for YT-DLP Studio.
 
-Dark (default) and light palettes in a VS Code like style with the Microsoft
+Dark (default), light and high contrast palettes in a VS Code like style with the Microsoft
 blue accent, and the Qt style sheet built from them.
 
 Style contract (see the style guide in docs and the review notes):
@@ -51,6 +51,7 @@ class ThemeMode(Enum):
 
     DARK = "dark"
     LIGHT = "light"
+    HIGH_CONTRAST = "high_contrast"
     AUTO = "auto"
 
     @classmethod
@@ -61,6 +62,15 @@ class ThemeMode(Enum):
         except ValueError:
             return cls.DARK
         return cls.DARK if mode is cls.AUTO else mode
+
+
+def palette_name(mode: "ThemeMode") -> str:
+    """Key of a mode in ``ModernTheme.COLORS`` (and in the icon file names)."""
+    if mode == ThemeMode.LIGHT:
+        return "light"
+    if mode == ThemeMode.HIGH_CONTRAST:
+        return "high_contrast"
+    return "dark"
 
 
 class ModernTheme:
@@ -159,12 +169,59 @@ class ModernTheme:
             # Activity log
             "log_info": "#005a9e",
         },
+        # High contrast: black and white with yellow and cyan. Text pairs reach
+        # 7:1 (WCAG AAA), borders and focus 3:1 or more (see tests/test_high_contrast.py).
+        "high_contrast": {
+            # Backgrounds
+            "bg_primary": "#000000",
+            "bg_secondary": "#0d0d0d",
+            "bg_tertiary": "#1a1a1a",
+            "bg_input": "#000000",
+            "bg_hover": "#333333",
+            # Text
+            "text_primary": "#ffffff",
+            "text_secondary": "#e6e6e6",
+            "text_disabled": "#a6a6a6",
+            "text_on_accent": "#000000",
+            # Accent (yellow)
+            "accent_primary": "#ffff00",
+            "accent_hover": "#ffffff",
+            "accent_pressed": "#00ffff",
+            "accent_light": "#ffff00",
+            "accent_text": "#ffff00",
+            # States
+            "success": "#66ff66",
+            "error": "#ff8a8a",
+            "warning": "#ffc040",
+            "status_running": "#00ffff",
+            "danger_bg": "#a80000",
+            "danger_hover": "#7a0000",
+            "success_bg": "#66ff66",
+            "text_on_success": "#000000",
+            # Borders
+            "border": "#bfbfbf",
+            "border_input": "#ffffff",
+            "border_focus": "#00ffff",
+            # Special
+            "selection": "#ffff00",
+            "link": "#00ffff",
+            "scrollbar": "#bfbfbf",
+            "scrollbar_hover": "#ffffff",
+            # Progress bar: white text on a dark chunk; the chunk edge is bright (see the rules at the end)
+            "progress_track": "#000000",
+            "progress_chunk": "#0044aa",
+            "progress_text": "#ffffff",
+            "progress_error": "#a80000",
+            "progress_success": "#005a28",
+            # Activity log
+            "log_info": "#66d9ff",
+        },
     }
 
     @staticmethod
     def colors_for(mode: ThemeMode = ThemeMode.DARK) -> dict[str, str]:
         """Return the color tokens of a mode (AUTO uses the dark palette)."""
-        return ModernTheme.COLORS["light" if mode == ThemeMode.LIGHT else "dark"]
+        return ModernTheme.COLORS[palette_name(mode)]
 
     @staticmethod
     def palette(mode: ThemeMode = ThemeMode.DARK) -> QPalette:
@@ -206,7 +263,7 @@ class ModernTheme:
         Get complete stylesheet for the application.
 
         Args:
-            mode: Theme mode (DARK or LIGHT)
+            mode: Theme mode (DARK, LIGHT or HIGH_CONTRAST)
             scale: Text size in percent (100 keeps the sizes as written)
 
         Returns:
@@ -216,7 +273,7 @@ class ModernTheme:
 
     @staticmethod
     def _stylesheet(mode: ThemeMode) -> str:
-        theme_name = "light" if mode == ThemeMode.LIGHT else "dark"
+        theme_name = palette_name(mode)
         c = ModernTheme.COLORS[theme_name]
         _register_icon_path()
 
@@ -229,7 +286,7 @@ class ModernTheme:
         up_off = icon(f"chevron-up-{theme_name}-disabled")
         check = icon(f"check-{theme_name}")
 
-        return f"""
+        css = f"""
 /* ===== GLOBAL ===== */
 QMainWindow, QWidget {{
     background-color: {c["bg_primary"]};
@@ -919,6 +976,158 @@ QLabel#emptyTitle {{
     font-weight: 600;
 }}
 """
+        if mode == ThemeMode.HIGH_CONTRAST:
+            css += ModernTheme._high_contrast_rules(c)
+        return css
+
+    @staticmethod
+    def _high_contrast_rules(c: dict[str, str]) -> str:
+        """
+        Extra rules of the high contrast theme (they come last and win).
+
+        Borders are 2 px, the focus ring is 3 px cyan, disabled controls get a
+        dashed border and the selected tab is bold, so no state shows by color
+        alone.
+        """
+        return f"""
+/* ===== HIGH CONTRAST ===== */
+QPushButton, QToolButton {{
+    border-width: 2px;
+}}
+
+QPushButton {{
+    padding: 4px 15px;
+}}
+
+QPushButton:focus, QPushButton[buttonStyle="danger"]:focus,
+QPushButton[buttonStyle="destructive"]:focus, QPushButton[buttonStyle="primary"]:focus {{
+    border: 3px solid {c["border_focus"]};
+    padding: 3px 14px;
+}}
+
+QPushButton[buttonStyle="primary"] {{
+    border-color: {c["border_input"]};
+}}
+
+QPushButton[buttonStyle="primary"]:focus {{
+    background-color: {c["accent_pressed"]};
+    border-color: {c["border_input"]};
+}}
+
+QPushButton[buttonStyle="destructive"] {{
+    border-color: {c["border_input"]};
+}}
+
+QPushButton:disabled, QLineEdit:disabled, QTextEdit:disabled, QSpinBox:disabled,
+QDoubleSpinBox:disabled, QComboBox:disabled {{
+    border-style: dashed;
+}}
+
+QPushButton[buttonStyle="link"]:focus, QPushButton[buttonStyle="row"]:focus {{
+    padding: 2px 8px;
+}}
+
+QToolButton:focus, QToolButton#collapsibleHeader:focus {{
+    border: 3px solid {c["border_focus"]};
+    padding: 3px 5px;
+}}
+
+QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {{
+    border-width: 2px;
+}}
+
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QSpinBox:focus,
+QDoubleSpinBox:focus, QComboBox:focus, QComboBox:on {{
+    border: 3px solid {c["border_focus"]};
+}}
+
+QLineEdit[inputState="error"], QLineEdit[invalid="true"] {{
+    border-style: double;
+    border-width: 3px;
+}}
+
+QComboBox QAbstractItemView {{
+    border: 2px solid {c["border_input"]};
+}}
+
+QCheckBox, QRadioButton {{
+    border: 2px solid transparent;
+    border-radius: 3px;
+    padding: 1px;
+}}
+
+QCheckBox:focus, QRadioButton:focus {{
+    border: 2px solid {c["border_focus"]};
+}}
+
+QCheckBox::indicator, QAbstractItemView::indicator {{
+    border-width: 2px;
+}}
+
+QTableView:focus, QListView:focus, QTreeView:focus, QTextBrowser:focus {{
+    border: 2px solid {c["border_focus"]};
+}}
+
+QTableView::item:focus, QListView::item:focus {{
+    border: 2px solid {c["border_focus"]};
+}}
+
+QTableView::item:selected, QListView::item:selected {{
+    font-weight: 700;
+}}
+
+QTabBar::tab {{
+    color: {c["text_primary"]};
+    border-bottom: 3px solid {c["border"]};
+}}
+
+QTabBar::tab:selected {{
+    font-weight: 700;
+    border-bottom: 5px solid {c["accent_primary"]};
+}}
+
+QTabBar::tab:hover {{
+    background-color: {c["bg_hover"]};
+}}
+
+QTabBar::tab:focus, QTabBar::tab:selected:focus {{
+    background-color: {c["bg_hover"]};
+    border-bottom: 5px solid {c["border_focus"]};
+}}
+
+QProgressBar {{
+    border-width: 2px;
+}}
+
+QProgressBar::chunk {{
+    border: 2px solid {c["status_running"]};
+}}
+
+QProgressBar[progressState="error"]::chunk {{
+    border-color: {c["error"]};
+}}
+
+QProgressBar[progressState="success"]::chunk {{
+    border-color: {c["success"]};
+}}
+
+QProgressBar#rowProgress::chunk {{
+    border: none;
+}}
+
+QMenu {{
+    border: 2px solid {c["border_input"]};
+}}
+
+QMenu::item:selected {{
+    background-color: {c["accent_primary"]};
+    color: {c["text_on_accent"]};
+}}
+
+QToolTip {{
+    border: 2px solid {c["border_input"]};
+}}
+"""
 
     @staticmethod
     def animate_button_click(button: QPushButton):
@@ -1046,7 +1255,7 @@ class ThemeManager(QObject):
     ``theme_changed`` for widgets that draw colors in rich text.
     """
 
-    # Emitted with the new mode value ("dark" or "light") after apply_theme.
+    # Emitted with the new mode value ("dark", "light" or "high_contrast") after apply_theme.
     theme_changed = Signal(str)
 
     def __init__(self):
@@ -1119,12 +1328,12 @@ class ThemeManager(QObject):
 
     def toggle_theme(self) -> str:
         """
-        Switch between dark and light and apply the new mode.
+        Switch between dark and light (high contrast goes to light) and apply the new mode.
 
         Returns:
             New stylesheet
         """
-        new_mode = ThemeMode.LIGHT if self.current_mode == ThemeMode.DARK else ThemeMode.DARK
+        new_mode = ThemeMode.LIGHT if self.current_mode != ThemeMode.LIGHT else ThemeMode.DARK
         return self.apply_theme(new_mode)
 
 
