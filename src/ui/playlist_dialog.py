@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 
 from ..backend.playlist_fetcher import PlaylistInfo
 from ..utils.logger import get_logger
-from ..utils.translations import tr
+from ..utils.translations import tr, tr_count
 from .collapsible_section import section_header_text
 from .display_format import ltr
 
@@ -379,7 +379,7 @@ class PlaylistDialog(QDialog):
     def _update_selection_count(self) -> None:
         selected = self.selected_video_count()
         total = self.videos_table.rowCount()
-        self.selected_count_label.setText(tr("label_selected_count", selected=selected, total=total))
+        self.selected_count_label.setText(tr_count("label_selected_count", selected, selected=selected, total=total))
         self.add_button.setText(tr("button_add_videos_to_queue", count=selected))
         self.add_button.setEnabled(selected > 0)
 
