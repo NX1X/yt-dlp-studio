@@ -1,15 +1,15 @@
 {
- "full_text": "Thank you Big Two Toyota of Chandler for sponsoring the Perry Pumas this season! https://t.co/u1WNDjC8Xn",
+ "full_text": "Sample text for a post with four photos https://t.co/AAAAAAAAAA",
  "created_at": "Sun Aug 06 01:05:32 +0000 2017",
  "favorite_count": 38,
  "retweet_count": 5,
  "reply_count": 0,
- "user_id_str": "273875952",
+ "user_id_str": "1000000001",
  "possibly_sensitive": false,
  "card": {},
  "user": {
-  "name": "Perry High Football",
-  "screen_name": "perrypumas",
+  "name": "Sample Team",
+  "screen_name": "sampleuser",
   "id_str": null
  },
  "entities": {
@@ -19,8 +19,8 @@
  "extended_entities": {
   "media": [
    {
-    "id_str": "894001431010656256",
-    "media_url_https": "https://pbs.twimg.com/media/DGghkJwUwAAM42D.jpg",
+    "id_str": "2000000000000000001",
+    "media_url_https": "https://pbs.twimg.com/media/SamplePhotoA001.jpg",
     "original_info": {
      "focus_rects": [],
      "height": 1536,
@@ -51,8 +51,8 @@
     "type": "photo"
    },
    {
-    "id_str": "894001431010697216",
-    "media_url_https": "https://pbs.twimg.com/media/DGghkJwVYAA8UFT.jpg",
+    "id_str": "2000000000000000002",
+    "media_url_https": "https://pbs.twimg.com/media/SamplePhotoB002.jpg",
     "original_info": {
      "focus_rects": [],
      "height": 1536,
@@ -83,8 +83,8 @@
     "type": "photo"
    },
    {
-    "id_str": "894001431060938752",
-    "media_url_https": "https://pbs.twimg.com/media/DGghkJ8UAAAHrSH.jpg",
+    "id_str": "2000000000000000003",
+    "media_url_https": "https://pbs.twimg.com/media/SamplePhotoC003.jpg",
     "original_info": {
      "focus_rects": [],
      "height": 2048,
@@ -115,8 +115,8 @@
     "type": "photo"
    },
    {
-    "id_str": "894001431061028864",
-    "media_url_https": "https://pbs.twimg.com/media/DGghkJ8VYAAE87W.jpg",
+    "id_str": "2000000000000000004",
+    "media_url_https": "https://pbs.twimg.com/media/SamplePhotoD004.jpg",
     "original_info": {
      "focus_rects": [],
      "height": 2048,

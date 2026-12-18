@@ -43,13 +43,13 @@ class TestIsPlaylistUrl:
         assert platform == "vimeo"
 
     def test_dailymotion_playlist(self):
-        url = "https://www.dailymotion.com/playlist/x5nmbq"
+        url = "https://www.dailymotion.com/playlist/x1abcd"
         is_playlist, platform = PlaylistDetector.is_playlist_url(url)
         assert is_playlist is True
         assert platform == "dailymotion"
 
     def test_regular_youtube_video(self):
-        url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        url = "https://www.youtube.com/watch?v=abcdefghijk"
         is_playlist, platform = PlaylistDetector.is_playlist_url(url)
         assert is_playlist is False
         assert platform == "unknown"

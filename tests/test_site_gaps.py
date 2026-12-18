@@ -490,17 +490,17 @@ def test_numbered_name_without_a_height():
     ("message", "url"),
     [
         (
-            "ERROR: [Instagram] BqvsDleB3lV: No video formats found!; please report this issue on https://github.com/yt-dlp/yt-dlp/issues",
-            "https://www.instagram.com/p/BqvsDleB3lV/",
+            "ERROR: [Instagram] AbCdEf12345: No video formats found!; please report this issue on https://github.com/yt-dlp/yt-dlp/issues",
+            "https://www.instagram.com/p/AbCdEf12345/",
         ),
-        ("ERROR: [Instagram] BoHk1haB5tM: There is no video in this post", "https://www.instagram.com/p/BoHk1haB5tM/"),
+        ("ERROR: [Instagram] GhIjKl67890: There is no video in this post", "https://www.instagram.com/p/GhIjKl67890/"),
         (
             "ERROR: [twitter] 894001459754180609: No video could be found in this tweet",
-            "https://twitter.com/perrypumas/status/894001459754180609",
+            "https://twitter.com/sampleuser/status/1000000000000000001",
         ),
         (
             "ERROR: [twitter] 1: No video could be found in this tweet",
-            "https://x.com/carrotsprout_/status/1577924293023133696",
+            "https://x.com/sampleperson/status/1000000000000000002",
         ),
     ],
 )
@@ -516,16 +516,16 @@ def test_instagram_and_x_posts_without_media_get_one_clear_message(message, url)
     ("message", "url"),
     [
         (
-            "ERROR: Unsupported URL: https://www.facebook.com/photo/?fbid=10160743390456729",
-            "https://www.facebook.com/photo/?fbid=10160743390456729",
+            "ERROR: Unsupported URL: https://www.facebook.com/photo/?fbid=1234567890",
+            "https://www.facebook.com/photo/?fbid=1234567890",
         ),
         (
             "ERROR: Unsupported URL: https://www.facebook.com/photo.php?fbid=1&set=t.2&type=3",
             "https://www.facebook.com/photo.php?fbid=1&set=t.2&type=3",
         ),
         (
-            "ERROR: Unsupported URL: https://www.facebook.com/joho.press.jp/posts/pfbid02mf",
-            "https://www.facebook.com/joho.press.jp/posts/pfbid02mf",
+            "ERROR: Unsupported URL: https://www.facebook.com/some.page.example/posts/pfbid02mf",
+            "https://www.facebook.com/some.page.example/posts/pfbid02mf",
         ),
         (
             "ERROR: Unsupported URL: https://www.facebook.com/permalink.php?story_fbid=pfbid03&id=6",

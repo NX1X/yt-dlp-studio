@@ -28,7 +28,7 @@ def check_extractors(monkeypatch):
 
 
 def _video(formats):
-    return types.SimpleNamespace(title="Me at the zoo", formats=formats)
+    return types.SimpleNamespace(title="Test title", formats=formats)
 
 
 REAL_FORMATS = [
@@ -66,7 +66,7 @@ def test_video_fails_without_real_formats(check_extractors, monkeypatch, info):
 def test_playlist_needs_enough_entries(check_extractors, monkeypatch, count, ok):
     from src.backend import playlist_fetcher
 
-    info = types.SimpleNamespace(title="29C3", videos=[object()] * count)
+    info = types.SimpleNamespace(title="Test playlist", videos=[object()] * count)
     monkeypatch.setattr(playlist_fetcher.PlaylistFetcher, "fetch_playlist_info", staticmethod(lambda url: info))
     assert check_extractors.check_playlist("https://example.invalid/p").ok is ok
 
@@ -84,8 +84,8 @@ def test_main_exit_code_and_report(check_extractors, monkeypatch, tmp_path):
     failing = R("YouTube video", "u", "FAIL", "Unexpected error:\nTraceback ...")
     blocked = R("YouTube video", "u", "blocked", check_extractors.BLOCKED_DETAIL)
     monkeypatch.setattr(check_extractors, "check_deno", lambda: passing)
-    monkeypatch.setattr(check_extractors, "check_video", lambda url: failing)
-    monkeypatch.setattr(check_extractors, "check_playlist", lambda url: passing)
+    monkeypatch.setattr(check_extractors, "check_video", lambda url, title=None: failing)
+    monkeypatch.setattr(check_extractors, "check_playlist", lambda url, title=None: passing)
 
     monkeypatch.chdir(tmp_path)
     report = tmp_path / check_extractors.REPORT_FILE
@@ -94,10 +94,10 @@ def test_main_exit_code_and_report(check_extractors, monkeypatch, tmp_path):
     assert "| YouTube video (u) | FAIL | Unexpected error: |" in text
     assert "<details><summary>YouTube video traceback</summary>" in text
 
-    monkeypatch.setattr(check_extractors, "check_video", lambda url: blocked)
+    monkeypatch.setattr(check_extractors, "check_video", lambda url, title=None: blocked)
     assert check_extractors.main([]) == 2
 
-    monkeypatch.setattr(check_extractors, "check_video", lambda url: passing)
+    monkeypatch.setattr(check_extractors, "check_video", lambda url, title=None: passing)
     assert check_extractors.main([]) == 0
 
 
@@ -164,16 +164,9 @@ def _patch_video_info(monkeypatch, fake):
     monkeypatch.setattr(yt_dlp_wrapper.YtDlpWrapper, "get_video_info", fake)
 
 
-def test_tiktok_url_is_a_public_test_video_from_yt_dlp(check_extractors):
-    url = check_extractors.TIKTOK_VIDEO_URL
-    source = (ROOT / "vendor" / "yt_dlp_engine" / "yt_dlp" / "extractor" / "tiktok.py").read_text(encoding="utf-8")
-    assert f"'url': '{url}'" in source
-    assert url.startswith("https://www.tiktok.com/@")
-
-
 def test_tiktok_check_passes_with_a_real_format(check_extractors, monkeypatch, on_actions):
     _patch_video_info(monkeypatch, lambda self, url: _video(TIKTOK_AUDIO_ONLY + [STORYBOARD]))
-    result = check_extractors.check_tiktok_video(check_extractors.TIKTOK_VIDEO_URL)
+    result = check_extractors.check_tiktok_video("https://example.invalid/t")
     assert result.ok
     assert result.name == "TikTok video"
 
@@ -191,7 +184,7 @@ def test_tiktok_check_fails_without_real_formats(check_extractors, monkeypatch, 
         "ERROR: [TikTok] 123: Video not available, status code 10101",
         "ERROR: [TikTok] 123: Unable to download webpage: HTTP Error 500: Internal Server Error",
         "ERROR: [TikTok] 123: Unable to solve JS challenge",
-        "ERROR: [TikTok] 7107337212743830830: Unable to extract video data",
+        "ERROR: [TikTok] 123: Unable to extract video data",
     ],
 )
 def test_tiktok_real_extraction_failure_is_a_failure(check_extractors, monkeypatch, on_actions, text):
@@ -227,13 +220,15 @@ def test_tiktok_check_refuses_to_run_off_github_actions(check_extractors, monkey
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     _patch_video_info(monkeypatch, lambda self, url: pytest.fail("a request was made"))
     with pytest.raises(RuntimeError, match="GitHub Actions"):
-        check_extractors.check_tiktok_video(check_extractors.TIKTOK_VIDEO_URL)
+        check_extractors.check_tiktok_video("https://example.invalid/t")
 
 
 def test_main_tiktok_does_nothing_off_github_actions(check_extractors, monkeypatch, tmp_path, capsys):
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(check_extractors, "check_tiktok_video", lambda url: pytest.fail("a request was made"))
+    monkeypatch.setattr(
+        check_extractors, "check_tiktok_video", lambda url, title=None: pytest.fail("a request was made")
+    )
     assert check_extractors.main(["--site", "tiktok", "--report"]) == 3
     assert "only on GitHub Actions" in capsys.readouterr().err
     assert not list(tmp_path.iterdir())
@@ -243,9 +238,11 @@ def test_main_tiktok_writes_its_own_report(check_extractors, monkeypatch, tmp_pa
     R = check_extractors.Result
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(check_extractors, "check_deno", lambda: pytest.fail("YouTube check ran"))
-    monkeypatch.setattr(check_extractors, "check_video", lambda url: pytest.fail("YouTube check ran"))
+    monkeypatch.setattr(check_extractors, "check_video", lambda url, title=None: pytest.fail("YouTube check ran"))
     monkeypatch.setattr(
-        check_extractors, "check_tiktok_video", lambda url: R("TikTok video", url, "blocked", "TikTok blocked")
+        check_extractors,
+        "check_tiktok_video",
+        lambda url, title=None: R("TikTok video", url, "blocked", "TikTok blocked"),
     )
     assert check_extractors.main(["--site", "tiktok", "--report"]) == 2
     text = (tmp_path / check_extractors.TIKTOK_REPORT_FILE).read_text(encoding="utf-8")
@@ -258,7 +255,102 @@ def test_main_default_site_is_youtube_and_sends_nothing_to_tiktok(check_extracto
     ok = R("x", "-", "pass", "ok")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(check_extractors, "check_deno", lambda: ok)
-    monkeypatch.setattr(check_extractors, "check_video", lambda url: ok)
-    monkeypatch.setattr(check_extractors, "check_playlist", lambda url: ok)
-    monkeypatch.setattr(check_extractors, "check_tiktok_video", lambda url: pytest.fail("TikTok check ran"))
+    monkeypatch.setattr(check_extractors, "check_video", lambda url, title=None: ok)
+    monkeypatch.setattr(check_extractors, "check_playlist", lambda url, title=None: ok)
+    monkeypatch.setattr(check_extractors, "check_tiktok_video", lambda url, title=None: pytest.fail("TikTok check ran"))
     assert check_extractors.main([]) == 0
+
+
+# --- Link selection. The links come from the vendored yt-dlp tests. ---
+
+LINK_NAMES = ("VIDEO_URL", "PLAYLIST_URL", "TIKTOK_VIDEO_URL")
+
+
+def _t(url="https://site.example/v/1", **extra):
+    return {"url": url, "info_dict": {"id": "1", "title": "T"}, **extra}
+
+
+def test_script_and_tests_name_no_media(check_extractors):
+    assert not any(hasattr(check_extractors, name) for name in LINK_NAMES)
+    for path in (ROOT / "scripts" / "check_extractors.py", Path(__file__)):
+        text = path.read_text(encoding="utf-8")
+        # The needles are split so that this file does not match itself.
+        for needle in ("youtube.com/watch" + "?v=", "tiktok.com/" + "@", "list=" + "PL"):
+            assert needle not in text
+
+
+def test_video_rule_skips_unsuitable_tests(check_extractors):
+    ce = check_extractors
+    tests = [
+        {"url": "https://site.example/a", "only_matching": True},
+        {"url": "https://site.example/b"},  # no info_dict
+        _t("bare-id"),  # not a URL
+        _t("https://site.example/skipped", skip="gone"),
+        _t("https://site.example/ok"),
+        _t("https://site.example/later"),
+    ]
+    assert ce.pick_test(tests, ce._fits_video).url == "https://site.example/ok"
+
+
+def test_playlist_rule_needs_a_playlist_url_and_enough_entries(check_extractors):
+    ce = check_extractors
+    n = ce.MIN_PLAYLIST_ENTRIES
+    tests = [
+        _t("https://site.example/playlist?list=a", playlist_count=n - 1),
+        _t("https://site.example/channel/b", playlist_mincount=n + 5),
+        _t("https://site.example/playlist?list=c", playlist_mincount=n, skip="gone"),
+        _t("https://site.example/playlist?list=d"),
+        _t("https://site.example/playlist?list=e", playlist_count=n),
+        _t("https://site.example/playlist?list=f", playlist_mincount=n + 1),
+    ]
+    assert ce.pick_test(tests, ce._fits_playlist).url == "https://site.example/playlist?list=e"
+
+
+def test_tiktok_rule_prefers_the_web_note(check_extractors):
+    ce = check_extractors
+    tests = [
+        _t("https://site.example/@a/video/1"),
+        _t("https://site.example/@b/video/2", skip="Unavailable"),
+        _t("https://site.example/@c/video/3", skip="only audio available via web"),
+        _t("https://site.example/@d/photo/4"),
+    ]
+    picked = ce.pick_test(tests, ce._fits_tiktok, ce._tiktok_rank)
+    assert picked.url == "https://site.example/@c/video/3"
+    no_web = [t for t in tests if "skip" not in t or t["skip"] == "Unavailable"]
+    assert ce.pick_test(no_web, ce._fits_tiktok, ce._tiktok_rank).url == "https://site.example/@a/video/1"
+
+
+def test_no_suitable_test_fails_with_a_clear_message(check_extractors, monkeypatch):
+    ce = check_extractors
+    with pytest.raises(ce.NoSuitableTest, match="FakeIE._TESTS"):
+        ce.pick_test([{"url": "https://site.example/x", "only_matching": True}], ce._fits_video, label="FakeIE")
+    monkeypatch.setattr(ce, "_load_tests", lambda source: [])
+    result = ce._run("YouTube video", "-", ce._video_check)
+    assert result.status == "FAIL"
+    assert "No suitable test" in result.detail
+    assert ce.exit_code([result]) == 1
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [("Plain title", "Plain title"), ("md5:abc", None), ("re:^x", None), ("", None), (5, None)],
+)
+def test_expected_title_only_when_stable(check_extractors, title, expected):
+    test = {"url": "https://site.example/v", "info_dict": {"title": title}}
+    assert check_extractors.pick_test([test], lambda t: True).title == expected
+
+
+def test_title_difference_is_a_note_not_a_failure(check_extractors, monkeypatch):
+    _patch_video_info(monkeypatch, lambda self, url: _video(REAL_FORMATS))
+    result = check_extractors.check_video("https://example.invalid/v", "Another title")
+    assert result.ok
+    assert "title differs" in result.detail
+    assert "title differs" not in check_extractors.check_video("https://example.invalid/v", "Test title").detail
+
+
+def test_real_vendored_tests_give_all_three_links(check_extractors):
+    ce = check_extractors
+    video, playlist, tiktok = ce.select_video(), ce.select_playlist(), ce.select_tiktok()
+    assert "youtube.com" in video.url
+    assert ce.PLAYLIST_URL_PART in playlist.url
+    assert "tiktok.com" in tiktok.url

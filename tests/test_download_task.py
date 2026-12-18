@@ -71,8 +71,8 @@ class TestDownloadTaskOutputPath:
 
     def test_title_survives_save_and_load(self):
         task = DownloadTask(url="https://example.com", output_directory="/tmp", quality="Best Quality")
-        task.title = "Me at the zoo"
-        assert DownloadTask.from_dict(task.to_dict()).title == "Me at the zoo"
+        task.title = "Sample clip"
+        assert DownloadTask.from_dict(task.to_dict()).title == "Sample clip"
 
     def test_old_queue_file_without_title_loads(self):
         data = {"url": "https://example.com", "output_directory": "/tmp", "quality": "Best Quality"}

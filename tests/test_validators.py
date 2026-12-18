@@ -12,7 +12,7 @@ class TestURLValidation:
 
     def test_valid_youtube_url(self):
         """Test valid YouTube URL."""
-        url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        url = "https://www.youtube.com/watch?v=abcdefghijk"
         is_valid, error = Validators.is_valid_url(url)
 
         assert is_valid is True
