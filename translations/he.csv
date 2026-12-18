@@ -613,6 +613,11 @@ tooltip_theme_combo,Applies at once and is saved,מוחל מיד ונשמר,ok
 button_settings_open_folder,Open folder,פתח תיקייה,ok
 tooltip_settings_open_folder,Open the folder in the file manager,פתח את התיקייה במנהל הקבצים,ok
 status_settings_saved,Settings saved.,ההגדרות נשמרו.,ok
+group_about_legal,Legal,מידע משפטי,ok
+text_legal_notice,"YT-DLP Studio is free software and comes ""as is"", without any warranty. You choose what to download, and you are responsible for it. Follow copyright law, the terms of the site and the laws that apply to you. The app hosts no content and does not break copy protection.","YT-DLP Studio היא תוכנה חופשית ומסופקת ""כמות שהיא"", ללא אחריות מכל סוג. אתה בוחר מה להוריד, ואתה האחראי לכך. עליך לציית לדיני זכויות היוצרים, לתנאי השימוש של האתר ולחוקים החלים עליך. התוכנה אינה מאחסנת תוכן ואינה עוקפת הגנות העתקה.",ok
+link_legal_full_text,Read the full disclaimer,לקריאת הכתב המלא,ok
+dialog_legal_notice_title,Before you start,לפני שמתחילים,ok
+button_legal_understand,I understand,הבנתי,ok
 about_tagline,A desktop app for yt-dlp: download video and audio from YouTube and many other sites.,אפליקציית שולחן עבודה ל-yt-dlp: הורדת וידאו ואודיו מ-YouTube ומאתרים רבים אחרים.,ok
 button_copy_bug_report,Copy for bug report,העתק לדיווח על באג,ok
 tooltip_copy_bug_report,"Copy the versions above and your system details, to paste into a bug report","העתק את הגרסאות שלמעלה ואת פרטי המערכת, כדי להדביק אותם בדיווח על באג",ok

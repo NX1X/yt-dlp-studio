@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A legal notice in the app and the installer.** The About tab has a short Legal text with a link to `DISCLAIMER.md`. A dialog shows the notice once at the first start (also after an upgrade) and saves "I understand" in the config. The Windows installer shows the notice on a page before the install. English and Hebrew in the app.
+
 ### Changed
 
 - **The extractor check takes its links from yt-dlp's own tests.** The weekly check reads its video, playlist and TikTok links at run time from the `_TESTS` of the vendored yt-dlp extractors, so the repository names no media. If no test fits, the check fails.

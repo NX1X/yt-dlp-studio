@@ -48,6 +48,7 @@ logger = get_logger()
 GITHUB_URL = "https://github.com/NX1X/yt-dlp-studio"
 WEBSITE_URL = "https://studio.nx1xlab.dev"
 NXTOOLS_URL = "https://nx1xlab.dev/nxtools"
+DISCLAIMER_URL = "https://github.com/NX1X/yt-dlp-studio/blob/main/DISCLAIMER.md"
 
 
 def _detect_python_version() -> str:
@@ -189,6 +190,7 @@ class AboutTab(QWidget):
         layout.addWidget(self._build_header())
         layout.addWidget(self._build_system_info_group())
         layout.addWidget(self._build_shortcuts_group())
+        layout.addWidget(self._build_legal_group())
         layout.addWidget(self._build_credits_group())
         layout.addStretch()
 
@@ -281,6 +283,16 @@ class AboutTab(QWidget):
             for label, value in rows
         )
         return f'<table style="border-spacing: 0;">{body_rows}</table>'
+
+    def _build_legal_group(self) -> QGroupBox:
+        group = QGroupBox(tr("group_about_legal"))
+        layout = QVBoxLayout(group)
+        layout.addWidget(self._make_rich_label(self._legal_html))
+        return group
+
+    @staticmethod
+    def _legal_html() -> str:
+        return f'<p>{tr("text_legal_notice")}</p><p><a href="{DISCLAIMER_URL}">{tr("link_legal_full_text")}</a></p>'
 
     def _build_credits_group(self) -> QGroupBox:
         group = QGroupBox(tr("label_credits"))

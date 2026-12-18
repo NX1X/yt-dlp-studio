@@ -39,6 +39,7 @@ class AppConfig:
         video_codec_preference: Preferred video codec ("any", "h264", "h265", "vp9", "av1")
         audio_codec_preference: Preferred audio codec for videos ("any", "aac", "opus", "vorbis")
         custom_format: yt-dlp format string that replaces quality and codecs ("" = not used)
+        legal_notice_accepted: The user clicked "I understand" on the first-start legal notice
 
     The advanced download fields are checked when they are used (see
     backend/download_preferences.py), not in ``validate()``: a bad value
@@ -69,6 +70,9 @@ class AppConfig:
     video_codec_preference: str = "any"
     audio_codec_preference: str = "any"
     custom_format: str = ""
+    # First-start legal notice (1.2.0). A config file from an older version has
+    # no such key, so an upgrading user sees the notice once.
+    legal_notice_accepted: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         """
