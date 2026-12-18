@@ -74,6 +74,7 @@ class TestEntryFile:
 
     def test_home_shortcut_in_the_folder_is_expanded(self, manager, downloads, monkeypatch):
         monkeypatch.setenv("HOME", str(downloads))
+        monkeypatch.setenv("USERPROFILE", str(downloads))  # Windows expands ~ from USERPROFILE
         entry = _add(manager, downloads)
         entry.output_directory = "~"
         assert HistoryTab._entry_file(entry) == str(downloads / "clip.mp4")
