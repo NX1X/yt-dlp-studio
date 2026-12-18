@@ -16,6 +16,9 @@ same playlist and duplicate checks. The only difference:
 
 The browser cookies, proxy, file name template and format options are in
 the Settings tab; this tab only links there.
+
+The Presets row above the options saves and applies named sets of these
+choices (see ``download_presets_bar.py``).
 """
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
@@ -40,6 +43,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..backend.config_manager import ConfigManager
+from ..backend.download_presets import DownloadPreset
 from ..backend.format_handler import FormatHandler
 from ..backend.playlist_worker import PlaylistWorker
 from ..backend.queue_manager import QueueManager
@@ -61,6 +65,7 @@ from ..utils.translations import tr, tr_count
 from ..utils.validators import Validators
 from .collapsible_section import CollapsibleSection
 from .display_format import ltr, open_local_path, quality_label, theme_colors
+from .download_presets_bar import DownloadPresetsBar
 from .error_dialog import show_download_error
 from .log_widget import LogWidget
 from .now_downloading import NowDownloadingPanel
@@ -134,10 +139,15 @@ class DownloadTab(QWidget):
     Signals:
         open_queue_requested: the user wants to see the Queue tab
         open_settings_requested: the user wants the advanced options (Settings tab)
+        advanced_options_changed: a preset changed the file name or format
+            options of the Settings tab
+        output_directory_saved: Browse or a preset saved a new default folder
     """
 
     open_queue_requested = Signal()
     open_settings_requested = Signal()
+    advanced_options_changed = Signal()
+    output_directory_saved = Signal(str)
 
     def __init__(self, config_manager: ConfigManager, queue_manager: QueueManager, parent=None):
         """
@@ -263,7 +273,14 @@ class DownloadTab(QWidget):
         self.url_error_label.setVisible(False)
         grid.addWidget(self.url_error_label, 2, 1, 1, 3)
 
-        # Row 3: Get / Quality / Format.
+        # Row 3: Presets (combo and Manage menu)
+        presets_label = QLabel(tr("label_presets"))
+        self.presets_bar = DownloadPresetsBar(self.config_manager, self.capture_preset, self.apply_preset)
+        presets_label.setBuddy(self.presets_bar.combo)
+        grid.addWidget(presets_label, 3, 0, label_align)
+        grid.addWidget(self.presets_bar, 3, 1, 1, 3)
+
+        # Row 4: Get / Quality / Format.
         # addItem(label, userData) keeps the translated label and the stable
         # key ("video" / "audio") apart; code reads currentData(), never
         # currentText(), so translating the labels cannot break audio mode.
@@ -312,14 +329,14 @@ class DownloadTab(QWidget):
         options_row.addWidget(self.container_combo)
         options_row.addWidget(self.audio_format_combo)
         options_row.addStretch(1)
-        grid.addWidget(get_label, 3, 0, label_align)
-        grid.addLayout(options_row, 3, 1, 1, 3)
+        grid.addWidget(get_label, 4, 0, label_align)
+        grid.addLayout(options_row, 4, 1, 1, 3)
 
         self.quality_combo.currentIndexChanged.connect(self._on_quality_changed)
         self.download_type_combo.currentIndexChanged.connect(self._on_download_type_changed)
         self._update_quality_options()
 
-        # Row 4: folder
+        # Row 5: folder
         save_label = QLabel(tr("label_save_to_short"))
         self.output_input = QLineEdit()
         self.output_input.setReadOnly(True)
@@ -333,25 +350,25 @@ class DownloadTab(QWidget):
         self.open_dir_button.setProperty("buttonStyle", "secondary")
         self.open_dir_button.setToolTip(tr("tooltip_open_dir"))
         self.open_dir_button.clicked.connect(self._open_directory)
-        grid.addWidget(save_label, 4, 0, label_align)
-        grid.addWidget(self.output_input, 4, 1)
-        grid.addWidget(self.browse_button, 4, 2)
-        grid.addWidget(self.open_dir_button, 4, 3)
+        grid.addWidget(save_label, 5, 0, label_align)
+        grid.addWidget(self.output_input, 5, 1)
+        grid.addWidget(self.browse_button, 5, 2)
+        grid.addWidget(self.open_dir_button, 5, 3)
 
-        # Row 5: inline error for the folder
+        # Row 6: inline error for the folder
         self.folder_error_label = QLabel()
         self.folder_error_label.setObjectName("inlineError")
         self.folder_error_label.setWordWrap(True)
         self.folder_error_label.setVisible(False)
-        grid.addWidget(self.folder_error_label, 5, 1, 1, 3)
+        grid.addWidget(self.folder_error_label, 6, 1, 1, 3)
 
-        # Row 6: more options (folded)
+        # Row 7: more options (folded)
         self.more_section = CollapsibleSection(tr("section_more_options"))
         self.more_section.set_content_widget(self._build_more_options())
-        grid.addWidget(self.more_section, 6, 0, 1, 4)
+        grid.addWidget(self.more_section, 7, 0, 1, 4)
         self._update_more_summary()
 
-        # Row 7: buttons. "Download" is the only primary button.
+        # Row 8: buttons. "Download" is the only primary button.
         self.batch_button = QPushButton(tr("button_batch_links"))
         self.batch_button.setProperty("buttonStyle", "secondary")
         self.batch_button.setToolTip(tr("tooltip_batch"))
@@ -373,7 +390,7 @@ class DownloadTab(QWidget):
         buttons.addStretch(1)
         buttons.addWidget(self.add_to_queue_button)
         buttons.addWidget(self.download_button)
-        grid.addLayout(buttons, 7, 0, 1, 4)
+        grid.addLayout(buttons, 8, 0, 1, 4)
         return group
 
     def _build_more_options(self) -> QWidget:
@@ -622,6 +639,87 @@ class DownloadTab(QWidget):
         if index >= 0:
             self.quality_combo.setCurrentIndex(index)
 
+    # ------------------------------------------------------------------
+    # Download presets
+    # ------------------------------------------------------------------
+
+    # The Settings tab options that a preset saves and applies. Browser
+    # cookies and the proxy are left out on purpose: they can hold secrets.
+    _PRESET_ADVANCED_FIELDS = (
+        "filename_template_preset",
+        "custom_filename_template",
+        "video_codec_preference",
+        "audio_codec_preference",
+        "custom_format",
+    )
+
+    def capture_preset(self, name: str, include_folder: bool = False) -> DownloadPreset:
+        """The current choices of this tab (and the Settings tab file name and format options)."""
+        config = self.config_manager.get_config()
+        advanced = {key: getattr(config, key) for key in self._PRESET_ADVANCED_FIELDS}
+        return DownloadPreset(
+            name=name,
+            audio_only=self._is_audio_mode,
+            quality=self._current_quality(),
+            video_container=self.container_combo.currentData(),
+            audio_format=self.audio_format_combo.currentData(),
+            download_subtitles=self.subtitles_checkbox.isChecked(),
+            subtitle_languages=self.subtitle_langs_input.text().strip() or "en",
+            download_thumbnail=self.thumbnail_checkbox.isChecked(),
+            download_metadata=self.metadata_checkbox.isChecked(),
+            download_comments=self.comments_checkbox.isChecked(),
+            speed_limit=self.speed_limit_spinbox.value(),
+            output_directory=self.output_input.text().strip() if include_folder else "",
+            **advanced,
+        )
+
+    def apply_preset(self, preset: DownloadPreset) -> bool:
+        """
+        Set the choices of ``preset``.
+
+        Returns:
+            False if the preset has a folder that does not exist (the folder
+            then stays as it was), else True
+        """
+        import os
+
+        type_index = self.download_type_combo.findData("audio" if preset.audio_only else "video")
+        self.download_type_combo.setCurrentIndex(type_index)
+        self._select_quality(preset.quality)
+        for combo, value in (
+            (self.container_combo, preset.video_container),
+            (self.audio_format_combo, preset.audio_format),
+        ):
+            index = combo.findData(value)
+            if index >= 0:
+                combo.setCurrentIndex(index)
+        self.subtitles_checkbox.setChecked(preset.download_subtitles)
+        self.subtitle_langs_input.setText(preset.subtitle_languages or "en")
+        # Languages picked for one video must not override the preset.
+        self.selected_subtitle_codes = []
+        self.thumbnail_checkbox.setChecked(preset.download_thumbnail)
+        self.metadata_checkbox.setChecked(preset.download_metadata)
+        self.comments_checkbox.setChecked(preset.download_comments)
+        self.speed_limit_spinbox.setValue(preset.speed_limit)
+
+        config = self.config_manager.get_config()
+        advanced = {key: getattr(preset, key) for key in self._PRESET_ADVANCED_FIELDS}
+        if any(getattr(config, key) != value for key, value in advanced.items()):
+            self.config_manager.update_config(**advanced)
+            self.advanced_options_changed.emit()
+
+        folder_ok = True
+        if preset.output_directory:
+            if os.path.isdir(preset.output_directory):
+                self._set_output_text(preset.output_directory)
+                self._set_folder_error("")
+                self.config_manager.update_config(output_directory=preset.output_directory)
+                self.output_directory_saved.emit(preset.output_directory)
+            else:
+                folder_ok = False
+        self.log_widget.append_info(tr("log_preset_applied", name=preset.name))
+        return folder_ok
+
     def _auto_detect_clipboard_url(self) -> None:
         """Auto-detect and fill URL from clipboard if valid."""
         clipboard = QApplication.clipboard()
@@ -790,6 +888,7 @@ class DownloadTab(QWidget):
             self._set_output_text(directory)
             self._set_folder_error("")
             self.config_manager.update_config(output_directory=directory)
+            self.output_directory_saved.emit(directory)
             self.log_widget.append_info(tr("log_output_dir_changed", directory=ltr(directory)))
 
     def _open_directory(self) -> None:

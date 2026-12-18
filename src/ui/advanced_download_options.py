@@ -178,6 +178,19 @@ class AdvancedDownloadOptions(QWidget):
         self.custom_format_input.setText(config.custom_format)
         self._update_enabled_fields()
 
+    def load_format_options(self, config: AppConfig) -> None:
+        """Show only the file name and format options of ``config``.
+
+        A download preset changes these. Cookies and the proxy keep what
+        the user typed, also if it is not saved yet.
+        """
+        self._select(self.filename_combo, config.filename_template_preset)
+        self.custom_template_input.setText(config.custom_filename_template)
+        self._select(self.video_codec_combo, config.video_codec_preference)
+        self._select(self.audio_codec_combo, config.audio_codec_preference)
+        self.custom_format_input.setText(config.custom_format)
+        self._update_enabled_fields()
+
     def config_values(self) -> dict[str, str]:
         """The values as ``AppConfig`` fields, for ``ConfigManager.update_config``."""
         return {

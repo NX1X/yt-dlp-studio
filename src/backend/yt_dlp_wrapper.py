@@ -1197,13 +1197,15 @@ class YtDlpWrapper:
         """Parse a format string with yt-dlp, without any network access.
 
         Returns:
-            yt-dlp's syntax error message, or None if the string parses.
+            yt-dlp's error message, or None if the string parses. Some bad
+            strings raise other errors than SyntaxError (``"b[asr<1.5.5]"``
+            raises ValueError), so every error counts as a bad string.
         """
         try:
             with YoutubeDL({"quiet": True, "logger": _YtDlpLogBridge()}) as ydl:
                 ydl.build_format_selector(format_spec)
-        except SyntaxError as e:
-            return str(e)
+        except Exception as e:
+            return str(e) or type(e).__name__
         return None
 
     @staticmethod
