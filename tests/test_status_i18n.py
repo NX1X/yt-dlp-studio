@@ -313,7 +313,7 @@ class TestQueueManagerErrorReason:
             self._fail(manager, task, "Download failed", "HTTP Error 403: Forbidden")
         notifier.notify_download_error.assert_called_once_with(task.url, "HTTP Error 403: Forbidden")
 
-    def test_cancel_reason_is_translated(self, qapp, language):
+    def test_cancel_sends_no_error_notification(self, qapp, language):
         language("he")
         notifier = Mock()
         manager = QueueManager(max_concurrent=3, notification_manager=notifier)
@@ -322,7 +322,7 @@ class TestQueueManagerErrorReason:
         manager.add_task(task)
         task.cancel()
         self._fail(manager, task, "Download cancelled", None)
-        notifier.notify_download_error.assert_called_once_with(task.url, TRANSLATIONS["he"]["status_cancelled"])
+        notifier.notify_download_error.assert_not_called()
 
 
 def test_hebrew_closing_paren_after_ltr_text_gets_an_rlm():

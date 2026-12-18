@@ -212,7 +212,16 @@ def preset_from_dict(data: Any) -> tuple[DownloadPreset | None, bool]:
     name = clean_name(data.get("name"))
     if name is None:
         return None, False
-    defaults = DownloadPreset(name=name)
+    values, bad = _checked_values(data)
+    preset = _fix_linked_options(DownloadPreset(name=name, **values), bad)
+    if bad:
+        # Names of the options only, never the values.
+        logger.info(f"Preset options replaced by defaults: {', '.join(sorted(bad))}")
+    return preset, bool(bad)
+
+
+def _checked_values(data: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """The valid options of ``data``, and the names of the invalid ones."""
     values: dict[str, Any] = {}
     bad: list[str] = []
     for option in OPTION_NAMES:
@@ -223,7 +232,12 @@ def preset_from_dict(data: Any) -> tuple[DownloadPreset | None, bool]:
             values[option] = value.strip() if isinstance(value, str) else value
         else:
             bad.append(option)
-    preset = DownloadPreset(name=name, **values)
+    return values, bad
+
+
+def _fix_linked_options(preset: DownloadPreset, bad: list[str]) -> DownloadPreset:
+    """Check the options that depend on other options. Adds fixed names to ``bad``."""
+    defaults = DownloadPreset(name=preset.name)
     # The quality list depends on the mode, so check it once more.
     if preset.quality not in (AUDIO_QUALITIES if preset.audio_only else VIDEO_QUALITIES):
         preset = DownloadPreset(**{**preset.to_dict(), "quality": defaults.quality})
@@ -233,10 +247,7 @@ def preset_from_dict(data: Any) -> tuple[DownloadPreset | None, bool]:
     if preset.filename_template_preset == FILENAME_PRESET_CUSTOM and not preset.custom_filename_template:
         preset = DownloadPreset(**{**preset.to_dict(), "filename_template_preset": defaults.filename_template_preset})
         bad.append("filename_template_preset")
-    if bad:
-        # Names of the options only, never the values.
-        logger.info(f"Preset options replaced by defaults: {', '.join(sorted(bad))}")
-    return preset, bool(bad)
+    return preset
 
 
 def _option_ok(option: str, value: Any, data: dict[str, Any]) -> bool:

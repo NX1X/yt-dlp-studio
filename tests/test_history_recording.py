@@ -47,6 +47,7 @@ def test_completed_queue_download_is_recorded(qm):
 
 def test_final_failure_is_recorded_with_the_real_reason(qm):
     task = make_task()
+    qm.add_task(task)
     task.status = TaskStatus.ERROR
     qm._on_worker_failed(fake_worker(task, last_error="ERROR: Private video"), "Download failed")
     args, kwargs = qm.history_manager.add_download.call_args
@@ -65,11 +66,42 @@ def test_failure_that_will_be_retried_is_not_recorded_yet(qm, monkeypatch):
 
 def test_cancel_is_recorded_as_cancelled_without_an_error(qm):
     task = make_task()
+    qm.add_task(task)
     task.status = TaskStatus.CANCELLED
     qm._on_worker_failed(fake_worker(task), "Download cancelled")
     args, kwargs = qm.history_manager.add_download.call_args
     assert args == (task, "cancelled")
     assert kwargs["error_message"] == ""
+
+
+def test_cancel_sends_no_error_notification(qm):
+    qm.notification_manager = MagicMock()
+    task = make_task()
+    task.status = TaskStatus.CANCELLED
+    qm._on_worker_failed(fake_worker(task), "Download cancelled")
+    qm.notification_manager.notify_download_error.assert_not_called()
+
+
+def test_real_failure_still_sends_the_error_notification(qm):
+    qm.notification_manager = MagicMock()
+    task = make_task()
+    qm.add_task(task)
+    task.status = TaskStatus.ERROR
+    qm._on_worker_failed(fake_worker(task, last_error="ERROR: Private video"), "Download failed")
+    qm.notification_manager.notify_download_error.assert_called_once()
+
+
+def test_late_cancel_of_a_removed_task_is_not_reported(qm):
+    """The worker of a task that left the queue reports nothing, not "task -1"."""
+    qm.notification_manager = MagicMock()
+    failed = []
+    qm.task_failed.connect(lambda index, error: failed.append((index, error)))
+    task = make_task()  # never added to the queue
+    task.status = TaskStatus.CANCELLED
+    qm._on_worker_failed(fake_worker(task), "Download cancelled")
+    assert failed == []
+    qm.notification_manager.notify_download_error.assert_not_called()
+    qm.history_manager.add_download.assert_not_called()
 
 
 def test_shutdown_cancels_are_not_recorded(qm):

@@ -220,6 +220,16 @@ msg_failed_open_file,Failed to open file,נכשל בפתיחת הקובץ,ok
 history_empty,No download history,אין היסטוריית הורדות,ok
 history_empty_hint,Downloads will appear here once completed.,הורדות יופיעו כאן לאחר השלמתן.,ok
 history_statistics,Statistics,סטטיסטיקות,ok
+tooltip_history_statistics,"Counts and sizes by site and month, from this history","מספר הורדות וגדלים לפי אתר וחודש, מתוך ההיסטוריה הזו",ok
+stats_tab_sites,By site,לפי אתר,ok
+stats_tab_months,By month,לפי חודש,ok
+stats_col_site,Site,אתר,ok
+stats_col_month,Month,חודש,ok
+stats_col_downloads,Downloads,הורדות,ok
+stats_size_partial,{size} + unknown,{size} + לא ידוע,ok
+stats_size_note,"Sizes count completed downloads. {count} of them have no saved size, so the real total is at least this much.","הגדלים כוללים הורדות שהושלמו. ל-{count} מהן אין גודל שמור, לכן הסכום האמיתי לפחות כזה.",ok
+stats_size_note_one,"Sizes count completed downloads. {count} of them has no saved size, so the real total is at least this much.","הגדלים כוללים הורדות שהושלמו. לאחת מהן אין גודל שמור, לכן הסכום האמיתי לפחות כזה.",ok
+stats_empty,No downloads in the history yet.,עדיין אין הורדות בהיסטוריה.,ok
 history_download_history,Download History,היסטוריית הורדות,ok
 label_search,Search:,חיפוש:,ok
 placeholder_search_history,Search by title or URL...,חפש לפי כותרת או URL...,ok
@@ -807,7 +817,7 @@ button_pause,Pause,השהה,ok
 button_stop_all_short,Stop all,עצור הכול,ok
 tooltip_start_queue,Start the waiting downloads. New links then start on their own.,התחל את ההורדות הממתינות. מעכשיו קישורים חדשים יתחילו מעצמם.,ok
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.","ההורדות הפעילות יסתיימו, אבל הורדות חדשות לא יתחילו. לחץ על התחל כדי להמשיך.",ok
-tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,בטל את ההורדות הפעילות והשהה את התור. ההורדות הממתינות נשארות בתור.,ok
+tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue. A scheduled start is cancelled too.,בטל את ההורדות הפעילות והשהה את התור. ההורדות הממתינות נשארות בתור. גם התחלה מתוזמנת מבוטלת.,ok
 button_start_at,Start at...,התחל בשעה...,ok
 tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.","הפעל את התור בשעה קבועה, למשל בלילה. עד אז קישורים שמוסיפים עם ""הוסף לתור"" ממתינים. הכפתור ""הורד"" עדיין מתחיל הורדה מיד. התוכנה חייבת להישאר פתוחה, בחלון או במגש המערכת. השעה לא נשמרת כשיוצאים מהתוכנה.",ok
 dialog_start_at,Start the queue at a set time,הפעלת התור בשעה קבועה,ok
@@ -1050,6 +1060,13 @@ errcat_unknown_suggestions,"• Try downloading again
 • בדוק את היומן לפרטים נוספים
 • נסה הגדרת איכות אחרת
 • ודא שהכתובת עדיין תקינה",ok
+errfetch_video_no_info,Could not extract video information. The URL may be invalid or the video may be unavailable.,לא ניתן לקרוא את פרטי הסרטון. ייתכן שהכתובת לא תקינה או שהסרטון לא זמין.,ok
+errfetch_playlist_no_info,Could not extract playlist information. The URL may be invalid or the playlist may be unavailable.,לא ניתן לקרוא את פרטי הפלייליסט. ייתכן שהכתובת לא תקינה או שהפלייליסט לא זמין.,ok
+errfetch_video_failed,Error fetching video info: {error},שגיאה בהבאת פרטי הסרטון: {error},ok
+errfetch_playlist_failed,Error fetching playlist info: {error},שגיאה בהבאת פרטי הפלייליסט: {error},ok
+errfetch_subtitles_failed,Error fetching subtitles: {error},שגיאה בהבאת הכתוביות: {error},ok
+errdownload_unexpected,Unexpected error: {error},שגיאה בלתי צפויה: {error},ok
+download_title_fallback,Video,סרטון,ok
 quality_desc_best,Best available quality (video+audio or VBR audio) - No limits,"האיכות הטובה ביותר שזמינה (וידאו ואודיו, או אודיו VBR) - ללא הגבלה",ok
 quality_desc_8k,"Ultra HD 8K (7680x4320) - Extreme quality, very large files","Ultra HD 8K (7680x4320) - איכות קיצונית, קבצים גדולים מאוד",ok
 quality_desc_4k,"Ultra HD 4K (3840x2160) - Excellent quality, large files","Ultra HD 4K (3840x2160) - איכות מצוינת, קבצים גדולים",ok
