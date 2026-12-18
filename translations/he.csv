@@ -256,6 +256,8 @@ label_default_folder,Default Download Folder:,תיקיית הורדה ברירת
 label_default_quality,Default Quality:,איכות ברירת מחדל:,ok
 label_language,Language:,שפה:,ok
 label_theme,Theme:,ערכת נושא:,ok
+label_text_size,Text size:,גודל טקסט:,ok
+tooltip_text_size_combo,Larger text and controls. Applies at once and is saved,טקסט ופקדים גדולים יותר. מוחל מיד ונשמר,ok
 button_toggle_theme,Toggle Theme (Dark/Light),החלף ערכת נושא (כהה/בהיר),ok
 dialog_theme_switched,Theme Changed,ערכת נושא שונתה,ok
 checkbox_notifications,Enable Desktop Notifications,הפעל התראות שולחן עבודה,ok

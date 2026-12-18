@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 
 from ..backend.config_manager import ConfigManager
 from ..backend.format_handler import FormatHandler
+from ..models.app_config import TEXT_SCALES
 from ..utils.constants import APP_VERSION, CONFIG_PATH, LOG_PATH, QUALITY_NAMES
 from ..utils.crash_handler import get_crash_dir
 from ..utils.logger import get_logger
@@ -183,6 +184,14 @@ class SettingsTab(QWidget):
         self.theme_combo.currentIndexChanged.connect(self._on_theme_selected)
         self._add_row(form, tr("label_theme"), self._row(self.theme_combo, stretch=True), self.theme_combo)
 
+        # The text size applies at once and is saved at once.
+        self.text_size_combo = QComboBox()
+        for scale in TEXT_SCALES:
+            self.text_size_combo.addItem(f"{scale}%", scale)
+        self.text_size_combo.setToolTip(tr("tooltip_text_size_combo"))
+        self.text_size_combo.currentIndexChanged.connect(self._on_text_size_selected)
+        self._add_row(form, tr("label_text_size"), self._row(self.text_size_combo, stretch=True), self.text_size_combo)
+
         self.language_combo = QComboBox()
         tm = get_translation_manager()
         for code, name in tm.get_available_languages().items():
@@ -300,6 +309,9 @@ class SettingsTab(QWidget):
         self.theme_combo.blockSignals(True)
         self.theme_combo.setCurrentIndex(max(self.theme_combo.findData(ThemeMode.from_value(config.theme).value), 0))
         self.theme_combo.blockSignals(False)
+        self.text_size_combo.blockSignals(True)
+        self.text_size_combo.setCurrentIndex(max(self.text_size_combo.findData(config.text_scale), 0))
+        self.text_size_combo.blockSignals(False)
         self.auto_update_checkbox.setChecked(config.check_updates_on_startup)
         self.notifications_checkbox.setChecked(config.notifications_enabled)
         self.close_to_tray_checkbox.setChecked(config.close_to_tray)
@@ -398,6 +410,9 @@ class SettingsTab(QWidget):
             self.config_manager.reset_to_defaults()
             self._load_settings()
             self._apply_theme(self.config_manager.get_config().theme)
+            text_scale = self.config_manager.get_config().text_scale
+            if get_theme_manager().text_scale != text_scale:
+                get_theme_manager().set_text_scale(text_scale)
             self.notifications_enabled_changed.emit(self.notifications_checkbox.isChecked())
             self.close_to_tray_changed.emit(self.close_to_tray_checkbox.isChecked())
             logger.info("Settings reset to defaults")
@@ -456,6 +471,13 @@ class SettingsTab(QWidget):
         mode = self.theme_combo.currentData()
         self._apply_theme(mode)
         self.config_manager.update_config(theme=mode)
+
+    def _on_text_size_selected(self, _index: int) -> None:
+        """Apply the chosen text size at once and save it."""
+        scale = self.text_size_combo.currentData()
+        get_theme_manager().set_text_scale(scale)
+        self.config_manager.update_config(text_scale=scale)
+        logger.info(f"Text size changed to: {scale}%")
 
     @staticmethod
     def _apply_theme(value: str) -> None:
