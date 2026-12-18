@@ -1018,16 +1018,17 @@ class DownloadTab(QWidget):
                 self.selected_subtitle_codes,
             )
         download_subtitles, subtitle_languages, selected_subtitles = subtitles
+        effective_audio_only = self._is_audio_mode if audio_only is None else audio_only
         return DownloadTask(
             url=url,
             output_directory=output_dir,
             quality=self._current_quality() if quality is None else quality,
-            audio_only=self._is_audio_mode if audio_only is None else audio_only,
+            audio_only=effective_audio_only,
             download_thumbnail=self.thumbnail_checkbox.isChecked(),
             download_subtitles=download_subtitles,
             subtitle_languages=subtitle_languages,
             speed_limit=self.speed_limit_spinbox.value(),
-            max_fps=0 if (self._is_audio_mode if audio_only is None else audio_only) else self._current_max_fps(),
+            max_fps=0 if effective_audio_only else self._current_max_fps(),
             video_container=VIDEO_CONTAINER_FORMATS.get(self.container_combo.currentData()),
             audio_format=AUDIO_FORMATS.get(self.audio_format_combo.currentData(), "mp3"),
             selected_subtitles=selected_subtitles,
