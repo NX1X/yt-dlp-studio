@@ -78,6 +78,7 @@ class DownloadTask:
     download_metadata: bool = False  # Download metadata (comments, description, etc.)
     download_comments: bool = False  # Download comments to separate .txt file (v2.0.0)
     auto_number_duplicates: bool = True  # Automatically number duplicate files
+    max_fps: int = 0  # Highest video frame rate to prefer (30, 60), 0 = any (1.3.0)
     # Number of automatic retries already used. The queue manager reads this
     # so an automatic retry can never loop; a manual retry resets it.
     retry_count: int = 0
@@ -272,6 +273,7 @@ _PERSISTED_FIELDS: dict[str, type | tuple[type, ...]] = {
     "download_metadata": bool,
     "download_comments": bool,
     "auto_number_duplicates": bool,
+    "max_fps": int,
     "retry_count": int,
 }
 
@@ -322,5 +324,5 @@ def _check_field_values(kwargs: dict) -> None:
             raise ValueError("task field 'selected_subtitles' must be a list of strings")
         kwargs["selected_subtitles"] = list(subtitles)
 
-    if kwargs.get("retry_count", 0) < 0 or kwargs.get("speed_limit", 0) < 0:
+    if kwargs.get("retry_count", 0) < 0 or kwargs.get("speed_limit", 0) < 0 or kwargs.get("max_fps", 0) < 0:
         raise ValueError("task has a negative number")

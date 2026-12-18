@@ -212,6 +212,16 @@ msg_failed_open_file,Failed to open file,,missing
 history_empty,No download history,,missing
 history_empty_hint,Downloads will appear here once completed.,,missing
 history_statistics,Statistics,,missing
+tooltip_history_statistics,"Counts and sizes by site and month, from this history",,missing
+stats_tab_sites,By site,,missing
+stats_tab_months,By month,,missing
+stats_col_site,Site,,missing
+stats_col_month,Month,,missing
+stats_col_downloads,Downloads,,missing
+stats_size_partial,{size} + unknown,,missing
+stats_size_note,"Sizes count completed downloads. {count} of them have no saved size, so the real total is at least this much.",,missing
+stats_size_note_one,"Sizes count completed downloads. {count} of them has no saved size, so the real total is at least this much.",,missing
+stats_empty,No downloads in the history yet.,,missing
 history_download_history,Download History,,missing
 label_search,Search:,,missing
 placeholder_search_history,Search by title or URL...,,missing
@@ -248,6 +258,8 @@ label_default_folder,Default Download Folder:,,missing
 label_default_quality,Default Quality:,,missing
 label_language,Language:,,missing
 label_theme,Theme:,,missing
+label_text_size,Text size:,,missing
+tooltip_text_size_combo,Larger text and controls. Applies at once and is saved,,missing
 button_toggle_theme,Toggle Theme (Dark/Light),,missing
 dialog_theme_switched,Theme Changed,,missing
 checkbox_notifications,Enable Desktop Notifications,,missing
@@ -614,6 +626,12 @@ checkbox_thumbnail_short,Thumbnail,,missing
 checkbox_metadata_short,"Metadata (description, info.json)",,missing
 checkbox_comments_short,Comments,,missing
 label_speed_limit_short,Speed limit,,missing
+label_max_fps,Max frame rate,,missing
+max_fps_any,Any,,missing
+max_fps_value,{fps} fps,,missing
+tooltip_max_fps,"Prefer video up to this frame rate. If no format fits, the best one is used. Not used for audio.",,missing
+summary_max_fps,Up to {fps} fps,,missing
+tooltip_audio_bitrate_lossless,"FLAC and WAV are lossless, so the bitrate has no effect.",,missing
 text_advanced_in_settings,"Browser cookies, proxy, file names and format options are in the Settings tab.",,missing
 button_open_settings,Open Settings,,missing
 label_presets,Preset,,missing
@@ -719,7 +737,7 @@ button_pause,Pause,,missing
 button_stop_all_short,Stop all,,missing
 tooltip_start_queue,Start the waiting downloads. New links then start on their own.,,missing
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.",,missing
-tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,,missing
+tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue. A scheduled start is cancelled too.,,missing
 button_start_at,Start at...,,missing
 tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.",,missing
 dialog_start_at,Start the queue at a set time,,missing
@@ -923,6 +941,13 @@ errcat_unknown_suggestions,"• Try downloading again
 • Check the log for more details
 • Try a different quality setting
 • Verify the URL is still valid",,missing
+errfetch_video_no_info,Could not extract video information. The URL may be invalid or the video may be unavailable.,,missing
+errfetch_playlist_no_info,Could not extract playlist information. The URL may be invalid or the playlist may be unavailable.,,missing
+errfetch_video_failed,Error fetching video info: {error},,missing
+errfetch_playlist_failed,Error fetching playlist info: {error},,missing
+errfetch_subtitles_failed,Error fetching subtitles: {error},,missing
+errdownload_unexpected,Unexpected error: {error},,missing
+download_title_fallback,Video,,missing
 quality_desc_best,Best available quality (video+audio or VBR audio) - No limits,,missing
 quality_desc_8k,"Ultra HD 8K (7680x4320) - Extreme quality, very large files",,missing
 quality_desc_4k,"Ultra HD 4K (3840x2160) - Excellent quality, large files",,missing

@@ -16,11 +16,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **SonarCloud cleanup, with no change to how the app works.** Three long functions are split into small helpers: the preset check, the link filter for X post titles and the X photo extractor. The thumbnail loader catches `OSError` alone, because `URLError` and `TimeoutError` are kinds of `OSError`. Two comments with a wrong `NOSONAR` form now explain the `list()` call on their own line. Tests check one condition per `assert` and change shared test classes only through `monkeypatch`.
+- **Last English-only texts in the Hebrew UI.** The errors that the video, playlist and subtitle lookups and the download worker report (for example "Error fetching video info" and "Unexpected error") now have Hebrew text, and so does the fallback title "Video". The error categories and the format and quality lists were already translated, and a new test keeps them so. Saved settings keep their English values.
+
 ### Added
 
+- **Download statistics.** A new Statistics button on the History tab opens a window with the total, completed, failed and cancelled downloads, the total size, and counts and sizes per site and per month (YYYY-MM). Site names match the automatic folders, so `YouTube` is one row. An old entry with no saved size is counted, and its size shows as unknown, not 0. The numbers come from the history on your computer; nothing new is stored or sent. English and Hebrew.
+- **Maximum frame rate and the audio bitrate.** A new "Max frame rate" list in the Download tab (Any, 60 or 30 fps) makes yt-dlp prefer video formats at or below that rate. If no format fits, or a video has no frame rate data, the download still works with the normal choice. A custom format string still replaces it, and audio-only downloads ignore it. The audio bitrate (Best, 320, 256, 192 or 128 kbps) is the quality list in audio mode and goes to the converter as its quality for MP3, M4A, Opus and Vorbis. The list is now off for FLAC and WAV, where it has no effect. Download presets save, apply, export and import the frame rate, and older preset files load as Any. The default is Any, so nothing changes unless you pick a rate.
+- **Text size setting.** A new Text size choice under Appearance in Settings (100%, 115%, 130% or 150%) makes the text and the minimum size of buttons and fields larger. It applies at once and is saved. The default is 100%, so older config files keep today's look, and an unknown saved value falls back to 100%.
 - **Embed the thumbnail as cover art.** A new "Cover art" checkbox on the Download tab puts the thumbnail into the file with yt-dlp's EmbedThumbnail. It works with MP3 and M4A audio and with MP4 or MKV video, using FFmpeg only (the optional mutagen module is not needed). Opus, FLAC, Vorbis, WAV, WebM and "Auto" video skip it and the Activity log says so. If only "Cover art" is on, the JPG is deleted after embedding. If "Thumbnail" is also on, the JPG stays. Presets can store the option.
 - **Choose where subtitles go.** A new list next to the subtitle options picks "Embed in the video" (the default, as before: the SRT files are deleted), "Separate SRT files" (no embedding, the files stay next to the video) or "Both". Audio-only downloads cannot embed subtitles, so they always keep the SRT files. Presets and the saved queue store the choice; older presets and queues use "Embed in the video".
 - **Built-in download presets.** The Preset list now starts with four ready-made presets, named in the app language: Music (MP3 320 kbps, with the thumbnail embedded as cover art), Video (1080p MP4, H.264 video and AAC audio), Small file (480p MP4) and Video with subtitles (best quality, Hebrew and English subtitles, in the video and as SRT files). They are not stored in the config, cannot be renamed or deleted and are not exported. Pick one and use "Save current options as preset..." to keep your own copy. A preset of yours with the same name still works.
+
+---
+
+## [1.2.0] - 2026-12-18
+
+### Added
+
 - **Download presets.** A new Presets row on the Download tab saves the current download options under a name and applies them again in one click. A preset holds the video or audio choice, quality, format, subtitles, extra files, speed limit, the file name and format options from Settings, and, if you ask for it, the download folder. The Manage menu renames, deletes, exports and imports presets as a JSON file. Import checks every value, keeps at most 100 presets and adds " (2)" to a name that is in use. A preset never holds browser cookies or the proxy.
 - **A legal notice in the app and the installer.** The About tab has a short Legal text with a link to `DISCLAIMER.md`. A dialog shows the notice once at the first start (also after an upgrade) and saves "I understand" in the config. The Windows installer shows the notice on a page before the install. English and Hebrew in the app.
 - **Start the queue at a set time.** The Queue tab has a "Start at..." button. Pick a time, and the queue pauses until then and starts on its own at that time, today or tomorrow if the time already passed. Links added with "Add to queue" wait; the Download button still starts a download at once. Stop all cancels the scheduled start. A line shows "Queue starts at 02:00" with a button to cancel. The Activity log records the schedule and the start. The app must stay open, in the window or in the tray. The time is not saved: if you quit before it, the queue stays paused, and the close question says so. The app checks the clock at least every 30 seconds, so a start after sleep or a clock change happens at the first check.
@@ -32,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **PySide6 6.12.1** (was 6.12.0), the Qt toolkit of the interface, with the hash-pinned lock files regenerated by `scripts/relock.sh`.
 - **The extractor check takes its links from yt-dlp's own tests.** The weekly check reads its video, playlist and TikTok links at run time from the `_TESTS` of the vendored yt-dlp extractors, so the repository names no media. If no test fits, the check fails.
 - **Tests use only yt-dlp's own test links or made-up ids, and more release checks run by themselves.** Tests no longer name real videos or posts. New offline tests cover Hebrew subtitle notices, the close prompt during a download, settings and history files from older versions, the 720p format and the X photo file names.
+- **The Stop all tooltip says that it also cancels a scheduled start**, in English and Hebrew.
 - **Counts of one read correctly in Hebrew and English.** The batch dialog, the playlist dialog and the "Stop all" question now have their own text for exactly one item, for example "1 valid URL" and "שורה לא תקינה אחת" instead of "1 valid URLs" and "1 שורות לא תקינות".
 
 ### Fixed

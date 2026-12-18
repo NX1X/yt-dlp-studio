@@ -141,7 +141,8 @@ def test_close_during_download_in_hebrew_asks_in_hebrew(make_window, language):
     title, text = question.call_args.args[1:3]
     assert TRANSLATIONS["he"]["dialog_download_in_progress"] in title
     assert TRANSLATIONS["he"]["msg_download_in_progress_exit"] in text
-    assert _HEBREW.search(title) and _HEBREW.search(text)
+    assert _HEBREW.search(title)
+    assert _HEBREW.search(text)
     window.queue_manager.workers.clear()  # pytest-qt closes the window at teardown
 
 
