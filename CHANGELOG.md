@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Changed
+
+- **The Linux CI jobs can reach Ubuntu's package servers on every runner.** A runner in AWS uses `*.ec2.archive.ubuntu.com` and the HTTPS addresses of `archive.ubuntu.com` and `security.ubuntu.com`. The harden-runner allowlist had only the Azure mirror, so `apt-get` failed with "Connection refused" on those runners. `apt-get` also retries a failed download 3 times now.
 
 ---
 
