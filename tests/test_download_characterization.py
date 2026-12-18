@@ -82,6 +82,10 @@ class _RecordingYDL:
     def report_warning(self, msg):
         pass
 
+    def process_ie_result(self, ie_result, *args, **kwargs):
+        # The automatic-folder hook wraps this method on the instance.
+        return ie_result
+
     def extract_info(self, url, download=True):
         if not download:
             return {"id": "abc123", "title": "Probe Title"}
@@ -443,6 +447,189 @@ for _codec, _quality in _AUDIO_FORMAT_CASES:
         _audio_numbering(_codec),
         False,
     )
+
+
+# Added for the 1.3.0 refactor safety net: network, codec, format and file name options.
+
+
+def _numbering(template, audio_format=None):
+    return [
+        {"when": "video", "template": template, "audio_format": audio_format},
+        {"when": "after_video", "template": template, "audio_format": audio_format},
+    ]
+
+
+_PROXY = "http://proxy.example.net:8080"
+_UPLOADER_TEMPLATE = OUT + "/%(uploader)s - %(title).150s.%(ext)s"
+_DATE_TEMPLATE = OUT + "/%(upload_date>%Y-%m-%d)s - %(title).150s.%(ext)s"
+_CUSTOM_TEMPLATE = OUT + "/%(id)s - %(title).100s.%(ext)s"
+
+_NO_THUMB = {"download_thumbnail": False}
+CASES.update(
+    {
+        "cookies_browser_default_profile": (
+            {"cookies_browser": "firefox", **_NO_THUMB},
+            {**_BASE, "cookiesfrombrowser": ("firefox", None, None, None)},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "cookies_browser_with_profile": (
+            {"cookies_browser": "chrome", "cookies_profile": "Work", **_NO_THUMB},
+            {**_BASE, "cookiesfrombrowser": ("chrome", "Work", None, None)},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "cookies_profile_without_browser_is_ignored": (
+            {"cookies_profile": "Work", **_NO_THUMB},
+            dict(_BASE),
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "proxy": (
+            {"proxy": _PROXY, **_NO_THUMB},
+            {**_BASE, "proxy": _PROXY},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "proxy_and_cookies_come_after_the_format_options": (
+            {"proxy": _PROXY, "cookies_browser": "edge", "video_codec": "h264", **_NO_THUMB},
+            {
+                **_BASE,
+                "format_sort": ["vcodec:h264"],
+                "proxy": _PROXY,
+                "cookiesfrombrowser": ("edge", None, None, None),
+            },
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "video_codec_h264": (
+            {"video_codec": "h264", **_NO_THUMB},
+            {**_BASE, "format_sort": ["vcodec:h264"]},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "video_codec_h265": (
+            {"video_codec": "h265", **_NO_THUMB},
+            {**_BASE, "format_sort": ["vcodec:h265"]},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "video_codec_vp9": (
+            {"video_codec": "vp9", **_NO_THUMB},
+            {**_BASE, "format_sort": ["vcodec:vp9"]},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "video_codec_av1": (
+            {"video_codec": "av1", **_NO_THUMB},
+            {**_BASE, "format_sort": ["vcodec:av01"]},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "audio_codec_aac": (
+            {"audio_codec": "aac", **_NO_THUMB},
+            {**_BASE, "format_sort": ["acodec:aac"]},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "audio_codec_opus": (
+            {"audio_codec": "opus", **_NO_THUMB},
+            {**_BASE, "format_sort": ["acodec:opus"]},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "audio_codec_vorbis": (
+            {"audio_codec": "vorbis", **_NO_THUMB},
+            {**_BASE, "format_sort": ["acodec:vorbis"]},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "video_and_audio_codec_video_first": (
+            {"video_codec": "av1", "audio_codec": "opus", "video_container": "mkv", **_NO_THUMB},
+            {**_BASE, "merge_output_format": "mkv", "format_sort": ["vcodec:av01", "acodec:opus"]},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "unknown_codecs_are_ignored": (
+            {"video_codec": "nope", "audio_codec": "nope", **_NO_THUMB},
+            dict(_BASE),
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "codecs_with_a_quality_preset": (
+            {"format_string": _capped(1080), "video_codec": "h264", "audio_codec": "aac", **_NO_THUMB},
+            {**_BASE, "format": _capped(1080), "format_sort": ["vcodec:h264", "acodec:aac"]},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "audio_only_ignores_codec_preferences": (
+            {"audio_only": True, "video_codec": "h264", "audio_codec": "aac", **_NO_THUMB},
+            {**_AUDIO_BASE, "postprocessors": [_audio_pp("mp3", "192")]},
+            _audio_numbering("mp3"),
+            False,
+        ),
+        "custom_format_replaces_preset_and_codecs": (
+            {"custom_format": "bv*[height<=480]+ba/b", "video_codec": "h264", "audio_codec": "aac", **_NO_THUMB},
+            {**_BASE, "format": "bv*[height<=480]+ba/b"},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "custom_format_keeps_the_container": (
+            {"custom_format": "18", "video_container": "mp4", **_NO_THUMB},
+            {**_BASE, "format": "18", "merge_output_format": "mp4"},
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "custom_format_beats_audio_only_selector": (
+            {"custom_format": "ba[ext=m4a]", "audio_only": True, "audio_format": "m4a", **_NO_THUMB},
+            {**_AUDIO_BASE, "format": "ba[ext=m4a]", "postprocessors": [_audio_pp("m4a", "192")]},
+            _audio_numbering("m4a"),
+            False,
+        ),
+        "filename_preset_uploader_title": (
+            {"filename_preset": "uploader_title", **_NO_THUMB},
+            {**_BASE, "outtmpl": _UPLOADER_TEMPLATE},
+            _numbering(_UPLOADER_TEMPLATE),
+            False,
+        ),
+        "filename_preset_date_title": (
+            {"filename_preset": "date_title", **_NO_THUMB},
+            {**_BASE, "outtmpl": _DATE_TEMPLATE},
+            _numbering(_DATE_TEMPLATE),
+            False,
+        ),
+        "filename_preset_applies_to_audio": (
+            {"filename_preset": "date_title", "audio_only": True, **_NO_THUMB},
+            {**_AUDIO_BASE, "outtmpl": _DATE_TEMPLATE, "postprocessors": [_audio_pp("mp3", "192")]},
+            _numbering(_DATE_TEMPLATE, "mp3"),
+            False,
+        ),
+        "filename_preset_custom": (
+            {"filename_preset": "custom", "custom_filename_template": "%(id)s - %(title).100s.%(ext)s", **_NO_THUMB},
+            {**_BASE, "outtmpl": _CUSTOM_TEMPLATE},
+            _numbering(_CUSTOM_TEMPLATE),
+            False,
+        ),
+        "filename_preset_custom_without_template_uses_default": (
+            {"filename_preset": "custom", "custom_filename_template": "", **_NO_THUMB},
+            dict(_BASE),
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "filename_unknown_preset_uses_default": (
+            {"filename_preset": "nope", **_NO_THUMB},
+            dict(_BASE),
+            _VIDEO_NUMBERING,
+            False,
+        ),
+        "custom_template_text_ignored_by_other_presets": (
+            {"filename_preset": "uploader_title", "custom_filename_template": "%(id)s.%(ext)s", **_NO_THUMB},
+            {**_BASE, "outtmpl": _UPLOADER_TEMPLATE},
+            _numbering(_UPLOADER_TEMPLATE),
+            False,
+        ),
+    }
+)
 
 
 @pytest.mark.parametrize("name", list(CASES))
@@ -958,3 +1145,179 @@ def test_worker_reports_failure(tmp_path, fake_ydl, no_sound):
     assert task.error_message == "Download failed"
     assert failed == ["Download failed"]
     assert worker.wrapper.last_error == "yt-dlp finished without writing a file: no error was reported"
+
+
+# ---------- automatic folders and cookie hooks ----------
+
+_AUTO_FIELD = "%(studio_auto_folder|Unknown)s"
+
+
+def _write_flat_output(tmp_path, name):
+    """An extract function that writes its file next to the (not real) folder field."""
+
+    def extract(ydl, url):
+        path = os.path.join(str(tmp_path), name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("data")
+        return {"id": "abc123", "title": "Clip", "requested_downloads": [{"filepath": path}]}
+
+    return staticmethod(extract)
+
+
+@pytest.mark.parametrize("mode", ["site", "channel", "date"])
+def test_auto_folder_modes_put_the_field_into_the_template(mode, tmp_path, fake_ydl):
+    """Every mode adds the same folder field; the mode only changes the hook."""
+    fake_ydl.extract = _write_flat_output(tmp_path, "Clip_720p.mp4")
+    snap = _run_wrapper(tmp_path, fake_ydl, auto_folder=mode, download_thumbnail=False)
+    template = OUT + "/" + _AUTO_FIELD + "/%(title).150s%(height&_{}p|)s.%(ext)s"
+    assert snap["ydl_opts"] == {**_BASE, "outtmpl": template}
+    assert snap["added_pps"] == _numbering(template)
+
+
+@pytest.mark.parametrize("mode", ["off", "nope"])
+def test_auto_folder_off_and_unknown_mode_leave_the_template_alone(mode, tmp_path, fake_ydl):
+    snap = _run_wrapper(tmp_path, fake_ydl, auto_folder=mode, download_thumbnail=False)
+    assert snap["ydl_opts"] == dict(_BASE)
+
+
+def test_auto_folder_installs_the_item_hook_only_when_on(tmp_path, fake_ydl):
+    fake_ydl.extract = _write_flat_output(tmp_path, "Clip_720p.mp4")
+    _run_wrapper(tmp_path, fake_ydl, auto_folder="channel", download_thumbnail=False)
+    assert "process_ie_result" in vars(fake_ydl.runs[0]["ydl"])
+    fake_ydl.runs = []
+    fake_ydl.extract = staticmethod(lambda ydl, url: _write_output(ydl))
+    _run_wrapper(tmp_path, fake_ydl, download_thumbnail=False)
+    assert "process_ie_result" not in vars(fake_ydl.runs[0]["ydl"])
+
+
+def test_auto_folder_with_audio_and_a_file_name_preset(tmp_path, fake_ydl):
+    fake_ydl.extract = _write_flat_output(tmp_path, "Clip.mp3")
+    snap = _run_wrapper(
+        tmp_path,
+        fake_ydl,
+        auto_folder="date",
+        audio_only=True,
+        filename_preset="uploader_title",
+        download_thumbnail=False,
+    )
+    template = OUT + "/" + _AUTO_FIELD + "/%(uploader)s - %(title).150s.%(ext)s"
+    assert snap["ydl_opts"]["outtmpl"] == template
+    assert snap["added_pps"] == _numbering(template, "mp3")
+
+
+def test_cookies_with_info_json_add_the_cookie_strip_step_before_download(tmp_path, fake_ydl):
+    """Cookies plus a saved info file add one more post-processor, at before_dl."""
+    wrapper = mod.YtDlpWrapper()
+    _call_download(
+        wrapper,
+        url=URL,
+        output_dir=str(tmp_path),
+        format_string="best",
+        cookies_browser="firefox",
+        download_comments=True,
+        download_thumbnail=False,
+    )
+    (run,) = fake_ydl.runs
+    steps = [(type(pp).__name__, when) for pp, when in run["ydl"].added]
+    assert steps == [
+        ("_StripInfoJsonCookiesPP", "before_dl"),
+        ("_DuplicateNumberingPP", "video"),
+        ("_RestoreTemplatePP", "after_video"),
+    ]
+    assert run["params"]["cookiesfrombrowser"] == ("firefox", None, None, None)
+
+
+def test_cookies_without_info_json_add_no_strip_step(tmp_path, fake_ydl):
+    wrapper = mod.YtDlpWrapper()
+    _call_download(wrapper, url=URL, output_dir=str(tmp_path), format_string="best", cookies_browser="firefox")
+    (run,) = fake_ydl.runs
+    assert [type(pp).__name__ for pp, _ in run["ydl"].added] == [
+        "_DuplicateNumberingPP",
+        "_RestoreTemplatePP",
+    ]
+
+
+def test_secrets_are_not_in_the_logged_options(tmp_path, fake_ydl, caplog):
+    caplog.set_level("DEBUG")
+    wrapper = mod.YtDlpWrapper()
+    _call_download(
+        wrapper,
+        url=URL,
+        output_dir=str(tmp_path),
+        format_string="best",
+        proxy="http://user:pw-Zq81@proxy.example.net:8080",
+        cookies_browser="chrome",
+        cookies_profile="Private Profile",
+    )
+    assert "proxy.example.net" in caplog.text
+    assert "pw-Zq81" not in caplog.text
+    assert "Private Profile" not in caplog.text
+
+
+# ---------- the whole chain: saved settings + task -> yt-dlp options ----------
+
+
+@pytest.fixture
+def prefs(monkeypatch):
+    """Publish advanced settings for one test; the old ones come back after it."""
+    from src.backend import download_preferences as dp
+
+    monkeypatch.setattr(dp, "_current", dp._current)
+
+    def publish(**values):
+        dp.set_download_preferences(dp.DownloadPreferences(**values))
+
+    return publish
+
+
+def test_worker_applies_the_advanced_settings(tmp_path, fake_ydl, no_sound, prefs):
+    prefs(
+        proxy=_PROXY,
+        cookies_browser="firefox",
+        cookies_profile="Work",
+        video_codec="vp9",
+        audio_codec="opus",
+        filename_preset="date_title",
+    )
+    task, _, snap = _run_worker(tmp_path, fake_ydl, quality="1080p (Full HD)", download_thumbnail=False)
+    assert snap["ydl_opts"] == {
+        **_BASE,
+        "outtmpl": _DATE_TEMPLATE,
+        "format": _VIDEO_PRESET_FORMATS["1080p (Full HD)"],
+        "format_sort": ["vcodec:vp9", "acodec:opus"],
+        "proxy": _PROXY,
+        "cookiesfrombrowser": ("firefox", "Work", None, None),
+    }
+    assert snap["added_pps"] == _numbering(_DATE_TEMPLATE)
+    # The info look-up goes through the same proxy and cookies.
+    probe = fake_ydl.runs[0]["params"]
+    assert probe["proxy"] == _PROXY
+    assert probe["cookiesfrombrowser"] == ("firefox", "Work", None, None)
+    assert task.status == TaskStatus.COMPLETED
+
+
+def test_worker_custom_format_wins_over_the_quality_choice(tmp_path, fake_ydl, no_sound, prefs):
+    prefs(custom_format="bv*[height<=480]+ba/b", video_codec="av1")
+    _, _, snap = _run_worker(tmp_path, fake_ydl, quality="4K (2160p)", download_thumbnail=False)
+    assert snap["ydl_opts"] == {**_BASE, "format": "bv*[height<=480]+ba/b"}
+
+
+def test_worker_custom_file_name_with_audio(tmp_path, fake_ydl, no_sound, prefs):
+    prefs(filename_preset="custom", custom_filename_template="%(id)s - %(title).100s.%(ext)s")
+    _, _, snap = _run_worker(
+        tmp_path, fake_ydl, quality="Audio 128kbps", audio_only=True, audio_format="m4a", download_thumbnail=False
+    )
+    assert snap["ydl_opts"] == {
+        **_AUDIO_BASE,
+        "outtmpl": _CUSTOM_TEMPLATE,
+        "postprocessors": [_audio_pp("m4a", "128")],
+    }
+    assert snap["added_pps"] == _numbering(_CUSTOM_TEMPLATE, "m4a")
+
+
+def test_worker_default_settings_add_no_network_or_format_options(tmp_path, fake_ydl, no_sound, prefs):
+    prefs()
+    _, _, snap = _run_worker(tmp_path, fake_ydl, quality="Best Quality", download_thumbnail=False)
+    assert snap["ydl_opts"] == dict(_BASE)
+    for key in ("proxy", "cookiesfrombrowser", "format_sort"):
+        assert key not in fake_ydl.runs[0]["params"]
