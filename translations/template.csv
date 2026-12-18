@@ -252,6 +252,8 @@ label_default_folder,Default Download Folder:,,missing
 label_default_quality,Default Quality:,,missing
 label_language,Language:,,missing
 label_theme,Theme:,,missing
+label_text_size,Text size:,,missing
+tooltip_text_size_combo,Larger text and controls. Applies at once and is saved,,missing
 button_toggle_theme,Toggle Theme (Dark/Light),,missing
 dialog_theme_switched,Theme Changed,,missing
 checkbox_notifications,Enable Desktop Notifications,,missing
