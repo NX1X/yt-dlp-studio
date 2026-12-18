@@ -538,8 +538,8 @@ def test_queue_open_folder_opens_the_subfolder(tmp_path, no_sound):
     from src.ui import queue_tab as qt_module
 
     task, path, _ = _finished_task(tmp_path, ("Chan", "T a.mp4"))
-    fake_tab = SimpleNamespace(_selected_task=lambda: task)
+    fake_tab = SimpleNamespace()
     with patch.object(qt_module, "open_local_path", return_value=True) as opener:
-        qt_module.QueueTab._on_open_file_clicked(fake_tab)
-        qt_module.QueueTab._on_open_folder_clicked(fake_tab)
+        qt_module.QueueTab._open_file_of(fake_tab, task)
+        qt_module.QueueTab._open_folder_of(fake_tab, task)
     assert [c.args[0] for c in opener.call_args_list] == [path, os.path.dirname(path)]
