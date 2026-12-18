@@ -216,6 +216,51 @@ stats_size_partial,{size} + unknown,,missing
 stats_size_note,"Sizes count completed downloads. {count} of them have no saved size, so the real total is at least this much.",,missing
 stats_size_note_one,"Sizes count completed downloads. {count} of them has no saved size, so the real total is at least this much.",,missing
 stats_empty,No downloads in the history yet.,,missing
+button_monitor_channels,Monitor channels...,,missing
+tooltip_monitor_channels,Check channels and playlists on a timer and add new videos to the queue. Only while the app runs.,,missing
+dialog_monitor_title,Monitored channels and playlists,,missing
+monitor_hint,Checks run only while the app runs. New videos go to the queue. The first check only notes the videos that exist now.,,missing
+monitor_label_url,Channel or playlist URL:,,missing
+monitor_placeholder_url,https://youtube.com.example.net/@name,,missing
+monitor_label_preset,Preset:,,missing
+monitor_tooltip_preset,The download choices for the new videos of this channel. Videos go to a folder named after the channel.,,missing
+monitor_preset_default,Download tab defaults,,missing
+monitor_checkbox_last5,Also download the last 5 videos,,missing
+monitor_tooltip_last5,Off: only videos published from now on are downloaded.,,missing
+monitor_button_add,Add,,missing
+monitor_label_interval,Check every:,,missing
+monitor_interval_30,30 minutes,,missing
+monitor_interval_60,1 hour,,missing
+monitor_interval_360,6 hours,,missing
+monitor_interval_1440,24 hours,,missing
+monitor_column_name,Channel or playlist,,missing
+monitor_column_preset,Preset,,missing
+monitor_column_last,Last check,,missing
+monitor_column_next,Next check,,missing
+monitor_column_status,Status,,missing
+monitor_never,Never,,missing
+monitor_status_checking,Checking...,,missing
+monitor_status_ok,OK,,missing
+monitor_status_waiting,Waiting for the first check,,missing
+monitor_status_disabled,Off,,missing
+monitor_status_error,Error: {error},,missing
+monitor_button_check_now,Check now,,missing
+monitor_button_enable,Turn on,,missing
+monitor_button_disable,Turn off,,missing
+monitor_confirm_remove,Stop monitoring {name}?,,missing
+monitor_error_url,Enter a valid web address (http or https).,,missing
+monitor_error_duplicate,"This address is already monitored, or the list is full.",,missing
+monitor_error_timeout,The check took too long,,missing
+monitor_error_no_result,No result,,missing
+monitor_error_internal,"Internal error, see the log",,missing
+monitor_log_failed,Check of {name} failed: {error},,missing
+monitor_log_first_check,"Monitoring {name}: {count} videos noted, queued: {queued}.",,missing
+monitor_log_first_check_one,"Monitoring {name}: 1 video noted, queued: {queued}.",,missing
+monitor_log_queued,{count} new videos from {name} added to the queue.,,missing
+monitor_log_queued_one,1 new video from {name} added to the queue.,,missing
+monitor_log_deferred,{count} more videos from {name} wait for the next check.,,missing
+monitor_log_deferred_one,1 more video from {name} waits for the next check.,,missing
+monitor_log_preset_missing,"The preset ""{preset}"" of {name} no longer exists. Using the Download tab defaults.",,missing
 history_download_history,Download History,,missing
 label_search,Search:,,missing
 placeholder_search_history,Search by title or URL...,,missing

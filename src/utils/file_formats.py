@@ -123,6 +123,11 @@ def _language_v0_to_v1(data: dict[str, Any]) -> dict[str, Any]:
     return dict(data)
 
 
+def _monitors_v0_to_v1(data: dict[str, Any]) -> dict[str, Any]:
+    """Monitored channels: version 1 adds only the version key ("monitors" stays)."""
+    return dict(data)
+
+
 # yt-dlp-studio_config.json (ConfigManager)
 CONFIG_FORMAT = FileFormat("config", migrations=(_config_v0_to_v1,))
 # download_history.json (HistoryManager)
@@ -132,6 +137,8 @@ LANGUAGE_FORMAT = FileFormat("language", migrations=(_language_v0_to_v1,))
 # download_queue.json (QueueManager). It had a version from the start, so
 # there is no version 0 and a file without a version is damaged.
 QUEUE_FORMAT = FileFormat("queue", first_version=1)
+# monitors.json (ChannelMonitorStore): monitored channels and playlists (1.4.0)
+MONITORS_FORMAT = FileFormat("monitors", migrations=(_monitors_v0_to_v1,))
 
 
 # ----------------------------------------------------------------------

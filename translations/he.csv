@@ -230,6 +230,51 @@ stats_size_partial,{size} + unknown,{size} + לא ידוע,ok
 stats_size_note,"Sizes count completed downloads. {count} of them have no saved size, so the real total is at least this much.","הגדלים כוללים הורדות שהושלמו. ל-{count} מהן אין גודל שמור, לכן הסכום האמיתי לפחות כזה.",ok
 stats_size_note_one,"Sizes count completed downloads. {count} of them has no saved size, so the real total is at least this much.","הגדלים כוללים הורדות שהושלמו. לאחת מהן אין גודל שמור, לכן הסכום האמיתי לפחות כזה.",ok
 stats_empty,No downloads in the history yet.,עדיין אין הורדות בהיסטוריה.,ok
+button_monitor_channels,Monitor channels...,מעקב ערוצים...,ok
+tooltip_monitor_channels,Check channels and playlists on a timer and add new videos to the queue. Only while the app runs.,בדיקת ערוצים ופלייליסטים לפי טיימר והוספת סרטונים חדשים לתור. רק בזמן שהתוכנה פועלת.,ok
+dialog_monitor_title,Monitored channels and playlists,ערוצים ופלייליסטים במעקב,ok
+monitor_hint,Checks run only while the app runs. New videos go to the queue. The first check only notes the videos that exist now.,הבדיקות רצות רק בזמן שהתוכנה פועלת. סרטונים חדשים נכנסים לתור. הבדיקה הראשונה רק רושמת את הסרטונים שקיימים עכשיו.,ok
+monitor_label_url,Channel or playlist URL:,כתובת ערוץ או פלייליסט:,ok
+monitor_placeholder_url,https://youtube.com.example.net/@name,https://youtube.com.example.net/@name,missing
+monitor_label_preset,Preset:,תבנית:,ok
+monitor_tooltip_preset,The download choices for the new videos of this channel. Videos go to a folder named after the channel.,בחירות ההורדה לסרטונים החדשים של הערוץ. הסרטונים נשמרים בתיקייה על שם הערוץ.,ok
+monitor_preset_default,Download tab defaults,ברירות המחדל של לשונית ההורדה,ok
+monitor_checkbox_last5,Also download the last 5 videos,הורד גם את 5 הסרטונים האחרונים,ok
+monitor_tooltip_last5,Off: only videos published from now on are downloaded.,כבוי: יורדים רק סרטונים שיפורסמו מעכשיו.,ok
+monitor_button_add,Add,הוסף,ok
+monitor_label_interval,Check every:,בדוק כל:,ok
+monitor_interval_30,30 minutes,30 דקות,ok
+monitor_interval_60,1 hour,שעה,ok
+monitor_interval_360,6 hours,6 שעות,ok
+monitor_interval_1440,24 hours,24 שעות,ok
+monitor_column_name,Channel or playlist,ערוץ או פלייליסט,ok
+monitor_column_preset,Preset,תבנית,ok
+monitor_column_last,Last check,בדיקה אחרונה,ok
+monitor_column_next,Next check,בדיקה הבאה,ok
+monitor_column_status,Status,מצב,ok
+monitor_never,Never,אף פעם,ok
+monitor_status_checking,Checking...,בודק...,ok
+monitor_status_ok,OK,תקין,ok
+monitor_status_waiting,Waiting for the first check,ממתין לבדיקה הראשונה,ok
+monitor_status_disabled,Off,כבוי,ok
+monitor_status_error,Error: {error},שגיאה: {error},ok
+monitor_button_check_now,Check now,בדוק עכשיו,ok
+monitor_button_enable,Turn on,הפעל,ok
+monitor_button_disable,Turn off,כבה,ok
+monitor_confirm_remove,Stop monitoring {name}?,להפסיק לעקוב אחרי {name}?,ok
+monitor_error_url,Enter a valid web address (http or https).,הזן כתובת אינטרנט תקינה (http או https).,ok
+monitor_error_duplicate,"This address is already monitored, or the list is full.","הכתובת כבר במעקב, או שהרשימה מלאה.",ok
+monitor_error_timeout,The check took too long,הבדיקה ארכה זמן רב מדי,ok
+monitor_error_no_result,No result,אין תוצאה,ok
+monitor_error_internal,"Internal error, see the log","שגיאה פנימית, ראה את היומן",ok
+monitor_log_failed,Check of {name} failed: {error},הבדיקה של {name} נכשלה: {error},ok
+monitor_log_first_check,"Monitoring {name}: {count} videos noted, queued: {queued}.","מעקב אחרי {name}: נרשמו {count} סרטונים, נוספו לתור: {queued}.",ok
+monitor_log_first_check_one,"Monitoring {name}: 1 video noted, queued: {queued}.","מעקב אחרי {name}: נרשם סרטון אחד, נוספו לתור: {queued}.",ok
+monitor_log_queued,{count} new videos from {name} added to the queue.,{count} סרטונים חדשים מ-{name} נוספו לתור.,ok
+monitor_log_queued_one,1 new video from {name} added to the queue.,סרטון חדש אחד מ-{name} נוסף לתור.,ok
+monitor_log_deferred,{count} more videos from {name} wait for the next check.,{count} סרטונים נוספים מ-{name} ממתינים לבדיקה הבאה.,ok
+monitor_log_deferred_one,1 more video from {name} waits for the next check.,סרטון נוסף אחד מ-{name} ממתין לבדיקה הבאה.,ok
+monitor_log_preset_missing,"The preset ""{preset}"" of {name} no longer exists. Using the Download tab defaults.","התבנית ""{preset}"" של {name} כבר לא קיימת. משתמש בברירות המחדל של לשונית ההורדה.",ok
 history_download_history,Download History,היסטוריית הורדות,ok
 label_search,Search:,חיפוש:,ok
 placeholder_search_history,Search by title or URL...,חפש לפי כותרת או URL...,ok

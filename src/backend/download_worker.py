@@ -61,7 +61,7 @@ def download_options_for(task: DownloadTask, preferences: DownloadPreferences | 
         video_codec=prefs.video_codec,
         audio_codec=prefs.audio_codec,
         custom_format=prefs.custom_format,
-        auto_folder=prefs.auto_folder,
+        auto_folder=getattr(task, "auto_folder", None) or prefs.auto_folder,
         max_fps=0 if audio_only else valid_max_fps(getattr(task, "max_fps", 0)),
     )
 
