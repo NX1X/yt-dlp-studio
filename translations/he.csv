@@ -732,6 +732,8 @@ label_live_max_length,Stop after,עצור אחרי,ok
 tooltip_live_max_length,The recording stops by itself after this time and keeps the file.,"ההקלטה נעצרת מעצמה אחרי הזמן הזה, והקובץ נשמר.",ok
 live_max_minutes,{minutes} min,{minutes} דקות,ok
 live_max_hours,{hours} h,{hours} שעות,ok
+live_max_one_hour,1 h,שעה,ok
+live_max_two_hours,2 h,שעתיים,ok
 summary_live,Live stream,שידור חי,ok
 live_log_detected,This is a live stream. It will be recorded as a live stream.,זה שידור חי. הוא יוקלט כשידור חי.,ok
 live_log_from_start_youtube_only,Recording from the start works for YouTube only. Recording from now.,הקלטה מההתחלה אפשרית רק ב-YouTube. מקליט מעכשיו.,ok

@@ -640,6 +640,8 @@ label_live_max_length,Stop after,,missing
 tooltip_live_max_length,The recording stops by itself after this time and keeps the file.,,missing
 live_max_minutes,{minutes} min,,missing
 live_max_hours,{hours} h,,missing
+live_max_one_hour,1 h,,missing
+live_max_two_hours,2 h,,missing
 summary_live,Live stream,,missing
 live_log_detected,This is a live stream. It will be recorded as a live stream.,,missing
 live_log_from_start_youtube_only,Recording from the start works for YouTube only. Recording from now.,,missing

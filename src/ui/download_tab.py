@@ -142,6 +142,19 @@ def _tier_pixmap(tier: SiteTier, device_ratio: float = 1.0) -> QPixmap:
     return pixmap
 
 
+def _live_max_hours_label(hours: int) -> str:
+    """Label for a whole-hour "Stop after" choice.
+
+    Hebrew has its own words for one hour and two hours ("1 שעות" is wrong), so
+    1 and 2 use their own keys and other values use the "{hours}" key.
+    """
+    if hours == 1:
+        return tr("live_max_one_hour")
+    if hours == 2:
+        return tr("live_max_two_hours")
+    return tr("live_max_hours", hours=hours)
+
+
 class DownloadTab(QWidget):
     """
     Download tab widget.
@@ -545,7 +558,7 @@ class DownloadTab(QWidget):
             elif minutes % 60:
                 label = tr("live_max_minutes", minutes=minutes)
             else:
-                label = tr("live_max_hours", hours=minutes // 60)
+                label = _live_max_hours_label(minutes // 60)
             self.live_max_combo.addItem(label, minutes)
         self.live_max_combo.setToolTip(tr("tooltip_live_max_length"))
         self.live_max_combo.setAccessibleName(tr("label_live_max_length"))

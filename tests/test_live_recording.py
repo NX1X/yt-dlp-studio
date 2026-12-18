@@ -842,6 +842,24 @@ class TestUi:
             "4 h",
         ]
 
+    def test_hebrew_hour_labels_use_the_right_words(self, qtbot, tmp_path):
+        """1 hour is "שעה" and 2 hours is "שעתיים", never "1 שעות" or "2 שעות"."""
+        get_translation_manager().set_language("he")
+        manager = ConfigManager(config_path=tmp_path / "config.json")
+        manager.load_config()
+        manager.update_config(output_directory=str(tmp_path), last_url="")
+        with patch.object(DownloadTab, "_auto_detect_clipboard_url"):
+            tab = DownloadTab(manager, QueueManager(max_concurrent=1))
+        qtbot.addWidget(tab)
+        labels = {
+            tab.live_max_combo.itemData(i): tab.live_max_combo.itemText(i) for i in range(tab.live_max_combo.count())
+        }
+        assert labels[30] == "30 דקות"
+        assert labels[60] == "שעה"
+        assert labels[120] == "שעתיים"
+        assert labels[240] == "4 שעות"
+        assert not any(text in ("1 שעות", "2 שעות") for text in labels.values())
+
     def test_from_the_start_is_for_youtube_links(self, tab):
         tab.live_checkbox.setChecked(True)
         tab.url_input.setText(OTHER)
