@@ -164,6 +164,16 @@ TRANSLATIONS = {
         "tooltip_custom_template": (
             "A yt-dlp output template. It must end with .%(ext)s and must be a file name only, without folders."
         ),
+        # 1.2.0: auto folders
+        "label_auto_folder": "Automatic folders:",
+        "auto_folder_off": "Off (all files in the download folder)",
+        "auto_folder_site": "By site",
+        "auto_folder_channel": "By channel or uploader",
+        "auto_folder_date": "By date (year-month)",
+        "tooltip_auto_folder": (
+            "Put each download into a subfolder of the download folder, named after the site, the channel or "
+            "the upload month. A video without a date goes into the folder of the download month."
+        ),
         "label_video_codec": "Video codec:",
         "label_audio_codec": "Audio codec:",
         "codec_any": "Any",
@@ -1013,6 +1023,16 @@ TRANSLATIONS = {
         "placeholder_custom_template": "%(title)s [%(id)s].%(ext)s",
         "tooltip_custom_template": (
             "תבנית פלט של yt-dlp. היא חייבת להסתיים ב-.%(ext)s ולהיות שם קובץ בלבד, בלי תיקיות."
+        ),
+        # 1.2.0: auto folders
+        "label_auto_folder": "תיקיות אוטומטיות:",
+        "auto_folder_off": "כבוי (כל הקבצים בתיקיית ההורדות)",
+        "auto_folder_site": "לפי אתר",
+        "auto_folder_channel": "לפי ערוץ או מעלה",
+        "auto_folder_date": "לפי תאריך (שנה-חודש)",
+        "tooltip_auto_folder": (
+            "שמור כל הורדה בתת-תיקייה של תיקיית ההורדות, בשם האתר, הערוץ או חודש ההעלאה. סרטון בלי תאריך "
+            "נשמר בתיקייה של חודש ההורדה."
         ),
         "label_video_codec": "קידוד וידאו:",
         "label_audio_codec": "קידוד שמע:",

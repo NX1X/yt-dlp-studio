@@ -2,8 +2,9 @@
 Advanced download options for the Settings tab.
 
 One collapsible section with the 0.5.0 options: browser cookies, proxy, file
-name template and format options. It only shows and checks the values; the
-Settings tab saves them with the other settings (see ``config_values``).
+name template and format options, and the automatic folders (1.2.0). It only
+shows and checks the values; the Settings tab saves them with the other
+settings (see ``config_values``).
 """
 
 from PySide6.QtWidgets import (
@@ -19,6 +20,10 @@ from PySide6.QtWidgets import (
 )
 
 from ..backend.download_options import (
+    AUTO_FOLDER_CHANNEL,
+    AUTO_FOLDER_DATE,
+    AUTO_FOLDER_OFF,
+    AUTO_FOLDER_SITE,
     CODEC_ANY,
     FILENAME_PRESET_CUSTOM,
     FILENAME_PRESET_DATE_TITLE,
@@ -45,6 +50,12 @@ _FILENAME_PRESETS = (
     (FILENAME_PRESET_UPLOADER_TITLE, "filename_preset_uploader_title"),
     (FILENAME_PRESET_DATE_TITLE, "filename_preset_date_title"),
     (FILENAME_PRESET_CUSTOM, "filename_preset_custom"),
+)
+_AUTO_FOLDER_MODES = (
+    (AUTO_FOLDER_OFF, "auto_folder_off"),
+    (AUTO_FOLDER_SITE, "auto_folder_site"),
+    (AUTO_FOLDER_CHANNEL, "auto_folder_channel"),
+    (AUTO_FOLDER_DATE, "auto_folder_date"),
 )
 
 
@@ -127,6 +138,11 @@ class AdvancedDownloadOptions(QWidget):
         self.custom_template_input.setPlaceholderText(tr("placeholder_custom_template"))
         self._add_row(form, "label_custom_template", self.custom_template_input, "tooltip_custom_template")
 
+        self.auto_folder_combo = QComboBox()
+        for mode, key in _AUTO_FOLDER_MODES:
+            self.auto_folder_combo.addItem(tr(key), mode)
+        self._add_row(form, "label_auto_folder", self.auto_folder_combo, "tooltip_auto_folder")
+
     def _add_format_rows(self, form: QFormLayout) -> None:
         self.video_codec_combo = self._codec_combo(_VIDEO_CODECS)
         self._add_row(form, "label_video_codec", self.video_codec_combo, "tooltip_video_codec")
@@ -173,6 +189,7 @@ class AdvancedDownloadOptions(QWidget):
         self.proxy_input.setText(config.proxy_url)
         self._select(self.filename_combo, config.filename_template_preset)
         self.custom_template_input.setText(config.custom_filename_template)
+        self._select(self.auto_folder_combo, config.auto_folder)
         self._select(self.video_codec_combo, config.video_codec_preference)
         self._select(self.audio_codec_combo, config.audio_codec_preference)
         self.custom_format_input.setText(config.custom_format)
@@ -186,6 +203,7 @@ class AdvancedDownloadOptions(QWidget):
             "proxy_url": self.proxy_input.text().strip(),
             "filename_template_preset": self.filename_combo.currentData(),
             "custom_filename_template": self.custom_template_input.text().strip(),
+            "auto_folder": self.auto_folder_combo.currentData(),
             "video_codec_preference": self.video_codec_combo.currentData(),
             "audio_codec_preference": self.audio_codec_combo.currentData(),
             "custom_format": self.custom_format_input.text().strip(),

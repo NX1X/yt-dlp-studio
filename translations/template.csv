@@ -93,6 +93,12 @@ tooltip_filename_template,How downloaded files are named. A number such as (1) i
 label_custom_template,Custom template:,,missing
 placeholder_custom_template,%(title)s [%(id)s].%(ext)s,,missing
 tooltip_custom_template,"A yt-dlp output template. It must end with .%(ext)s and must be a file name only, without folders.",,missing
+label_auto_folder,Automatic folders:,,missing
+auto_folder_off,Off (all files in the download folder),,missing
+auto_folder_site,By site,,missing
+auto_folder_channel,By channel or uploader,,missing
+auto_folder_date,By date (year-month),,missing
+tooltip_auto_folder,"Put each download into a subfolder of the download folder, named after the site, the channel or the upload month. A video without a date goes into the folder of the download month.",,missing
 label_video_codec,Video codec:,,missing
 label_audio_codec,Audio codec:,,missing
 codec_any,Any,,missing

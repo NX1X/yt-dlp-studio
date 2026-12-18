@@ -36,6 +36,7 @@ class AppConfig:
             May hold a user name and password; never log it unmasked.
         filename_template_preset: File name preset (see download_options.FILENAME_PRESETS)
         custom_filename_template: yt-dlp template for the "custom" preset
+        auto_folder: Automatic subfolder: "off", "site", "channel" or "date" (see download_options.AUTO_FOLDER_MODES)
         video_codec_preference: Preferred video codec ("any", "h264", "h265", "vp9", "av1")
         audio_codec_preference: Preferred audio codec for videos ("any", "aac", "opus", "vorbis")
         custom_format: yt-dlp format string that replaces quality and codecs ("" = not used)
@@ -67,6 +68,9 @@ class AppConfig:
     proxy_url: str = ""
     filename_template_preset: str = "title_quality"
     custom_filename_template: str = ""
+    # Automatic folders (1.2.0). Off by default; a config file from an older
+    # version has no such key and keeps the old behavior.
+    auto_folder: str = "off"
     video_codec_preference: str = "any"
     audio_codec_preference: str = "any"
     custom_format: str = ""

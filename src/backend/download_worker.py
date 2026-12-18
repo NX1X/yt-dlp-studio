@@ -30,7 +30,7 @@ def download_options_for(task: DownloadTask, preferences: DownloadPreferences | 
     Args:
         task: The queue task (URL, quality and the Download tab choices).
         preferences: The advanced settings (cookies, proxy, file name,
-            codecs, custom format). None uses the current ones.
+            automatic folders, codecs, custom format). None uses the current ones.
     """
     prefs = preferences or get_download_preferences()
     # Use the task flag (set by the UI). Do NOT re-derive audio mode from
@@ -60,6 +60,7 @@ def download_options_for(task: DownloadTask, preferences: DownloadPreferences | 
         video_codec=prefs.video_codec,
         audio_codec=prefs.audio_codec,
         custom_format=prefs.custom_format,
+        auto_folder=prefs.auto_folder,
     )
 
 
