@@ -38,6 +38,12 @@ _(no entries yet)_
 - **The Stop all tooltip says that it also cancels a scheduled start**, in English and Hebrew.
 - **Counts of one read correctly in Hebrew and English.** The batch dialog, the playlist dialog and the "Stop all" question now have their own text for exactly one item, for example "1 valid URL" and "שורה לא תקינה אחת" instead of "1 valid URLs" and "1 שורות לא תקינות".
 
+### Fixed
+
+- **The right-click menu in the Queue tab works on the row you clicked.** Every menu action (Open file, Open folder, Copy link, Retry, Cancel, Show error, Move up, Move down, Remove) used the table selection at the moment of the click. If the selection changed or cleared while the menu was open, for example by a refresh during a download, Remove and the other actions did nothing or hit another row. They now act on the task that was right-clicked, found again by task when the action runs.
+- **Stop all no longer causes a false "Download error" notification.** A cancel by the user sends no error notification any more. A task that Stop all cancelled stays in the queue until its download has ended, so it can no longer be removed and added again while the old download still runs, and a late cancel report of a removed task is ignored instead of logged as a failure of "task -1".
+- **Cancel stops a download at the next progress report.** The cancel flag was only checked after the whole download, so Cancel and Stop all could wait for the file to finish. The progress hook now ends the download at once. While yt-dlp still reads the page data, before the first progress report, the cancel waits until that report.
+
 ---
 
 ## [1.1.0] - 2026-12-18
