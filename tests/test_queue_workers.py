@@ -220,6 +220,20 @@ class TestWorkersKeyedByTask:
         assert manager.workers == {}
         assert len(manager._stopping) == 3
 
+    def test_stopping_worker_blocks_remove_until_it_ends(self, mock_workers):
+        manager = QueueManager(max_concurrent=3)
+        manager.pause_queue()
+        task = make_task(0)
+        manager.add_task(task)
+        manager.resume_queue()
+        worker = manager.get_worker(task)
+
+        manager.stop_all()
+
+        assert manager.get_worker(task) is worker
+        assert manager.remove_task(0) is False
+        assert manager.get_all_tasks() == [task]
+
     def test_cancel_task_uses_current_row(self, mock_workers):
         manager = QueueManager(max_concurrent=3)
         manager.pause_queue()

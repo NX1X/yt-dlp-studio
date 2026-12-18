@@ -504,20 +504,23 @@ class QueueTab(QWidget):
             action = menu.addAction(tr(text_key))
             action.setObjectName(key)
             action.setEnabled(actions[key])
-            action.triggered.connect(slot)
+            # The action works on the task that was right-clicked, not on the
+            # table selection: a queue refresh or a click can change the
+            # selection while the menu is open.
+            action.triggered.connect(lambda _checked=False, t=task: slot(t))
             return action
 
-        add("open_file", "action_open_file", self._on_open_file_clicked)
-        add("open_folder", "action_open_folder", self._on_open_folder_clicked)
-        add("copy_link", "menu_copy_link", self._on_copy_link_clicked)
+        add("open_file", "action_open_file", self._open_file_of)
+        add("open_folder", "action_open_folder", self._open_folder_of)
+        add("copy_link", "menu_copy_link", self._copy_link_of)
         menu.addSeparator()
-        add("retry", "button_retry", self._on_retry_selected)
-        add("cancel", "button_cancel", self._on_cancel_selected)
-        add("error", "menu_show_error", self._on_show_error_clicked)
+        add("retry", "button_retry", self._retry_of)
+        add("cancel", "button_cancel", self._cancel_of)
+        add("error", "menu_show_error", self._show_error_of)
         menu.addSeparator()
-        add("up", "button_move_up_short", self._on_move_up_clicked)
-        add("down", "button_move_down_short", self._on_move_down_clicked)
-        add("remove", "button_remove", self._on_remove_clicked)
+        add("up", "button_move_up_short", lambda t: self._move_of(t, -1))
+        add("down", "button_move_down_short", lambda t: self._move_of(t, 1))
+        add("remove", "button_remove", self._remove_of)
         return menu
 
     def _show_context_menu(self, pos: QPoint) -> None:
@@ -535,9 +538,9 @@ class QueueTab(QWidget):
             return
         task = tasks[row]
         if task.status == TaskStatus.COMPLETED:
-            self._on_open_file_clicked()
+            self._open_file_of(task)
         elif task.status == TaskStatus.ERROR:
-            self._on_show_error_clicked()
+            self._show_error_of(task)
 
     # ------------------------------------------------------------------
     # Queue controls
@@ -608,19 +611,26 @@ class QueueTab(QWidget):
     # ------------------------------------------------------------------
 
     def _on_move_up_clicked(self) -> None:
-        row = self._selected_row()
-        if row > 0 and self.queue_manager.move_task_up(row):
-            self.queue_table.selectRow(row - 1)
+        self._move_of(self._selected_task(), -1)
 
     def _on_move_down_clicked(self) -> None:
-        row = self._selected_row()
-        if row >= 0 and self.queue_manager.move_task_down(row):
-            self.queue_table.selectRow(row + 1)
+        self._move_of(self._selected_task(), 1)
+
+    def _move_of(self, task: DownloadTask | None, step: int) -> None:
+        """Move ``task`` one row up (-1) or down (1), found by task, not by row."""
+        row = self._index_of(task) if task is not None else -1
+        if row < 0:
+            return
+        moved = self.queue_manager.move_task_up(row) if step < 0 else self.queue_manager.move_task_down(row)
+        if moved:
+            self.queue_table.selectRow(row + step)
 
     def _on_remove_clicked(self) -> None:
-        """Remove the selected task. A running or waiting task needs a yes first."""
-        row = self._selected_row()
-        task = self._selected_task()
+        """Remove the selected task."""
+        self._remove_of(self._selected_task())
+
+    def _remove_of(self, task: DownloadTask | None) -> None:
+        """Remove ``task``. A running or waiting task needs a yes first."""
         if task is None:
             return
         if task.status in (TaskStatus.DOWNLOADING, TaskStatus.PENDING):
@@ -634,6 +644,10 @@ class QueueTab(QWidget):
             )
             if reply != QMessageBox.Yes:
                 return
+        # The confirm box runs a nested event loop: look the row up after it.
+        row = self._index_of(task)
+        if row < 0:
+            return
         if self.queue_manager.get_worker(task) is not None:
             # A running download leaves the queue once its cancel went through.
             self._remove_when_stopped[id(task)] = task
@@ -645,7 +659,8 @@ class QueueTab(QWidget):
 
     def _remove_stopped_tasks(self) -> None:
         """Remove the cancelled tasks that the user removed while they ran."""
-        for key, task in list(self._remove_when_stopped.items()):  # NOSONAR: the loop deletes from the dict
+        # list() is needed: the loop deletes from the dict.
+        for key, task in list(self._remove_when_stopped.items()):
             if self.queue_manager.get_worker(task) is not None:
                 continue
             del self._remove_when_stopped[key]
@@ -656,12 +671,18 @@ class QueueTab(QWidget):
                 show_status(self, tr("status_removed"))
 
     def _on_cancel_selected(self) -> None:
-        row = self._selected_row()
+        self._cancel_of(self._selected_task())
+
+    def _on_retry_selected(self) -> None:
+        self._retry_of(self._selected_task())
+
+    def _cancel_of(self, task: DownloadTask | None) -> None:
+        row = self._index_of(task) if task is not None else -1
         if row >= 0:
             self._on_cancel_task(row)
 
-    def _on_retry_selected(self) -> None:
-        row = self._selected_row()
+    def _retry_of(self, task: DownloadTask | None) -> None:
+        row = self._index_of(task) if task is not None else -1
         if row >= 0:
             self._on_retry_task(row)
 
@@ -691,15 +712,19 @@ class QueueTab(QWidget):
             logger.info(f"Retrying task at row {row}")
 
     def _on_copy_link_clicked(self) -> None:
-        task = self._selected_task()
+        self._copy_link_of(self._selected_task())
+
+    def _copy_link_of(self, task: DownloadTask | None) -> None:
         if task is None:
             return
         QGuiApplication.clipboard().setText(task.url)
         show_status(self, tr("status_link_copied"))
 
     def _on_show_error_clicked(self) -> None:
+        self._show_error_of(self._selected_task())
+
+    def _show_error_of(self, task: DownloadTask | None) -> None:
         """Show the friendly error text with suggestions for a failed task."""
-        task = self._selected_task()
         if task is None or task.status != TaskStatus.ERROR:
             return
         box = QMessageBox(self)
@@ -735,10 +760,12 @@ class QueueTab(QWidget):
         show_status(self, tr_count("status_retrying", count))
 
     def _on_open_file_clicked(self) -> None:
-        """Open the downloaded file of the selected task."""
+        self._open_file_of(self._selected_task())
+
+    def _open_file_of(self, task: DownloadTask | None) -> None:
+        """Open the downloaded file of ``task``."""
         import os
 
-        task = self._selected_task()
         if task is None or task.status != TaskStatus.COMPLETED:
             return
         if not task.filename:
@@ -754,10 +781,12 @@ class QueueTab(QWidget):
             QMessageBox.critical(self, tr("error"), tr("msg_failed_open_file"))
 
     def _on_open_folder_clicked(self) -> None:
-        """Open the download folder of the selected task."""
+        self._open_folder_of(self._selected_task())
+
+    def _open_folder_of(self, task: DownloadTask | None) -> None:
+        """Open the download folder of ``task``."""
         import os
 
-        task = self._selected_task()
         if task is None:
             return
         folder = os.path.expanduser(os.path.expandvars(task.output_directory))

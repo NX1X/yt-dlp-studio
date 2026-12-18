@@ -374,9 +374,17 @@ class QueueManager(QObject):
             task: Task in the queue
 
         Returns:
-            The worker, or None if the task is not downloading
+            The worker, or None if the task is not downloading. A worker
+            that "Stop all" cancelled counts until its thread has ended, so
+            the task cannot be removed from the queue while it still runs.
         """
-        return self.workers.get(id(task))
+        worker = self.workers.get(id(task))
+        if worker is not None:
+            return worker
+        for stopping in self._stopping.values():
+            if stopping.task is task:
+                return stopping
+        return None
 
     def cancel_task(self, index: int) -> bool:
         """
@@ -514,7 +522,8 @@ class QueueManager(QObject):
                 continue
             running_format = FormatHandler.get_format_string(running_task.quality)
             running_audio_only = getattr(running_task, "audio_only", False)
-            if running_format == pending_format and running_audio_only == pending_audio_only:
+            same_fps = getattr(running_task, "max_fps", 0) == getattr(pending_task, "max_fps", 0)
+            if running_format == pending_format and running_audio_only == pending_audio_only and same_fps:
                 return True
 
         return False
@@ -709,6 +718,14 @@ class QueueManager(QObject):
         """
         task = worker.task
         index = self._index_of(task)
+        if index < 0:
+            # The task left the queue while its worker ran (the cancel
+            # signal can arrive late). Nothing to report: no "task -1",
+            # no notification, no history entry.
+            logger.info(f"Worker of a removed task ended: {error}")
+            self._release_worker(worker)
+            self._try_start_next(waiting=self._auto_start)
+            return
         logger.error(f"Task {index} failed: {error}")
 
         self._release_worker(worker)
@@ -735,12 +752,12 @@ class QueueManager(QObject):
     def _report_final_failure(self, task: DownloadTask, error: str, detail: str | None) -> None:
         """Send the desktop notification and record history for a failed or cancelled task."""
         cancelled = task.status == TaskStatus.CANCELLED
-        if self.notification_manager:
+        # A cancel is the user's own action: no "Download error" notification.
+        if self.notification_manager and not cancelled:
             title = task.url[:50] + "..." if len(task.url) > 50 else task.url
-            # The worker's own "Download failed" and "Download cancelled" are
-            # English: send a translated reason or the yt-dlp reason instead.
-            reason = tr("status_cancelled") if cancelled else (detail or "")
-            self.notification_manager.notify_download_error(title, reason)
+            # The worker's own "Download failed" is English: send the yt-dlp
+            # reason instead.
+            self.notification_manager.notify_download_error(title, detail or "")
 
         if cancelled:
             self.record_history(task, "cancelled", error_message="")
@@ -778,6 +795,8 @@ class QueueManager(QObject):
         worker.deleteLater()
 
         if freed_slot:
+            # The task may now be removed (a remove waits for the stop).
+            self.queue_updated.emit()
             self._fill_slots(waiting=self._auto_start)
 
     def set_max_concurrent(self, max_concurrent: int) -> None:
