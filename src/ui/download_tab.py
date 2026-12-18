@@ -43,7 +43,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..backend.config_manager import ConfigManager
-from ..backend.download_options import MAX_FPS_ANY, MAX_FPS_CHOICES, valid_max_fps
+from ..backend.download_options import MAX_FPS_ANY, MAX_FPS_CHOICES, SUBTITLE_MODES, valid_max_fps
 from ..backend.download_presets import DownloadPreset
 from ..backend.format_handler import FormatHandler
 from ..backend.playlist_worker import PlaylistWorker
@@ -420,7 +420,17 @@ class DownloadTab(QWidget):
         self.select_subs_button.setProperty("buttonStyle", "secondary")
         self.select_subs_button.setToolTip(tr("tooltip_select_subs"))
         self.select_subs_button.clicked.connect(self._on_select_subtitles_clicked)
-        for widget_ in (self.subtitle_langs_label, self.subtitle_langs_input, self.select_subs_button):
+        self.subtitle_mode_combo = QComboBox()
+        for mode in SUBTITLE_MODES:
+            self.subtitle_mode_combo.addItem(tr(f"subtitle_mode_{mode}"), mode)
+        self.subtitle_mode_combo.setToolTip(tr("tooltip_subtitle_mode"))
+        self.subtitle_mode_combo.setAccessibleName(tr("tooltip_subtitle_mode"))
+        for widget_ in (
+            self.subtitle_langs_label,
+            self.subtitle_langs_input,
+            self.select_subs_button,
+            self.subtitle_mode_combo,
+        ):
             widget_.setEnabled(False)
         subs_row = QHBoxLayout()
         subs_row.setSpacing(8)
@@ -429,12 +439,15 @@ class DownloadTab(QWidget):
         subs_row.addWidget(self.subtitle_langs_label)
         subs_row.addWidget(self.subtitle_langs_input)
         subs_row.addWidget(self.select_subs_button)
+        subs_row.addWidget(self.subtitle_mode_combo)
         subs_row.addStretch(1)
         grid.addLayout(subs_row, 0, 0, 1, 2)
 
         # Extra files
         self.thumbnail_checkbox = QCheckBox(tr("checkbox_thumbnail_short"))
         self.thumbnail_checkbox.setToolTip(tr("tooltip_thumbnail"))
+        self.embed_cover_checkbox = QCheckBox(tr("checkbox_embed_cover_short"))
+        self.embed_cover_checkbox.setToolTip(tr("tooltip_embed_cover"))
         self.metadata_checkbox = QCheckBox(tr("checkbox_metadata_short"))
         self.metadata_checkbox.setToolTip(tr("tooltip_metadata"))
         self.comments_checkbox = QCheckBox(tr("checkbox_comments_short"))
@@ -442,6 +455,7 @@ class DownloadTab(QWidget):
         files_row = QHBoxLayout()
         files_row.setSpacing(16)
         files_row.addWidget(self.thumbnail_checkbox)
+        files_row.addWidget(self.embed_cover_checkbox)
         files_row.addWidget(self.metadata_checkbox)
         files_row.addWidget(self.comments_checkbox)
         files_row.addStretch(1)
@@ -496,6 +510,7 @@ class DownloadTab(QWidget):
         for checkbox in (
             self.subtitles_checkbox,
             self.thumbnail_checkbox,
+            self.embed_cover_checkbox,
             self.metadata_checkbox,
             self.comments_checkbox,
         ):
@@ -534,6 +549,8 @@ class DownloadTab(QWidget):
             parts.append(tr("summary_subtitles", langs=ltr(langs)))
         if self.thumbnail_checkbox.isChecked():
             parts.append(tr("checkbox_thumbnail_short"))
+        if self.embed_cover_checkbox.isChecked():
+            parts.append(tr("checkbox_embed_cover_short"))
         if self.metadata_checkbox.isChecked():
             parts.append(tr("summary_metadata"))
         if self.comments_checkbox.isChecked():
@@ -683,6 +700,8 @@ class DownloadTab(QWidget):
             download_subtitles=self.subtitles_checkbox.isChecked(),
             subtitle_languages=self.subtitle_langs_input.text().strip() or "en",
             download_thumbnail=self.thumbnail_checkbox.isChecked(),
+            embed_thumbnail=self.embed_cover_checkbox.isChecked(),
+            subtitle_mode=self.subtitle_mode_combo.currentData(),
             download_metadata=self.metadata_checkbox.isChecked(),
             download_comments=self.comments_checkbox.isChecked(),
             speed_limit=self.speed_limit_spinbox.value(),
@@ -716,6 +735,9 @@ class DownloadTab(QWidget):
         # Languages picked for one video must not override the preset.
         self.selected_subtitle_codes = []
         self.thumbnail_checkbox.setChecked(preset.download_thumbnail)
+        self.embed_cover_checkbox.setChecked(preset.embed_thumbnail)
+        mode_index = self.subtitle_mode_combo.findData(preset.subtitle_mode)
+        self.subtitle_mode_combo.setCurrentIndex(max(mode_index, 0))
         self.metadata_checkbox.setChecked(preset.download_metadata)
         self.comments_checkbox.setChecked(preset.download_comments)
         self.speed_limit_spinbox.setValue(preset.speed_limit)
@@ -911,6 +933,7 @@ class DownloadTab(QWidget):
         self.subtitle_langs_label.setEnabled(enabled)
         self.subtitle_langs_input.setEnabled(enabled)
         self.select_subs_button.setEnabled(enabled)
+        self.subtitle_mode_combo.setEnabled(enabled)
 
     def _browse_directory(self) -> None:
         """Open directory browser dialog."""
@@ -1024,6 +1047,8 @@ class DownloadTab(QWidget):
             quality=self._current_quality() if quality is None else quality,
             audio_only=self._is_audio_mode if audio_only is None else audio_only,
             download_thumbnail=self.thumbnail_checkbox.isChecked(),
+            embed_thumbnail=self.embed_cover_checkbox.isChecked(),
+            subtitle_mode=self.subtitle_mode_combo.currentData(),
             download_subtitles=download_subtitles,
             subtitle_languages=subtitle_languages,
             speed_limit=self.speed_limit_spinbox.value(),
