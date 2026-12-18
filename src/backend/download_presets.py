@@ -20,6 +20,11 @@ A preset never holds secrets: there is no field for browser cookies or the
 proxy, so neither can reach an exported file. On import such keys are
 ignored like any other unknown key.
 
+Built-in presets (``BUILTIN_PRESETS``) ship with the app. They live in code,
+not in the config, so their names follow the UI language and an app update
+can improve them. They are never stored, exported or renamed. See
+``builtin_presets``.
+
 This module does no file I/O except ``read_presets_file`` and
 ``write_presets_file``, and no Qt.
 """
@@ -50,6 +55,8 @@ from .download_options import (
     FILENAME_PRESETS,
     MAX_FPS_ANY,
     MAX_FPS_CHOICES,
+    SUBTITLE_MODE_EMBED,
+    SUBTITLE_MODES,
     VIDEO_CODEC_SORT,
 )
 from .download_preferences import validate_custom_format, validate_filename_template
@@ -93,6 +100,10 @@ class DownloadPreset:
     download_subtitles: bool = False
     subtitle_languages: str = "en"
     download_thumbnail: bool = False
+    # Put the thumbnail into the file as cover art (MP3, M4A, MP4, MKV)
+    embed_thumbnail: bool = False
+    # What to do with subtitles: "embed", "separate" or "both"
+    subtitle_mode: str = SUBTITLE_MODE_EMBED
     download_metadata: bool = False
     download_comments: bool = False
     speed_limit: int = 0
@@ -251,7 +262,14 @@ def _fix_linked_options(preset: DownloadPreset, bad: list[str]) -> DownloadPrese
 
 
 def _option_ok(option: str, value: Any, data: dict[str, Any]) -> bool:
-    if option in ("audio_only", "download_subtitles", "download_thumbnail", "download_metadata", "download_comments"):
+    if option in (
+        "audio_only",
+        "download_subtitles",
+        "download_thumbnail",
+        "embed_thumbnail",
+        "download_metadata",
+        "download_comments",
+    ):
         return isinstance(value, bool)
     if option == "max_fps":
         return isinstance(value, int) and not isinstance(value, bool) and value in MAX_FPS_CHOICES
@@ -265,6 +283,7 @@ def _option_ok(option: str, value: Any, data: dict[str, Any]) -> bool:
         "video_container": lambda: value in VIDEO_CONTAINER_FORMATS,
         "audio_format": lambda: value in AUDIO_FORMATS,
         "subtitle_languages": lambda: _subtitle_languages_ok(value),
+        "subtitle_mode": lambda: value in SUBTITLE_MODES,
         "filename_template_preset": lambda: value in FILENAME_PRESETS,
         "custom_filename_template": lambda: _custom_template_ok(value, data),
         "video_codec_preference": lambda: value in VIDEO_CODEC_SORT,
@@ -316,6 +335,74 @@ def _folder_ok(value: str) -> bool:
     if value.startswith("~"):
         return False
     return os.path.isabs(value)
+
+
+# ---------- built-in presets ----------
+
+
+@dataclass(frozen=True)
+class BuiltinPreset:
+    """A preset that ships with the app.
+
+    Attributes:
+        id: Stable id (never shown, never stored).
+        name_key: Translation key of the name.
+        options: Preset options, the same names as ``DownloadPreset`` has,
+            without ``name`` and without ``output_directory``.
+    """
+
+    id: str
+    name_key: str
+    options: dict[str, Any]
+
+    def to_preset(self, name: str) -> DownloadPreset:
+        """The preset, with ``name`` (the translated name)."""
+        return DownloadPreset(name=name, **self.options)
+
+
+BUILTIN_PRESETS: tuple[BuiltinPreset, ...] = (
+    BuiltinPreset(
+        "music",
+        "preset_builtin_music",
+        {
+            "audio_only": True,
+            "quality": "Audio 320kbps",
+            "audio_format": DEFAULT_AUDIO_FORMAT,  # MP3
+            "embed_thumbnail": True,
+        },
+    ),
+    BuiltinPreset(
+        "video",
+        "preset_builtin_video",
+        {
+            "quality": "1080p (Full HD)",
+            "video_container": DEFAULT_VIDEO_CONTAINER,  # MP4
+            "video_codec_preference": "h264",
+            "audio_codec_preference": "aac",
+        },
+    ),
+    BuiltinPreset(
+        "small",
+        "preset_builtin_small",
+        {"quality": "480p (SD)", "video_container": DEFAULT_VIDEO_CONTAINER},
+    ),
+    BuiltinPreset(
+        "subtitles",
+        "preset_builtin_subtitles",
+        {
+            "quality": BEST_QUALITY,
+            "video_container": "Auto (Best Quality)",
+            "download_subtitles": True,
+            "subtitle_languages": "he,en",
+            "subtitle_mode": "both",
+        },
+    ),
+)
+
+
+def builtin_presets(translate: Any) -> list[DownloadPreset]:
+    """The built-in presets, named with ``translate(name_key)``."""
+    return [item.to_preset(translate(item.name_key)) for item in BUILTIN_PRESETS]
 
 
 # ---------- lists ----------

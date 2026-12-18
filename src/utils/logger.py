@@ -26,6 +26,7 @@ from .constants import (
     LOG_LEVEL,
     LOG_MAX_SIZE,
     LOG_PATH,
+    ensure_app_data_dir,
 )
 from .secret_scrub import scrub_secrets
 
@@ -49,51 +50,53 @@ class Logger:
     """
     Application logger singleton.
 
-    Provides centralized logging with file rotation and console output.
+    ``get_logger`` only returns the named logger. It adds no handler and
+    writes nothing, so importing app modules (tests, scripts) never creates
+    the log file. Until ``setup_logging()`` runs, records at WARNING and
+    above go to stderr through the standard library fallback handler and
+    lower levels are dropped. The app calls ``setup_logging()`` once at
+    start-up to add the rotating log file and the console handler.
     """
 
     _instance: logging.Logger | None = None
+    _configured: bool = False
 
     @classmethod
     def get_logger(cls, name: str = APP_NAME) -> logging.Logger:
         """
-        Get or create the application logger.
+        Get the application logger. Never creates files.
 
         Args:
             name: Logger name (default: APP_NAME)
 
         Returns:
-            Configured logger instance
+            Logger instance
         """
         if cls._instance is None:
-            cls._instance = cls._setup_logger(name)
+            logger = logging.getLogger(name)
+            logger.setLevel(getattr(logging, LOG_LEVEL, logging.INFO))
+            cls._instance = logger
         return cls._instance
 
-    @staticmethod
-    def _setup_logger(name: str) -> logging.Logger:
+    @classmethod
+    def setup(cls, name: str = APP_NAME) -> logging.Logger:
         """
-        Set up logger with file and console handlers.
+        Add the file and console handlers. Safe to call more than once.
 
-        Args:
-            name: Logger name
-
-        Returns:
-            Configured logger
+        Creates the app data folder and the rotating log file.
         """
-        logger = logging.getLogger(name)
-        logger.setLevel(getattr(logging, LOG_LEVEL, logging.INFO))
-
-        # Avoid duplicate handlers if logger already exists
-        if logger.handlers:
+        logger = cls.get_logger(name)
+        if cls._configured or logger.handlers:
+            cls._configured = True
             return logger
 
-        # Create formatters. Both handlers use the scrubbing formatter so
-        # the rolling log file AND any console output are stripped of
-        # credentials before any line is emitted.
+        # Both handlers use the scrubbing formatter so the rolling log file
+        # AND any console output are stripped of credentials.
         formatter = SecretScrubbingFormatter(LOG_FORMAT)
 
         # File handler with rotation
         try:
+            ensure_app_data_dir()
             file_handler = RotatingFileHandler(
                 LOG_PATH,
                 maxBytes=LOG_MAX_SIZE,
@@ -112,10 +115,14 @@ class Logger:
         console_handler.setFormatter(formatter)
         logger.addHandler(console_handler)
 
-        # Log initial setup
+        cls._configured = True
         logger.info(f"Logger initialized. Log file: {LOG_PATH}")
-
         return logger
+
+
+def setup_logging(name: str = APP_NAME) -> logging.Logger:
+    """Start file and console logging. Call once when the app starts."""
+    return Logger.setup(name)
 
 
 # Convenience function

@@ -135,3 +135,12 @@ def test_start_line_is_logged_before_the_notice():
     src = Path(__file__).resolve().parent.parent.joinpath("src", "app.py").read_text(encoding="utf-8")
     assert src.index("started successfully") < src.index("show_legal_notice_once(self.main_window")
     assert "QTimer.singleShot(0, lambda: show_legal_notice_once" in src
+
+
+def test_installer_notice_uses_the_section_numbers_of_disclaimer_md():
+    notice = (ROOT / "packaging" / "disclaimer.txt").read_text(encoding="ascii")
+    full = (ROOT / "DISCLAIMER.md").read_text(encoding="utf-8")
+    headings = re.findall(r"^(\d+)\. (.+?)\r?$", notice, re.MULTILINE)
+    assert headings
+    for number, title in headings:
+        assert f"## {number}. {title}" in full

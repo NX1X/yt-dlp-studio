@@ -65,7 +65,9 @@ class DownloadTask:
     completed_at: datetime | None = None
     # v1.7.0 features
     download_thumbnail: bool = True
+    embed_thumbnail: bool = False  # Put the thumbnail into the file as cover art
     download_subtitles: bool = False
+    subtitle_mode: str = "embed"  # "embed", "separate" or "both"
     subtitle_languages: str = "en"
     speed_limit: int = 0  # KB/s (0 means unlimited)
     # v2.0.0 features
@@ -260,6 +262,8 @@ _PERSISTED_FIELDS: dict[str, type | tuple[type, ...]] = {
     "title": str,
     "error_message": str,
     "download_thumbnail": bool,
+    "embed_thumbnail": bool,
+    "subtitle_mode": str,
     "download_subtitles": bool,
     "subtitle_languages": str,
     "speed_limit": int,
@@ -310,6 +314,9 @@ def _check_field_values(kwargs: dict) -> None:
     for name in _REQUIRED_FIELDS:
         if not kwargs[name]:
             raise ValueError(f"task field '{name}' is empty")
+
+    if kwargs.get("subtitle_mode", "embed") not in ("embed", "separate", "both"):
+        raise ValueError("task field 'subtitle_mode' has an unknown value")
 
     subtitles = kwargs.get("selected_subtitles")
     if subtitles is not None:
