@@ -166,8 +166,11 @@ SIZE_UNITS = ["B", "KB", "MB", "GB", "TB"]
 DOWNLOAD_TIMEOUT = 300  # 5 minutes for initial connection
 PROGRESS_UPDATE_INTERVAL = 0.5  # Update UI every 500ms
 
-# URL Validation Pattern (basic)
-URL_PATTERN = r"https?://(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&/=]*)"
+# URL Validation Pattern (basic). The last label (TLD) may be up to 63 characters
+# and may hold hyphens, so long TLDs and punycode (xn--...) pass.
+URL_PATTERN = (
+    r"https?://(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()-]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&/=]*)"
+)
 
 # Platform Detection
 IS_WINDOWS = os.name == "nt"

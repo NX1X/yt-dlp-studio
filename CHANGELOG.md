@@ -34,10 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The installer's legal notice uses the section numbers of DISCLAIMER.md.** It is a short version with sections 1, 2 and 4, and says so. Before, "The app hosts no content" was section 3 there and section 4 in DISCLAIMER.md.
 - **The local pre-commit hook accepts CRLF line ends.** It took the CR of a CRLF line end for trailing whitespace, so it refused files such as `packaging/disclaimer.txt`. Spaces and tabs at a line end still fail.
 - **More tests for the interface and for `download()`.** New tests cover the Download tab form and Info look-ups, the History and Queue tab actions, the main window start-up update check, the batch links and subtitle dialogs, and the background look-up workers. The download characterization tests now also pin the options for cookies, proxy, codecs, a custom format, file name presets and automatic folders, so the coming refactor of `YtDlpWrapper.download()` cannot change them unnoticed. No change in the app.
+- **A nested condition in the Download tab is now plain code (SonarCloud S3358).** No change to how the app works.
 
 ### Fixed
 
 - **Importing app code no longer writes to your real app folder.** Running a repo script that imports app modules (for example `scripts/generate_theme_icons.py`) added lines to the real `yt-dlp-studio.log` and created the data folder. The log file and the data folder are now created only when the app starts (`setup_logging()` in `launcher.py`). The log path, format and rotation are unchanged.
+- **Links with a long domain ending.** A link such as `https://example.photography` or `https://example.technology` was rejected because the check allowed at most 6 characters after the last dot. It now allows up to 63 characters, including a hyphen, so long endings and punycode endings (`xn--...`) work in the link field and the batch dialog. Everything accepted before is still accepted.
 
 ---
 

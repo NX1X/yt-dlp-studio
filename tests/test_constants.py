@@ -2,6 +2,8 @@
 
 import re
 
+import pytest
+
 from src.utils.constants import (
     APP_AUTHOR,
     APP_DATA_DIR,
@@ -112,3 +114,54 @@ class TestOtherConstants:
     def test_ensure_app_data_dir_creates_folder(self):
         result = ensure_app_data_dir()
         assert result.is_dir()
+
+
+class TestUrlPatternTlds:
+    """URL_PATTERN accepts long and punycode last labels, and keeps its rejects."""
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://example.photography",
+            "https://example.photography/watch?v=abc",
+            "http://www.example.technology/a/b",
+            "https://shop.example.xn--abc123/path",
+            "https://example.xn--abc123",
+            "https://example." + "a" * 63,
+            "https://www.youtube.com.example.net/watch?v=test&t=5",
+            "https://other.example",
+            "http://example.com:8080/x#frag",
+            "http://192.168.1.1:8080/video",
+            "https://example.com",
+            "https://example.co.uk/a",
+        ],
+    )
+    def test_accepts(self, url):
+        assert re.match(URL_PATTERN, url)
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "",
+            "https://",
+            "http://localhost",
+            "example.photography",
+            "www.example.com",
+            "javascript:alert(1)",
+            "ftp://example.com/file",
+            "file:///etc/passwd",
+            "data:text/html,hello",
+            "https://.com",
+            "not a url",
+        ],
+    )
+    def test_rejects(self, url):
+        assert re.match(URL_PATTERN, url) is None
+
+    def test_long_input_is_fast(self):
+        import time
+
+        start = time.perf_counter()
+        re.match(URL_PATTERN, "https://" + "a." * 2000 + "!")
+        re.match(URL_PATTERN, "https://" + "a" * 5000)
+        assert time.perf_counter() - start < 1.0
