@@ -264,7 +264,7 @@ class VideoInfoDialog(QDialog):
             self.set_thumbnail(pixmap)
             logger.info("Thumbnail loaded successfully")
 
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
+        except OSError as e:  # also URLError and TimeoutError (both are OSError)
             # A site that refuses or drops the thumbnail request (often HTTP 403)
             # is a harmless miss: the download itself does not need it.
             self.thumbnail_label.setText(tr("text_failed_load_thumbnail"))

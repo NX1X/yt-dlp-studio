@@ -561,6 +561,26 @@ def test_cancel_during_download_returns_false(tmp_path, fake_ydl):
     assert wrapper.last_error is None
 
 
+def test_cancel_stops_at_the_next_progress_report(tmp_path, fake_ydl):
+    """The progress hook ends a cancelled download at once, without an error text."""
+    wrapper = mod.YtDlpWrapper()
+    reached_after_cancel = []
+
+    def extract(ydl, url):
+        wrapper._progress_hook({"status": "downloading"})  # before the cancel: fine
+        wrapper.cancel_download()
+        wrapper._progress_hook({"status": "downloading"})  # raises DownloadCancelled
+        reached_after_cancel.append(True)
+        return _write_output(ydl)
+
+    fake_ydl.extract = staticmethod(extract)
+    ok = _call_download(wrapper, url=URL, output_dir=str(tmp_path), format_string="best")
+    assert ok is False
+    assert reached_after_cancel == []
+    assert wrapper.last_error is None
+    assert wrapper.last_output_files == []
+
+
 def test_cancel_before_call_is_reset(tmp_path, fake_ydl):
     """download() clears an earlier cancel request and runs."""
     wrapper = mod.YtDlpWrapper()

@@ -777,7 +777,7 @@ TRANSLATIONS = {
         "button_stop_all_short": "Stop all",
         "tooltip_start_queue": "Start the waiting downloads. New links then start on their own.",
         "tooltip_pause_queue": "Let the running downloads finish, but start no new ones. Use Start to continue.",
-        "tooltip_stop_all": "Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.",
+        "tooltip_stop_all": "Cancel the running downloads and pause the queue. Waiting downloads stay in the queue. A scheduled start is cancelled too.",
         # 1.2.0: scheduled start
         "button_start_at": "Start at...",
         "tooltip_start_at": 'Start the queue at a set time, for example at night. Until then, links you add with "Add to queue" wait. The "Download" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.',
@@ -1720,7 +1720,7 @@ TRANSLATIONS = {
         "button_stop_all_short": "עצור הכול",
         "tooltip_start_queue": "התחל את ההורדות הממתינות. מעכשיו קישורים חדשים יתחילו מעצמם.",
         "tooltip_pause_queue": "ההורדות הפעילות יסתיימו, אבל הורדות חדשות לא יתחילו. לחץ על התחל כדי להמשיך.",
-        "tooltip_stop_all": "בטל את ההורדות הפעילות והשהה את התור. ההורדות הממתינות נשארות בתור.",
+        "tooltip_stop_all": "בטל את ההורדות הפעילות והשהה את התור. ההורדות הממתינות נשארות בתור. גם התחלה מתוזמנת מבוטלת.",
         # 1.2.0: scheduled start
         "button_start_at": "התחל בשעה...",
         "tooltip_start_at": 'הפעל את התור בשעה קבועה, למשל בלילה. עד אז קישורים שמוסיפים עם "הוסף לתור" ממתינים. הכפתור "הורד" עדיין מתחיל הורדה מיד. התוכנה חייבת להישאר פתוחה, בחלון או במגש המערכת. השעה לא נשמרת כשיוצאים מהתוכנה.',

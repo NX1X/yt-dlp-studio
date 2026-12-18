@@ -707,7 +707,7 @@ button_pause,Pause,,missing
 button_stop_all_short,Stop all,,missing
 tooltip_start_queue,Start the waiting downloads. New links then start on their own.,,missing
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.",,missing
-tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,,missing
+tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue. A scheduled start is cancelled too.,,missing
 button_start_at,Start at...,,missing
 tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.",,missing
 dialog_start_at,Start the queue at a set time,,missing
