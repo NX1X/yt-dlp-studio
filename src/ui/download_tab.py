@@ -576,6 +576,23 @@ class DownloadTab(QWidget):
         self.queue_manager.task_completed.connect(self._on_task_completed)
         self.queue_manager.task_failed.connect(self._on_task_failed)
 
+    def connect_scheduler(self, scheduler) -> None:
+        """Write the scheduled queue start to the activity log (signals arrive on the GUI thread)."""
+        self._scheduler = scheduler
+        scheduler.schedule_set.connect(self._on_schedule_set)
+        scheduler.schedule_cancelled.connect(self._on_schedule_cancelled)
+        scheduler.schedule_started.connect(self._on_schedule_started)
+
+    def _on_schedule_set(self, target) -> None:
+        key = "log_schedule_set_tomorrow" if self._scheduler.is_tomorrow() else "log_schedule_set"
+        self.log_widget.append_info(tr(key, time=ltr(f"{target:%H:%M}")))
+
+    def _on_schedule_cancelled(self) -> None:
+        self.log_widget.append_info(tr("log_schedule_cancelled"))
+
+    def _on_schedule_started(self) -> None:
+        self.log_widget.append_success(tr("log_schedule_started"))
+
     def _on_task_started(self, _index: int, title: str) -> None:
         self.log_widget.append_info(tr("log_started", title=title))
 

@@ -553,13 +553,25 @@ Continue without subtitles?",,missing
 button_clear,Clear,,missing
 dialog_no_urls,No URLs,,missing
 label_batch_counts,Valid URLs: {valid}    Invalid lines: {invalid},,missing
-msg_validation_invalid_lines,"{valid} valid URLs, {invalid} invalid lines:",,missing
 text_line_number,Line {line}: {text},,missing
 text_and_more,... and {count} more,,missing
 msg_all_urls_valid,All {count} URLs are valid.,,missing
-msg_proceed_with_valid_urls,"Found {valid} valid URLs and {invalid} invalid lines.
+count_valid_urls,{count} valid URLs,,missing
+count_valid_urls_one,{count} valid URL,,missing
+count_invalid_lines,{count} invalid lines,,missing
+count_invalid_lines_one,{count} invalid line,,missing
+msg_validation_counts,"{valid}, {invalid}:",,missing
+msg_proceed_with_valid_counts,"Found {valid} and {invalid}.
 
 Add only the valid URLs?",,missing
+msg_proceed_with_valid_counts_one,"Found {valid} and {invalid}.
+
+Add only the valid URL?",,missing
+text_and_more_one,... and {count} more,,missing
+label_selected_count_one,{selected} of {total} selected,,missing
+msg_stop_all_confirm_one,"{count} download is running.
+
+Cancel it and pause the queue?",,missing
 label_uploader,Uploader,,missing
 label_selected_count,{selected} of {total} selected,,missing
 button_add_videos_to_queue,Add to queue ({count}),,missing
@@ -690,6 +702,25 @@ button_stop_all_short,Stop all,,missing
 tooltip_start_queue,Start the waiting downloads. New links then start on their own.,,missing
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.",,missing
 tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,,missing
+button_start_at,Start at...,,missing
+tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.",,missing
+dialog_start_at,Start the queue at a set time,,missing
+label_start_at_time,Start the queue at:,,missing
+tooltip_start_at_time,"Time of day, 24-hour clock. If the time already passed today, the queue starts tomorrow.",,missing
+hint_start_at,"The queue pauses until then. Downloads that run now keep running. Links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. Keep the app open, in the window or in the tray. If you quit the app, the queue does not start and stays paused.",,missing
+button_set_start_time,Set start time,,missing
+status_queue_starts_at,Queue starts at {time},,missing
+status_queue_starts_tomorrow,Queue starts tomorrow at {time},,missing
+button_cancel_schedule,Cancel scheduled start,,missing
+tooltip_cancel_schedule,Cancel the scheduled start. The queue stays paused until you press Start.,,missing
+status_schedule_cancelled,Scheduled start cancelled,,missing
+log_schedule_set,The queue starts at {time}. Keep the app open until then.,,missing
+log_schedule_set_tomorrow,The queue starts tomorrow at {time}. Keep the app open until then.,,missing
+log_schedule_cancelled,Scheduled start cancelled,,missing
+log_schedule_started,Scheduled time reached. The queue started.,,missing
+dialog_scheduled_start_pending,Scheduled start pending,,missing
+msg_scheduled_start_lost,"The queue is set to start at {time}. If you quit, it does not start and stays paused.",,missing
+msg_quit_anyway,Quit anyway?,,missing
 dialog_stop_all,Stop all downloads?,,missing
 msg_stop_all_confirm,"Downloads running: {count}.
 

@@ -20,6 +20,7 @@ from ..utils.logger import get_logger
 from ..utils.process_exit import note_threads_left_running
 from ..utils.translations import get_translation_manager, tr, tr_count
 from .about_tab import AboutTab
+from .display_format import ltr
 from .download_tab import DownloadTab
 from .help_links import anchor_for_tab, open_guide
 from .history_tab import HistoryTab
@@ -176,6 +177,10 @@ class MainWindow(QMainWindow):
         # Create tabs
         self.download_tab = DownloadTab(self.config_manager, self.queue_manager)
         self.queue_tab = QueueTab(self.queue_manager)
+        # "Start at...": the Queue tab owns the scheduler, the activity log
+        # on the Download tab records it.
+        self.queue_scheduler = self.queue_tab.scheduler
+        self.download_tab.connect_scheduler(self.queue_scheduler)
         self.history_tab = HistoryTab(self.history_manager, config_manager=self.config_manager)
         # New history entries show up without pressing Refresh.
         self.queue_manager.history_recorded.connect(self.history_tab.refresh)
@@ -377,12 +382,18 @@ class MainWindow(QMainWindow):
         logger.info("Application closing, window state saved")
 
         # Ask before quitting while queue downloads run. They are saved as
-        # in progress and continue at the next start.
-        if self.queue_manager.workers:
+        # in progress and continue at the next start. A scheduled start is
+        # not saved, so the question also says that it will not happen.
+        question = self._close_question()
+        if question is not None:
+            title, message = question
+            # The question runs a nested event loop: no scheduled start
+            # while it is open.
+            self.queue_scheduler.suspend()
             reply = QMessageBox.question(
                 self,
-                tr("dialog_download_in_progress"),
-                tr("msg_download_in_progress_exit"),
+                title,
+                message,
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
@@ -390,9 +401,13 @@ class MainWindow(QMainWindow):
             if reply == QMessageBox.No:
                 self._quitting = False
                 event.ignore()
+                # The schedule goes on; start now if its time passed meanwhile.
+                self.queue_scheduler.resume()
                 return
 
         try:
+            # The scheduled start ends with the app (the queue stays paused).
+            self.queue_scheduler.stop()
             # Once the close is certain: save the download queue (running
             # downloads are saved as in-progress and resume next start), then
             # cancel the queue workers and wait for them, at most 4 s in total.
@@ -413,6 +428,24 @@ class MainWindow(QMainWindow):
             # cleanup failed: otherwise a hidden process would stay behind.
             # Outside exec() this call does nothing.
             QApplication.quit()
+
+    def _close_question(self) -> tuple[str, str] | None:
+        """
+        Title and text of the question before quitting, or None to quit at once.
+
+        Asks while downloads run, or while a scheduled start waits. With
+        both, one question covers both.
+        """
+        target = self.queue_scheduler.scheduled_for
+        schedule_note = tr("msg_scheduled_start_lost", time=ltr(f"{target:%H:%M}")) if target else ""
+        if self.queue_manager.workers:
+            message = tr("msg_download_in_progress_exit")
+            if schedule_note:
+                message = f"{message}\n\n{schedule_note}"
+            return tr("dialog_download_in_progress"), message
+        if schedule_note:
+            return tr("dialog_scheduled_start_pending"), f"{schedule_note}\n\n{tr('msg_quit_anyway')}"
+        return None
 
     def _apply_theme(self) -> None:
         """Apply the saved theme (dark or light) to the whole application."""

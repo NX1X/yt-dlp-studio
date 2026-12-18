@@ -639,15 +639,31 @@ Continue without subtitles?","לא בחרת שפת כתוביות.
 button_clear,Clear,נקה,ok
 dialog_no_urls,No URLs,אין כתובות URL,ok
 label_batch_counts,Valid URLs: {valid}    Invalid lines: {invalid},כתובות URL תקינות: {valid}    שורות לא תקינות: {invalid},ok
-msg_validation_invalid_lines,"{valid} valid URLs, {invalid} invalid lines:","{valid} כתובות URL תקינות, {invalid} שורות לא תקינות:",ok
 text_line_number,Line {line}: {text},שורה {line}: {text},ok
 text_and_more,... and {count} more,... ועוד {count},ok
 msg_all_urls_valid,All {count} URLs are valid.,כל {count} כתובות ה-URL תקינות.,ok
-msg_proceed_with_valid_urls,"Found {valid} valid URLs and {invalid} invalid lines.
+count_valid_urls,{count} valid URLs,{count} כתובות URL תקינות,ok
+count_valid_urls_one,{count} valid URL,כתובת URL תקינה אחת,ok
+count_invalid_lines,{count} invalid lines,{count} שורות לא תקינות,ok
+count_invalid_lines_one,{count} invalid line,שורה לא תקינה אחת,ok
+msg_validation_counts,"{valid}, {invalid}:","{valid}, {invalid}:",missing
+msg_proceed_with_valid_counts,"Found {valid} and {invalid}.
 
-Add only the valid URLs?","נמצאו {valid} כתובות URL תקינות ו-{invalid} שורות לא תקינות.
+Add only the valid URLs?","נמצאו: {valid}, {invalid}.
 
 להוסיף רק את הכתובות התקינות?",ok
+msg_proceed_with_valid_counts_one,"Found {valid} and {invalid}.
+
+Add only the valid URL?","נמצאו: {valid}, {invalid}.
+
+להוסיף רק את הכתובת התקינה?",ok
+text_and_more_one,... and {count} more,... ועוד שורה אחת,ok
+label_selected_count_one,{selected} of {total} selected,{selected} מתוך {total} נבחר,ok
+msg_stop_all_confirm_one,"{count} download is running.
+
+Cancel it and pause the queue?","הורדה אחת פעילה.
+
+לבטל אותה ולהשהות את התור?",ok
 label_uploader,Uploader,מעלה,ok
 label_selected_count,{selected} of {total} selected,{selected} מתוך {total} נבחרו,ok
 button_add_videos_to_queue,Add to queue ({count}),הוסף לתור ({count}),ok
@@ -780,6 +796,25 @@ button_stop_all_short,Stop all,עצור הכול,ok
 tooltip_start_queue,Start the waiting downloads. New links then start on their own.,התחל את ההורדות הממתינות. מעכשיו קישורים חדשים יתחילו מעצמם.,ok
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.","ההורדות הפעילות יסתיימו, אבל הורדות חדשות לא יתחילו. לחץ על התחל כדי להמשיך.",ok
 tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,בטל את ההורדות הפעילות והשהה את התור. ההורדות הממתינות נשארות בתור.,ok
+button_start_at,Start at...,התחל בשעה...,ok
+tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.","הפעל את התור בשעה קבועה, למשל בלילה. עד אז קישורים שמוסיפים עם ""הוסף לתור"" ממתינים. הכפתור ""הורד"" עדיין מתחיל הורדה מיד. התוכנה חייבת להישאר פתוחה, בחלון או במגש המערכת. השעה לא נשמרת כשיוצאים מהתוכנה.",ok
+dialog_start_at,Start the queue at a set time,הפעלת התור בשעה קבועה,ok
+label_start_at_time,Start the queue at:,הפעל את התור בשעה:,ok
+tooltip_start_at_time,"Time of day, 24-hour clock. If the time already passed today, the queue starts tomorrow.","שעה ביום, בשעון של 24 שעות. אם השעה כבר עברה היום, התור יתחיל מחר.",ok
+hint_start_at,"The queue pauses until then. Downloads that run now keep running. Links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. Keep the app open, in the window or in the tray. If you quit the app, the queue does not start and stays paused.","התור מושהה עד אז. הורדות שפועלות עכשיו ממשיכות. קישורים שמוסיפים עם ""הוסף לתור"" ממתינים. הכפתור ""הורד"" עדיין מתחיל הורדה מיד. השאר את התוכנה פתוחה, בחלון או במגש המערכת. אם תצא מהתוכנה, התור לא יתחיל ויישאר מושהה.",ok
+button_set_start_time,Set start time,קבע שעת התחלה,ok
+status_queue_starts_at,Queue starts at {time},התור יתחיל בשעה {time},ok
+status_queue_starts_tomorrow,Queue starts tomorrow at {time},התור יתחיל מחר בשעה {time},ok
+button_cancel_schedule,Cancel scheduled start,בטל את ההפעלה המתוזמנת,ok
+tooltip_cancel_schedule,Cancel the scheduled start. The queue stays paused until you press Start.,בטל את ההפעלה המתוזמנת. התור יישאר מושהה עד שתלחץ על התחל.,ok
+status_schedule_cancelled,Scheduled start cancelled,ההפעלה המתוזמנת בוטלה,ok
+log_schedule_set,The queue starts at {time}. Keep the app open until then.,התור יתחיל בשעה {time}. השאר את התוכנה פתוחה עד אז.,ok
+log_schedule_set_tomorrow,The queue starts tomorrow at {time}. Keep the app open until then.,התור יתחיל מחר בשעה {time}. השאר את התוכנה פתוחה עד אז.,ok
+log_schedule_cancelled,Scheduled start cancelled,ההפעלה המתוזמנת בוטלה,ok
+log_schedule_started,Scheduled time reached. The queue started.,הגיעה השעה שנקבעה. התור התחיל.,ok
+dialog_scheduled_start_pending,Scheduled start pending,הפעלה מתוזמנת ממתינה,ok
+msg_scheduled_start_lost,"The queue is set to start at {time}. If you quit, it does not start and stays paused.","התור מתוזמן להתחיל בשעה {time}. אם תצא, הוא לא יתחיל ויישאר מושהה.",ok
+msg_quit_anyway,Quit anyway?,לצאת בכל זאת?,ok
 dialog_stop_all,Stop all downloads?,לעצור את כל ההורדות?,ok
 msg_stop_all_confirm,"Downloads running: {count}.
 
