@@ -563,7 +563,7 @@ rnotify_label_smtp_host,SMTP server:,,missing
 rnotify_label_port,Port:,,missing
 rnotify_label_security,Security:,,missing
 rnotify_label_user,User name:,,missing
-rnotify_label_password,Password:,,missing
+rnotify_label_smtp_pass,Password:,,missing
 rnotify_label_from,From:,,missing
 rnotify_label_to,To:,,missing
 rnotify_label_format,Format:,,missing

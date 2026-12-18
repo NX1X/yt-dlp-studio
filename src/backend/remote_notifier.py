@@ -54,7 +54,7 @@ EVENT_FINISHED = "finished"
 EVENT_FAILED = "failed"
 
 # Secret store keys
-SECRET_DISCORD_URL = "discord_webhook_url"  # noqa: S105 - a key name, not a secret
+SECRET_DISCORD_URL = "discord_webhook_url"  # noqa: S105  # a key name, not a secret
 SECRET_SLACK_URL = "slack_webhook_url"  # noqa: S105
 SECRET_TELEGRAM_TOKEN = "telegram_bot_token"  # noqa: S105
 SECRET_SMTP_PASSWORD = "smtp_password"  # noqa: S105
@@ -81,8 +81,9 @@ ERR_INTERNAL = "internal"
 _DISCORD_LIMIT = 2000
 _SLACK_LIMIT = 3000
 _TELEGRAM_LIMIT = 4096
+_JSON = "application/json"
 _TOKEN_RE = re.compile(r"^\d{3,}:[A-Za-z0-9_-]{10,}$")
-_CHAT_ID_RE = re.compile(r"^(-?\d{1,20}|@[A-Za-z0-9_]{3,64})$")
+_CHAT_ID_RE = re.compile(r"^(-?\d{1,20}|@\w{3,64})$", re.ASCII)
 _EMAIL_RE = re.compile(r"^[^@\s,;<>]+@[^@\s,;<>]+$")
 _HOST_RE = re.compile(r"^[A-Za-z0-9.-]+$|^\[[0-9A-Fa-f:.]+\]$")
 
@@ -200,11 +201,20 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _tls_context() -> ssl.SSLContext:
+    """TLS 1.2 or newer, with the certificate and the host name checked."""
+    context = ssl.create_default_context()
+    context.check_hostname = True
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    return context
+
+
 def _opener() -> urllib.request.OpenerDirector:
     """An opener with https only, certificate checks and no redirects."""
     return urllib.request.build_opener(
         _NoRedirect(),
-        urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+        urllib.request.HTTPSHandler(context=_tls_context()),
     )
 
 
@@ -213,7 +223,7 @@ def _post(url: str, body: bytes, content_type: str, timeout: float = SEND_TIMEOU
     error = validate_https_url(url)
     if error:
         return error
-    request = urllib.request.Request(  # noqa: S310 - https is checked above
+    request = urllib.request.Request(  # noqa: S310  # https is checked above
         url,
         data=body,
         method="POST",
@@ -256,14 +266,14 @@ def send_discord(message: NotifyMessage, settings: RemoteSettings, timeout: floa
     """Discord webhook: JSON ``{"content": text}``."""
     url = settings.secrets.get(SECRET_DISCORD_URL, "")
     payload = {"content": _cut(message.text, _DISCORD_LIMIT)}
-    return _post(url, _json_body(payload), "application/json", timeout)
+    return _post(url, _json_body(payload), _JSON, timeout)
 
 
 def send_slack(message: NotifyMessage, settings: RemoteSettings, timeout: float = SEND_TIMEOUT_S) -> str:
     """Slack incoming webhook: JSON ``{"text": text}``."""
     url = settings.secrets.get(SECRET_SLACK_URL, "")
     payload = {"text": _cut(message.text, _SLACK_LIMIT)}
-    return _post(url, _json_body(payload), "application/json", timeout)
+    return _post(url, _json_body(payload), _JSON, timeout)
 
 
 def telegram_url(token: str) -> str:
@@ -280,7 +290,7 @@ def send_telegram(message: NotifyMessage, settings: RemoteSettings, timeout: flo
     if not _TOKEN_RE.match(token) or not _CHAT_ID_RE.match(chat_id):
         return ERR_BAD_ADDRESS
     payload = {"chat_id": chat_id, "text": _cut(message.text, _TELEGRAM_LIMIT)}
-    return _post(telegram_url(token), _json_body(payload), "application/json", timeout)
+    return _post(telegram_url(token), _json_body(payload), _JSON, timeout)
 
 
 def send_webhook(message: NotifyMessage, settings: RemoteSettings, timeout: float = SEND_TIMEOUT_S) -> str:
@@ -297,26 +307,46 @@ def send_webhook(message: NotifyMessage, settings: RemoteSettings, timeout: floa
         "name": message.name,
         "message": message.body,
     }
-    return _post(url, _json_body(payload), "application/json", timeout)
+    return _post(url, _json_body(payload), _JSON, timeout)
 
 
 def _split_addresses(value: str) -> list[str]:
     return [part.strip() for part in re.split(r"[,;]", value) if part.strip()]
 
 
-def send_email(message: NotifyMessage, settings: RemoteSettings, timeout: float = SEND_TIMEOUT_S) -> str:
-    """Email through the user's own SMTP account (STARTTLS or SSL, certificate checked)."""
-    host = settings.smtp_host
-    recipients = _split_addresses(settings.smtp_to)
-    sender = settings.smtp_from
-    if not host or not sender or not recipients:
+def _email_settings_error(settings: RemoteSettings, sender: str, recipients: list[str]) -> str:
+    """ "" if the SMTP settings can be used, else an ERR_* code."""
+    if not settings.smtp_host or not sender or not recipients:
         return ERR_NOT_CONFIGURED
-    if not _HOST_RE.match(host) or not (1 <= settings.smtp_port <= 65535):
+    if not _HOST_RE.match(settings.smtp_host) or not (1 <= settings.smtp_port <= 65535):
         return ERR_BAD_ADDRESS
     if not _EMAIL_RE.match(sender) or not all(_EMAIL_RE.match(r) for r in recipients):
         return ERR_BAD_ADDRESS
     if any(ch in settings.smtp_user for ch in "\r\n"):
         return ERR_BAD_ADDRESS
+    return ""
+
+
+def _smtp_connect(settings: RemoteSettings, context: ssl.SSLContext, timeout: float) -> smtplib.SMTP:
+    """An SMTP connection that is already encrypted (SSL, or STARTTLS at once)."""
+    if settings.smtp_security == "ssl":
+        return smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=timeout, context=context)
+    server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=timeout)
+    try:
+        server.starttls(context=context)
+    except BaseException:
+        server.close()
+        raise
+    return server
+
+
+def send_email(message: NotifyMessage, settings: RemoteSettings, timeout: float = SEND_TIMEOUT_S) -> str:
+    """Email through the user's own SMTP account (STARTTLS or SSL, certificate checked)."""
+    recipients = _split_addresses(settings.smtp_to)
+    sender = settings.smtp_from
+    error = _email_settings_error(settings, sender, recipients)
+    if error:
+        return error
 
     email = EmailMessage()
     email["Subject"] = message.title.replace("\r", " ").replace("\n", " ")[:200]
@@ -324,16 +354,9 @@ def send_email(message: NotifyMessage, settings: RemoteSettings, timeout: float 
     email["To"] = ", ".join(recipients)
     email.set_content(message.body)
 
-    context = ssl.create_default_context()
     password = settings.secrets.get(SECRET_SMTP_PASSWORD, "")
     try:
-        if settings.smtp_security == "ssl":
-            server: smtplib.SMTP = smtplib.SMTP_SSL(host, settings.smtp_port, timeout=timeout, context=context)
-        else:
-            server = smtplib.SMTP(host, settings.smtp_port, timeout=timeout)
-        with server:
-            if settings.smtp_security != "ssl":
-                server.starttls(context=context)
+        with _smtp_connect(settings, _tls_context(), timeout) as server:
             if settings.smtp_user:
                 server.login(settings.smtp_user, password)
             server.send_message(email)

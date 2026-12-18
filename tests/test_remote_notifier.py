@@ -265,6 +265,20 @@ class TestEmail:
         assert context.verify_mode == ssl.CERT_REQUIRED
         smtp.starttls.assert_not_called()
 
+    def test_failed_starttls_closes_the_connection(self, monkeypatch):
+        _factory, smtp = self._fake_smtp(monkeypatch)
+        smtp.starttls.side_effect = ssl.SSLError("handshake failed")
+        assert rn.send_email(_message(), _settings()) == rn.ERR_TLS
+        smtp.close.assert_called_once()
+        smtp.login.assert_not_called()
+        smtp.send_message.assert_not_called()
+
+    def test_tls_context_needs_tls_1_2_or_newer(self):
+        context = rn._tls_context()
+        assert context.minimum_version >= ssl.TLSVersion.TLSv1_2
+        assert context.verify_mode == ssl.CERT_REQUIRED
+        assert context.check_hostname is True
+
     def test_no_login_without_user(self, monkeypatch):
         _factory, smtp = self._fake_smtp(monkeypatch)
         assert rn.send_email(_message(), _settings(smtp_user="")) == ""

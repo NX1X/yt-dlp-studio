@@ -221,7 +221,7 @@ class SecretToolStore(SecretStore):
     def _call(self, args: list[str], stdin: str | None = None) -> subprocess.CompletedProcess | None:
         """Run secret-tool with an argument list (no shell). None on timeout or error."""
         try:
-            return self._run(  # noqa: S603 - fixed binary, argument list, no shell
+            return self._run(  # noqa: S603  # fixed binary, argument list, no shell
                 [self._path, *args],
                 input=stdin.encode("utf-8") if stdin is not None else None,
                 stdin=None if stdin is not None else subprocess.DEVNULL,
@@ -229,7 +229,7 @@ class SecretToolStore(SecretStore):
                 timeout=SECRET_TOOL_TIMEOUT_S,
                 check=False,
             )
-        except (subprocess.TimeoutExpired, OSError, subprocess.SubprocessError, ValueError) as error:
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
             logger.warning(f"secret-tool failed: {type(error).__name__}")
             return None
 

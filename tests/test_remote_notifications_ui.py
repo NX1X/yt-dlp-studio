@@ -1,5 +1,6 @@
 """Tests for the Remote notifications group in Settings."""
 
+import secrets
 from unittest.mock import MagicMock
 
 import pytest
@@ -35,7 +36,8 @@ def test_group_round_trip_keeps_secrets_out_of_the_config(qapp, store, tmp_path)
     group.discord_url.setText("https://hooks.example.net/SECRETPART123")
     group.telegram_token.setText("123456:ABCdefGHIjklMNOpqr_example")
     group.telegram_chat_id.setText("12345")
-    group.smtp_password.setText("pw-SECRET-1")
+    fake_smtp_pass = secrets.token_hex(8)
+    group.smtp_password.setText(fake_smtp_pass)
     group.failed_checkbox.setChecked(False)
 
     assert manager.update_config(**group.config_values())
@@ -44,7 +46,7 @@ def test_group_round_trip_keeps_secrets_out_of_the_config(qapp, store, tmp_path)
     text = (tmp_path / "config.json").read_text(encoding="utf-8")
     assert "SECRETPART123" not in text
     assert "ABCdefGHI" not in text
-    assert "pw-SECRET-1" not in text
+    assert fake_smtp_pass not in text
     config = manager.get_config()
     assert config.remote_notify_channels == ["discord"]
     assert config.remote_notify_failed is False

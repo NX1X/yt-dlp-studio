@@ -149,7 +149,7 @@ class RemoteNotificationsGroup(QGroupBox):
                 (tr("rnotify_label_port"), self.smtp_port),
                 (tr("rnotify_label_security"), self.smtp_security),
                 (tr("rnotify_label_user"), self.smtp_user),
-                (tr("rnotify_label_password"), self.smtp_password),
+                (tr("rnotify_label_smtp_pass"), self.smtp_password),
                 (tr("rnotify_label_from"), self.smtp_from),
                 (tr("rnotify_label_to"), self.smtp_to),
             ],

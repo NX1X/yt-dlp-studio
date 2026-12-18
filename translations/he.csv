@@ -647,7 +647,7 @@ rnotify_label_smtp_host,SMTP server:,שרת SMTP:,ok
 rnotify_label_port,Port:,פורט:,ok
 rnotify_label_security,Security:,אבטחה:,ok
 rnotify_label_user,User name:,שם משתמש:,ok
-rnotify_label_password,Password:,סיסמה:,ok
+rnotify_label_smtp_pass,Password:,סיסמה:,ok
 rnotify_label_from,From:,מאת:,ok
 rnotify_label_to,To:,אל:,ok
 rnotify_label_format,Format:,פורמט:,ok
