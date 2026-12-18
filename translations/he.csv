@@ -1045,9 +1045,9 @@ errcat_unknown_suggestions,"• Try downloading again
 • נסה הגדרת איכות אחרת
 • ודא שהכתובת עדיין תקינה",ok
 errfetch_video_no_info,Could not extract video information. The URL may be invalid or the video may be unavailable.,לא ניתן לקרוא את פרטי הסרטון. ייתכן שהכתובת לא תקינה או שהסרטון לא זמין.,ok
-errfetch_playlist_no_info,Could not extract playlist information. The URL may be invalid or the playlist may be unavailable.,לא ניתן לקרוא את פרטי הרשימה. ייתכן שהכתובת לא תקינה או שהרשימה לא זמינה.,ok
+errfetch_playlist_no_info,Could not extract playlist information. The URL may be invalid or the playlist may be unavailable.,לא ניתן לקרוא את פרטי הפלייליסט. ייתכן שהכתובת לא תקינה או שהפלייליסט לא זמין.,ok
 errfetch_video_failed,Error fetching video info: {error},שגיאה בהבאת פרטי הסרטון: {error},ok
-errfetch_playlist_failed,Error fetching playlist info: {error},שגיאה בהבאת פרטי הרשימה: {error},ok
+errfetch_playlist_failed,Error fetching playlist info: {error},שגיאה בהבאת פרטי הפלייליסט: {error},ok
 errfetch_subtitles_failed,Error fetching subtitles: {error},שגיאה בהבאת הכתוביות: {error},ok
 errdownload_unexpected,Unexpected error: {error},שגיאה בלתי צפויה: {error},ok
 download_title_fallback,Video,סרטון,ok
