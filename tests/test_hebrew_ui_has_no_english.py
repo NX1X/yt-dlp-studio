@@ -31,8 +31,10 @@ from PySide6.QtWidgets import (
 )
 
 import src.backend.history_manager as hm_module
+import src.ui.about_tab as about_module
 import src.ui.main_window as mw_module
 from src.backend.config_manager import ConfigManager
+from src.backend.environment import FFMPEG_OK
 from src.backend.playlist_fetcher import PlaylistInfo, PlaylistVideoInfo
 from src.backend.yt_dlp_wrapper import YtDlpWrapper
 from src.models.download_task import DownloadTask, TaskStatus
@@ -194,6 +196,10 @@ def leftovers(root: QWidget) -> list[str]:
 def hebrew(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(mw_module, "APP_DATA_DIR", tmp_path)
     monkeypatch.setattr(hm_module, "APP_DATA_DIR", tmp_path)
+    # The real FFmpeg version can hold a distro word ("8.0.1-3ubuntu2"), and
+    # whether it shows depends on a warm probe cache. Use digits only.
+    monkeypatch.setattr(about_module, "cached_ffmpeg_version_info", lambda: (FFMPEG_OK, "8.0.1"))
+    monkeypatch.setattr(about_module, "get_ffmpeg_version_info", lambda: (FFMPEG_OK, "8.0.1"))
     get_translation_manager().set_language("he")
     yield
     get_translation_manager().set_language("en")
@@ -251,9 +257,11 @@ def test_main_window_tabs(window):
 
 def test_queue_tab_with_scheduled_start(window):
     window.queue_scheduler.schedule_at(time(2, 0))
-    problems = leftovers(window.queue_tab)
-    # A pending schedule would make the teardown close ask a question.
-    window.queue_scheduler.stop()
+    try:
+        problems = leftovers(window.queue_tab)
+    finally:
+        # A pending schedule would make the teardown close ask a question.
+        window.queue_scheduler.stop()
     assert not problems, "\n".join(problems)
 
 

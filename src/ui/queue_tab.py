@@ -577,9 +577,12 @@ class QueueTab(QWidget):
         logger.info("Queue paused by user")
 
     def _on_stop_clicked(self) -> None:
-        """Stop all: cancel the running downloads and pause the queue (asks first)."""
+        """Stop all: cancel the running downloads, pause the queue and cancel a scheduled start (asks first)."""
         active = self.queue_manager.get_queue_statistics().get("active", 0)
         if active:
+            # The question runs a nested event loop: no scheduled start
+            # while it is open.
+            self.scheduler.suspend()
             reply = QMessageBox.question(
                 self,
                 tr("dialog_stop_all"),
@@ -588,7 +591,10 @@ class QueueTab(QWidget):
                 QMessageBox.No,
             )
             if reply != QMessageBox.Yes:
+                self.scheduler.resume()
                 return
+        # Stop all also cancels a scheduled start (logged, the line hides).
+        self.scheduler.cancel()
         # Pause first, so no waiting task starts in a freed slot.
         self.queue_manager.pause_queue()
         self.queue_manager.stop_all()

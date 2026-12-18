@@ -211,6 +211,47 @@ class TestScheduler:
         assert restarted.is_paused
         assert "schedule" not in path.read_text(encoding="utf-8")
 
+    def test_real_timer_fires_check_now(self, qtbot, scheduler, queue_manager, clock):
+        """The QTimer itself calls check_now(); no test calls it by hand."""
+        scheduler.CHECK_INTERVAL_MS = 20
+        scheduler.schedule_at(time(2, 0))
+        clock.advance(hours=4)
+        qtbot.waitUntil(lambda: not scheduler.is_scheduled, timeout=3000)
+        assert queue_manager.is_paused is False
+        queue_manager.start_queue.assert_called_once()
+
+    def test_schedule_keeps_start_now_tasks(self, scheduler, queue_manager):
+        """A Download-button task waiting for a slot still starts at the next free slot."""
+        task = make_task()
+        with patch.object(queue_manager, "_try_start_next"):
+            queue_manager.add_task(task, start_now=True)
+        scheduler.schedule_at(time(2, 0))
+        assert queue_manager.is_start_now(task)
+
+    def test_plain_pause_still_drops_start_now(self, queue_manager):
+        task = make_task()
+        with patch.object(queue_manager, "_try_start_next"):
+            queue_manager.add_task(task, start_now=True)
+        queue_manager.pause_queue()
+        assert not queue_manager.is_start_now(task)
+
+    def test_suspend_holds_the_start(self, scheduler, queue_manager, clock):
+        scheduler.schedule_at(time(23, 0))
+        scheduler.suspend()
+        assert not scheduler._timer.isActive()
+        assert scheduler.is_scheduled
+        clock.advance(hours=1)
+        scheduler.resume()
+        assert queue_manager.is_paused is False
+        queue_manager.start_queue.assert_called_once()
+
+    def test_resume_before_the_time_rearms(self, scheduler):
+        scheduler.schedule_at(time(23, 0))
+        scheduler.suspend()
+        scheduler.resume()
+        assert scheduler.is_scheduled
+        assert scheduler._timer.isActive()
+
 
 class TestQueueTab:
     @pytest.fixture
@@ -273,6 +314,48 @@ class TestQueueTab:
         assert "must stay open" in tab.start_at_button.toolTip()
         assert "not saved" in tab.start_at_button.toolTip()
 
+    @pytest.mark.parametrize("language", ["en", "he"])
+    def test_texts_name_the_real_buttons(self, language):
+        """The tooltip and the hint use the labels of the two Download tab buttons."""
+        get_translation_manager().set_language(language)
+        for key in ("tooltip_start_at", "hint_start_at"):
+            text = tr(key)
+            assert f'"{tr("button_add_to_queue_short")}"' in text
+            assert f'"{tr("button_download")}"' in text
+
+    @staticmethod
+    def _with_active_download(queue_manager):
+        stats = queue_manager.get_queue_statistics()
+        queue_manager.get_queue_statistics = MagicMock(return_value={**stats, "active": 1})
+
+    def test_stop_all_cancels_schedule(self, tab, queue_manager):
+        cancelled = MagicMock()
+        tab.scheduler.schedule_cancelled.connect(cancelled)
+        tab.scheduler.schedule_at(time(2, 0))
+        self._with_active_download(queue_manager)
+        with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            tab._on_stop_clicked()
+        assert not tab.scheduler.is_scheduled
+        assert tab.schedule_bar.isHidden()
+        cancelled.assert_called_once()
+
+    def test_no_start_while_stop_all_question_is_open(self, tab, queue_manager, clock):
+        tab.scheduler.schedule_at(time(23, 0))
+        self._with_active_download(queue_manager)
+
+        def answer_no(*_args):
+            # The time passes while the box is open: nothing may start yet.
+            assert not tab.scheduler._timer.isActive()
+            clock.advance(hours=1)
+            return QMessageBox.No
+
+        with patch.object(QMessageBox, "question", side_effect=answer_no):
+            tab._on_stop_clicked()
+        # After No, the passed time starts the queue at once.
+        assert not tab.scheduler.is_scheduled
+        assert queue_manager.is_paused is False
+        queue_manager.start_queue.assert_called_once()
+
 
 class TestDialog:
     def test_selected_time(self, qtbot):
@@ -334,6 +417,41 @@ class TestMainWindow:
         assert "02:00" in strip_isolates(question.call_args.args[2])
         assert window.queue_scheduler.is_scheduled
         window.queue_manager.shutdown.assert_not_called()
+
+    def test_stop_all_logs_cancelled_schedule(self, window):
+        window.queue_scheduler.schedule_at(time(2, 0))
+        window.queue_tab._on_stop_clicked()  # no running download: no question
+        assert tr("log_schedule_cancelled") in window.download_tab.log_widget.toPlainText()
+        assert window.queue_tab.schedule_bar.isHidden()
+
+    def test_no_start_while_quit_question_is_open(self, window, clock):
+        window.queue_manager.start_queue = MagicMock()
+        window.queue_scheduler.schedule_at(time(23, 0))
+
+        def answer(*_args):
+            assert not window.queue_scheduler._timer.isActive()
+            clock.advance(hours=1)
+            window.queue_manager.start_queue.assert_not_called()
+            return QMessageBox.No
+
+        with patch.object(QMessageBox, "question", side_effect=answer):
+            assert window.close() is False
+        # No: the app keeps running and the passed time starts the queue.
+        window.queue_manager.start_queue.assert_called_once()
+        assert not window.queue_scheduler.is_scheduled
+
+    def test_close_yes_does_not_start_queue(self, window, clock):
+        window.queue_manager.start_queue = MagicMock()
+        window.queue_scheduler.schedule_at(time(23, 0))
+
+        def answer(*_args):
+            clock.advance(hours=1)
+            return QMessageBox.Yes
+
+        with patch.object(QMessageBox, "question", side_effect=answer):
+            assert window.close() is True
+        window.queue_manager.start_queue.assert_not_called()
+        assert not window.queue_scheduler.is_scheduled
 
     def test_close_yes_stops_schedule(self, window):
         window.queue_scheduler.schedule_at(time(2, 0))

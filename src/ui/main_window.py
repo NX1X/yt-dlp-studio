@@ -381,6 +381,9 @@ class MainWindow(QMainWindow):
         question = self._close_question()
         if question is not None:
             title, message = question
+            # The question runs a nested event loop: no scheduled start
+            # while it is open.
+            self.queue_scheduler.suspend()
             reply = QMessageBox.question(
                 self,
                 title,
@@ -392,6 +395,8 @@ class MainWindow(QMainWindow):
             if reply == QMessageBox.No:
                 self._quitting = False
                 event.ignore()
+                # The schedule goes on; start now if its time passed meanwhile.
+                self.queue_scheduler.resume()
                 return
 
         try:

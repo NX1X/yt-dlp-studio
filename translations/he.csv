@@ -727,11 +727,11 @@ tooltip_start_queue,Start the waiting downloads. New links then start on their o
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.","ההורדות הפעילות יסתיימו, אבל הורדות חדשות לא יתחילו. לחץ על התחל כדי להמשיך.",ok
 tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,בטל את ההורדות הפעילות והשהה את התור. ההורדות הממתינות נשארות בתור.,ok
 button_start_at,Start at...,התחל בשעה...,ok
-tooltip_start_at,"Start the queue at a set time, for example at night. Until then, new downloads wait. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.","הפעל את התור בשעה קבועה, למשל בלילה. עד אז הורדות חדשות ממתינות. התוכנה חייבת להישאר פתוחה, בחלון או במגש המערכת. השעה לא נשמרת כשיוצאים מהתוכנה.",ok
+tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.","הפעל את התור בשעה קבועה, למשל בלילה. עד אז קישורים שמוסיפים עם ""הוסף לתור"" ממתינים. הכפתור ""הורד"" עדיין מתחיל הורדה מיד. התוכנה חייבת להישאר פתוחה, בחלון או במגש המערכת. השעה לא נשמרת כשיוצאים מהתוכנה.",ok
 dialog_start_at,Start the queue at a set time,הפעלת התור בשעה קבועה,ok
 label_start_at_time,Start the queue at:,הפעל את התור בשעה:,ok
 tooltip_start_at_time,"Time of day, 24-hour clock. If the time already passed today, the queue starts tomorrow.","שעה ביום, בשעון של 24 שעות. אם השעה כבר עברה היום, התור יתחיל מחר.",ok
-hint_start_at,"The queue pauses until then. Downloads that run now keep running. Keep the app open, in the window or in the tray. If you quit the app, the queue does not start and stays paused.","התור מושהה עד אז. הורדות שפועלות עכשיו ממשיכות. השאר את התוכנה פתוחה, בחלון או במגש המערכת. אם תצא מהתוכנה, התור לא יתחיל ויישאר מושהה.",ok
+hint_start_at,"The queue pauses until then. Downloads that run now keep running. Links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. Keep the app open, in the window or in the tray. If you quit the app, the queue does not start and stays paused.","התור מושהה עד אז. הורדות שפועלות עכשיו ממשיכות. קישורים שמוסיפים עם ""הוסף לתור"" ממתינים. הכפתור ""הורד"" עדיין מתחיל הורדה מיד. השאר את התוכנה פתוחה, בחלון או במגש המערכת. אם תצא מהתוכנה, התור לא יתחיל ויישאר מושהה.",ok
 button_set_start_time,Set start time,קבע שעת התחלה,ok
 status_queue_starts_at,Queue starts at {time},התור יתחיל בשעה {time},ok
 status_queue_starts_tomorrow,Queue starts tomorrow at {time},התור יתחיל מחר בשעה {time},ok

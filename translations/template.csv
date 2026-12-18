@@ -637,11 +637,11 @@ tooltip_start_queue,Start the waiting downloads. New links then start on their o
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.",,missing
 tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,,missing
 button_start_at,Start at...,,missing
-tooltip_start_at,"Start the queue at a set time, for example at night. Until then, new downloads wait. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.",,missing
+tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.",,missing
 dialog_start_at,Start the queue at a set time,,missing
 label_start_at_time,Start the queue at:,,missing
 tooltip_start_at_time,"Time of day, 24-hour clock. If the time already passed today, the queue starts tomorrow.",,missing
-hint_start_at,"The queue pauses until then. Downloads that run now keep running. Keep the app open, in the window or in the tray. If you quit the app, the queue does not start and stays paused.",,missing
+hint_start_at,"The queue pauses until then. Downloads that run now keep running. Links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. Keep the app open, in the window or in the tray. If you quit the app, the queue does not start and stays paused.",,missing
 button_set_start_time,Set start time,,missing
 status_queue_starts_at,Queue starts at {time},,missing
 status_queue_starts_tomorrow,Queue starts tomorrow at {time},,missing

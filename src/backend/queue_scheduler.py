@@ -3,7 +3,9 @@ Scheduled start of the download queue ("Start at...").
 
 The user picks a time of day. The scheduler pauses the queue, so new
 downloads wait. At that time it resumes the queue, as if the user pressed
-Start. Downloads that already run keep running.
+Start. Downloads that already run keep running. A task added with the
+Download button ("start now") still starts at once, also while waiting for
+a free slot: that is an explicit user action.
 
 Rules:
 
@@ -17,6 +19,9 @@ Rules:
   after the wake-up.
 - If the queue is resumed in another way (Start button), the schedule is
   cancelled: the queue already runs.
+- A modal question (quit, Stop all) runs a nested event loop. Callers
+  suspend() the scheduler before it and resume() it after a No, so the
+  queue does not start while the user decides.
 
 All methods run on the GUI thread.
 """
@@ -108,7 +113,9 @@ class QueueScheduler(QObject):
         target = self.next_occurrence(at, self._now())
         self._scheduled_for = target
         if not self.queue_manager.is_paused:
-            self.queue_manager.pause_queue()
+            # Keep the Download button's "start now" tasks: they wait for a
+            # slot, not for the set time.
+            self.queue_manager.pause_queue(keep_start_now=True)
         logger.info(f"Queue start scheduled for {target:%Y-%m-%d %H:%M}")
         self._arm_timer()
         self.schedule_set.emit(target)
@@ -133,6 +140,14 @@ class QueueScheduler(QObject):
     def stop(self) -> None:
         """Forget the schedule without signals (app shutdown)."""
         self._clear()
+
+    def suspend(self) -> None:
+        """Stop checking the clock for now (keeps the schedule). Undo with resume()."""
+        self._timer.stop()
+
+    def resume(self) -> None:
+        """Check the clock again after suspend(). Starts the queue if the time passed meanwhile."""
+        self.check_now()
 
     def check_now(self) -> None:
         """Start the queue if the set time has come, else check again later."""
