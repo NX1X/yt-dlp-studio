@@ -453,6 +453,8 @@ def _ydl_opts_for(builtin_id):
         audio_format=AUDIO_FORMATS[preset.audio_format],
         video_container=VIDEO_CONTAINER_FORMATS[preset.video_container],
         download_thumbnail=preset.download_thumbnail,
+        embed_thumbnail=preset.embed_thumbnail,
+        subtitle_mode=preset.subtitle_mode,
         download_subtitles=preset.download_subtitles,
         subtitle_languages=preset.subtitle_languages,
         video_codec=preset.video_codec_preference,
@@ -467,6 +469,7 @@ class TestBuiltinYdlOptions:
         opts = _ydl_opts_for("music")
         assert opts["format"] == "bestaudio"
         assert opts["writethumbnail"] is True
+        assert opts["postprocessors"][-1] == {"key": "EmbedThumbnail", "already_have_thumbnail": False}
         assert "writesubtitles" not in opts
         extract = next(p for p in opts["postprocessors"] if p["key"] == "FFmpegExtractAudio")
         assert extract["preferredcodec"] == "mp3"
@@ -491,3 +494,23 @@ class TestBuiltinYdlOptions:
         assert opts["subtitleslangs"] == ["he", "en"]
         assert opts["writesubtitles"] is True
         assert "merge_output_format" not in opts
+        assert {"key": "FFmpegEmbedSubtitle", "already_have_subtitle": True} in opts["postprocessors"]
+
+
+class TestNewPresetFields:
+    def test_old_preset_loads_with_defaults(self):
+        parsed, adjusted = preset_from_dict({"name": "Old", "download_subtitles": True})
+        assert parsed.subtitle_mode == "embed"
+        assert parsed.embed_thumbnail is False
+        assert not adjusted
+
+    def test_bad_values_fall_back(self):
+        parsed, adjusted = preset_from_dict({"name": "P", "subtitle_mode": "everywhere", "embed_thumbnail": "yes"})
+        assert parsed.subtitle_mode == "embed"
+        assert parsed.embed_thumbnail is False
+        assert adjusted
+
+    @pytest.mark.parametrize("mode", ["embed", "separate", "both"])
+    def test_good_modes_round_trip(self, mode):
+        preset = DownloadPreset(name="P", subtitle_mode=mode, embed_thumbnail=True)
+        assert preset_from_dict(preset.to_dict()) == (preset, False)

@@ -216,7 +216,8 @@ class TestBuiltinPresetsBar:
     def test_apply_music(self, tab, config_manager):
         self._pick(tab.presets_bar, "music")
         assert tab._is_audio_mode
-        assert tab.thumbnail_checkbox.isChecked()
+        assert tab.embed_cover_checkbox.isChecked()
+        assert not tab.thumbnail_checkbox.isChecked()
         assert tab._current_quality() == "Audio 320kbps"
 
     def test_apply_subtitles(self, tab):
@@ -224,6 +225,7 @@ class TestBuiltinPresetsBar:
         assert not tab._is_audio_mode
         assert tab.subtitles_checkbox.isChecked()
         assert tab.subtitle_langs_input.text() == "he,en"
+        assert tab.subtitle_mode_combo.currentData() == "both"
 
     def test_cannot_rename_or_delete(self, tab):
         self._pick(tab.presets_bar, "video")
@@ -471,3 +473,30 @@ def tr_count_text(key, count, **kwargs):
     from src.utils.translations import tr_count
 
     return tr_count(key, count, **kwargs)
+
+
+class TestNewControls:
+    def test_capture_and_apply_round_trip(self, tab):
+        tab.embed_cover_checkbox.setChecked(True)
+        tab.subtitle_mode_combo.setCurrentIndex(tab.subtitle_mode_combo.findData("separate"))
+        preset = tab.capture_preset("P")
+        assert preset.embed_thumbnail is True
+        assert preset.subtitle_mode == "separate"
+        tab.apply_preset(DownloadPreset(name="Default"))
+        assert not tab.embed_cover_checkbox.isChecked()
+        assert tab.subtitle_mode_combo.currentData() == "embed"
+        tab.apply_preset(preset)
+        assert tab.embed_cover_checkbox.isChecked()
+        assert tab.subtitle_mode_combo.currentData() == "separate"
+
+    def test_task_carries_the_options(self, tab):
+        tab.embed_cover_checkbox.setChecked(True)
+        tab.subtitle_mode_combo.setCurrentIndex(tab.subtitle_mode_combo.findData("both"))
+        task = tab._build_task("https://youtube.com.example.net/watch", "/tmp/out")
+        assert task.embed_thumbnail is True
+        assert task.subtitle_mode == "both"
+
+    def test_mode_combo_follows_the_subtitles_checkbox(self, tab):
+        assert not tab.subtitle_mode_combo.isEnabled()
+        tab.subtitles_checkbox.setChecked(True)
+        assert tab.subtitle_mode_combo.isEnabled()

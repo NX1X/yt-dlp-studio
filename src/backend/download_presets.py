@@ -53,6 +53,8 @@ from .download_options import (
     FILENAME_PRESET_CUSTOM,
     FILENAME_PRESET_TITLE_QUALITY,
     FILENAME_PRESETS,
+    SUBTITLE_MODE_EMBED,
+    SUBTITLE_MODES,
     VIDEO_CODEC_SORT,
 )
 from .download_preferences import validate_custom_format, validate_filename_template
@@ -96,6 +98,10 @@ class DownloadPreset:
     download_subtitles: bool = False
     subtitle_languages: str = "en"
     download_thumbnail: bool = False
+    # Put the thumbnail into the file as cover art (MP3, M4A, MP4, MKV)
+    embed_thumbnail: bool = False
+    # What to do with subtitles: "embed", "separate" or "both"
+    subtitle_mode: str = SUBTITLE_MODE_EMBED
     download_metadata: bool = False
     download_comments: bool = False
     speed_limit: int = 0
@@ -240,7 +246,14 @@ def preset_from_dict(data: Any) -> tuple[DownloadPreset | None, bool]:
 
 
 def _option_ok(option: str, value: Any, data: dict[str, Any]) -> bool:
-    if option in ("audio_only", "download_subtitles", "download_thumbnail", "download_metadata", "download_comments"):
+    if option in (
+        "audio_only",
+        "download_subtitles",
+        "download_thumbnail",
+        "embed_thumbnail",
+        "download_metadata",
+        "download_comments",
+    ):
         return isinstance(value, bool)
     if option == "speed_limit":
         return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_SPEED_LIMIT
@@ -252,6 +265,7 @@ def _option_ok(option: str, value: Any, data: dict[str, Any]) -> bool:
         "video_container": lambda: value in VIDEO_CONTAINER_FORMATS,
         "audio_format": lambda: value in AUDIO_FORMATS,
         "subtitle_languages": lambda: _subtitle_languages_ok(value),
+        "subtitle_mode": lambda: value in SUBTITLE_MODES,
         "filename_template_preset": lambda: value in FILENAME_PRESETS,
         "custom_filename_template": lambda: _custom_template_ok(value, data),
         "video_codec_preference": lambda: value in VIDEO_CODEC_SORT,
@@ -336,9 +350,7 @@ BUILTIN_PRESETS: tuple[BuiltinPreset, ...] = (
             "audio_only": True,
             "quality": "Audio 320kbps",
             "audio_format": DEFAULT_AUDIO_FORMAT,  # MP3
-            # The app can save the thumbnail as a JPG next to the file. It has
-            # no option to embed it as cover art.
-            "download_thumbnail": True,
+            "embed_thumbnail": True,
         },
     ),
     BuiltinPreset(
@@ -364,6 +376,7 @@ BUILTIN_PRESETS: tuple[BuiltinPreset, ...] = (
             "video_container": "Auto (Best Quality)",
             "download_subtitles": True,
             "subtitle_languages": "he,en",
+            "subtitle_mode": "both",
         },
     ),
 )

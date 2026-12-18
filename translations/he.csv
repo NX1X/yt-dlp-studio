@@ -40,6 +40,12 @@ text_fetching_subs,Fetching…,טוען…,ok
 tooltip_paste,Paste URL from clipboard (Ctrl+V),הדבק URL מהלוח (Ctrl+V),ok
 tooltip_open_dir,Open download directory in file explorer,פתח תיקיית הורדות במנהל הקבצים,ok
 tooltip_thumbnail,Download video thumbnail as JPG,הורד תמונה ממוזערת כ-JPG,ok
+checkbox_embed_cover_short,Cover art,תמונת עטיפה,ok
+tooltip_embed_cover,Put the thumbnail into the file as cover art. Works with MP3 and M4A audio and with MP4 or MKV video. Other types skip it. The JPG is deleted unless Thumbnail is also on.,"הטמע את התמונה הממוזערת בקובץ כתמונת עטיפה. עובד עם אודיו MP3 ו-M4A ועם וידאו MP4 או MKV. סוגים אחרים מדלגים על כך. קובץ ה-JPG נמחק, אלא אם סימנת גם תמונה ממוזערת.",ok
+subtitle_mode_embed,Embed in the video,בתוך הסרטון,ok
+subtitle_mode_separate,Separate SRT files,קובצי SRT נפרדים,ok
+subtitle_mode_both,Both,שניהם,ok
+tooltip_subtitle_mode,"Where to keep the subtitles: in the video, as SRT files next to it, or both. Audio-only downloads always keep SRT files.","היכן לשמור את הכתוביות: בתוך הסרטון, כקובצי SRT לידו, או בשניהם. בהורדת אודיו בלבד קובצי SRT תמיד נשמרים.",ok
 tooltip_subtitles,Download and embed subtitles,הורד והטמע כתוביות,ok
 tooltip_subtitle_langs,"Comma-separated language codes (e.g., en,es,he)","קודי שפה מופרדים בפסיק (למשל: en,es,he)",ok
 tooltip_speed_limit,Download speed limit (0 = unlimited),הגבלת מהירות הורדה (0 = ללא הגבלה),ok
