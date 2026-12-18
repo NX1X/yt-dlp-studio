@@ -40,7 +40,7 @@ def _file_text(presets, **overrides) -> str:
 
 
 class TestPresetFromDict:
-    def test_full_preset_round_trip(self):
+    def test_full_preset_round_trip(self, tmp_path):
         preset = DownloadPreset(
             name="Music",
             audio_only=True,
@@ -54,7 +54,7 @@ class TestPresetFromDict:
             custom_filename_template="%(title)s.%(ext)s",
             video_codec_preference="av1",
             audio_codec_preference="opus",
-            output_directory="/tmp/music",
+            output_directory=str(tmp_path / "music"),
         )
         parsed, adjusted = preset_from_dict(preset.to_dict())
         assert parsed == preset
@@ -99,6 +99,13 @@ class TestPresetFromDict:
             ("custom_format", "best\nworst"),
             ("output_directory", "/tmp/a\x00b"),
             ("output_directory", 42),
+            ("output_directory", "\\\\host\\share"),
+            ("output_directory", "//host/share"),
+            ("output_directory", "."),
+            ("output_directory", "relative/folder"),
+            ("output_directory", "~"),
+            ("output_directory", "~/Videos"),
+            ("custom_format", "b[asr<1.5.5]"),
         ],
     )
     def test_bad_option_falls_back(self, option, value):
@@ -125,6 +132,75 @@ class TestPresetFromDict:
         parsed, adjusted = preset_from_dict({"name": "P", "custom_format": "bestvideo[height<=720]+bestaudio/best"})
         assert not adjusted
         assert parsed.custom_format == "bestvideo[height<=720]+bestaudio/best"
+
+
+class TestReviewFixes:
+    def test_subtitle_language_pattern_is_kept(self):
+        parsed, adjusted = preset_from_dict({"name": "P", "subtitle_languages": "en.*,-live_chat"})
+        assert not adjusted
+        assert parsed.subtitle_languages == "en.*,-live_chat"
+
+    def test_absolute_folder_is_kept(self, tmp_path):
+        parsed, adjusted = preset_from_dict({"name": "P", "output_directory": str(tmp_path)})
+        assert not adjusted
+        assert parsed.output_directory == str(tmp_path)
+
+    def test_import_does_not_touch_the_folder(self, monkeypatch):
+        def no_disk(*_args):
+            raise AssertionError("the import must not look at the folder")
+
+        monkeypatch.setattr("os.path.isdir", no_disk)
+        monkeypatch.setattr("os.path.exists", no_disk)
+        entry = {"name": "P", "output_directory": "//host.example.net/share"}
+        result = parse_presets_file_text(_file_text([entry]))
+        assert result.presets[0].output_directory == ""
+        assert result.adjusted == 1
+
+    def test_format_selector_error_catches_every_error(self):
+        from src.backend.yt_dlp_wrapper import YtDlpWrapper
+
+        assert YtDlpWrapper.format_selector_error("b[asr<1.5.5]")
+
+    def test_format_check_error_never_escapes(self, monkeypatch):
+        from src.backend.yt_dlp_wrapper import YtDlpWrapper
+
+        def boom(_spec):
+            raise RuntimeError("yt-dlp broke")
+
+        monkeypatch.setattr(YtDlpWrapper, "format_selector_error", staticmethod(boom))
+        parsed, adjusted = preset_from_dict({"name": "P", "custom_format": "best"})
+        assert adjusted
+        assert parsed.custom_format == ""
+
+    def test_deep_nesting_is_rejected(self):
+        # Python 3.13 raises RecursionError here, 3.14 parses it. Both end in a clear error.
+        with pytest.raises(PresetFileError) as error:
+            parse_presets_file_text("[" * 100000 + "]" * 100000)
+        assert error.value.key in ("preset_import_not_json", "preset_import_wrong_file")
+
+    def test_deep_nesting_inside_presets(self):
+        deep = "[" * 100000 + "]" * 100000
+        text = '{"format": "' + FILE_FORMAT + '", "version": 1, "presets": [' + deep + "]}"
+        try:
+            result = parse_presets_file_text(text)
+        except PresetFileError as error:
+            assert error.key == "preset_import_not_json"
+        else:
+            assert result.presets == []
+            assert result.skipped == 1
+
+    def test_load_presets_does_not_parse_formats(self, monkeypatch, tmp_path):
+        from src.backend.yt_dlp_wrapper import YtDlpWrapper
+
+        manager = ConfigManager(config_path=tmp_path / "config.json")
+        manager.load_config()
+        manager.update_config(download_presets=[DownloadPreset(name="P", custom_format="bestaudio").to_dict()])
+
+        def no_parse(_spec):
+            raise AssertionError("no yt-dlp parse on a read")
+
+        monkeypatch.setattr(YtDlpWrapper, "format_selector_error", staticmethod(no_parse))
+        assert load_presets(manager.get_config())[0].custom_format == "bestaudio"
 
 
 class TestSecrets:
@@ -220,7 +296,6 @@ class TestImportFile:
             (_file_text([], version=True), "preset_import_wrong_file"),
             (_file_text([], version=FILE_VERSION + 1), "preset_import_newer_version"),
             (_file_text([{"name": f"P{i}"} for i in range(MAX_PRESETS + 1)]), "preset_import_too_many"),
-            ("[" * 100000 + "]" * 100000, "preset_import_not_json"),
         ],
     )
     def test_rejected(self, text, key):
@@ -294,6 +369,32 @@ class TestConfig:
     def test_presets_not_a_list_in_config(self, tmp_path):
         path = tmp_path / "config.json"
         data = {"version": 1, "output_directory": str(tmp_path), "download_presets": {"name": "x"}}
+        path.write_text(json.dumps(data), encoding="utf-8")
+        config = ConfigManager(config_path=path).load_config()
+        assert config.output_directory == str(tmp_path)
+        assert config.download_presets == []
+
+    def test_bad_format_in_config_does_not_stop_loading(self, tmp_path):
+        path = tmp_path / "config.json"
+        data = {
+            "version": 1,
+            "output_directory": str(tmp_path),
+            "download_presets": [{"name": "P", "custom_format": "b[asr<1.5.5]"}],
+        }
+        path.write_text(json.dumps(data), encoding="utf-8")
+        config = ConfigManager(config_path=path).load_config()
+        assert config.output_directory == str(tmp_path)
+        assert config.download_presets[0]["custom_format"] == ""
+
+    def test_preset_check_error_does_not_stop_loading(self, tmp_path, monkeypatch):
+        import src.backend.config_manager as cm_module
+
+        def boom(*_args, **_kwargs):
+            raise RuntimeError("check failed")
+
+        monkeypatch.setattr(cm_module, "parse_presets", boom)
+        path = tmp_path / "config.json"
+        data = {"version": 1, "output_directory": str(tmp_path), "download_presets": [{"name": "P"}]}
         path.write_text(json.dumps(data), encoding="utf-8")
         config = ConfigManager(config_path=path).load_config()
         assert config.output_directory == str(tmp_path)

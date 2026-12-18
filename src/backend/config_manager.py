@@ -114,7 +114,12 @@ class ConfigManager:
         except (TypeError, ValueError):
             return None
         # A bad preset is dropped or fixed, the rest of the config stays.
-        config.download_presets = presets_to_config(parse_presets(config.download_presets).presets)
+        # No preset may stop the config from loading.
+        try:
+            config.download_presets = presets_to_config(parse_presets(config.download_presets).presets)
+        except Exception:
+            logger.exception("Could not check the saved download presets, starting with none")
+            config.download_presets = []
         return config
 
     def save_config(self, config: AppConfig) -> bool:

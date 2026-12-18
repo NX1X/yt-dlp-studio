@@ -141,11 +141,13 @@ class DownloadTab(QWidget):
         open_settings_requested: the user wants the advanced options (Settings tab)
         advanced_options_changed: a preset changed the file name or format
             options of the Settings tab
+        output_directory_saved: Browse or a preset saved a new default folder
     """
 
     open_queue_requested = Signal()
     open_settings_requested = Signal()
     advanced_options_changed = Signal()
+    output_directory_saved = Signal(str)
 
     def __init__(self, config_manager: ConfigManager, queue_manager: QueueManager, parent=None):
         """
@@ -695,6 +697,7 @@ class DownloadTab(QWidget):
                 self._set_output_text(preset.output_directory)
                 self._set_folder_error("")
                 self.config_manager.update_config(output_directory=preset.output_directory)
+                self.output_directory_saved.emit(preset.output_directory)
             else:
                 folder_ok = False
         self.log_widget.append_info(tr("log_preset_applied", name=preset.name))
@@ -868,6 +871,7 @@ class DownloadTab(QWidget):
             self._set_output_text(directory)
             self._set_folder_error("")
             self.config_manager.update_config(output_directory=directory)
+            self.output_directory_saved.emit(directory)
             self.log_widget.append_info(tr("log_output_dir_changed", directory=ltr(directory)))
 
     def _open_directory(self) -> None:

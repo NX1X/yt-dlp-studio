@@ -92,6 +92,8 @@ class DownloadPresetsBar(QWidget):
         self.config_manager = config_manager
         self._capture = capture
         self._apply = apply
+        # The checked presets, read once. Every change goes through _store.
+        self._presets: list[DownloadPreset] = load_presets(config_manager.get_config())
         self._setup_ui()
         self.refresh()
 
@@ -129,11 +131,18 @@ class DownloadPresetsBar(QWidget):
     # ---------- data ----------
 
     def presets(self) -> list[DownloadPreset]:
-        """The saved presets, checked."""
-        return load_presets(self.config_manager.get_config())
+        """The saved presets (a copy of the list; the presets are frozen)."""
+        return list(self._presets)
+
+    def reload(self) -> None:
+        """Read the presets from the config again (for example after a config change elsewhere)."""
+        self._presets = load_presets(self.config_manager.get_config())
+        self.refresh()
 
     def _store(self, presets: list[DownloadPreset], select: str = "") -> bool:
         ok = self.config_manager.update_config(download_presets=presets_to_config(presets))
+        if ok:
+            self._presets = list(presets)
         self.refresh(select)
         return ok
 

@@ -118,7 +118,7 @@ class TestLayout:
             tab = DownloadTab(config_manager, QueueManager(max_concurrent=1))
         qtbot.addWidget(tab)
         assert tab.presets_bar.menu_button.text() == "ניהול"
-        assert tab.presets_bar.combo.itemText(0).startswith("בחר פריסט")
+        assert tab.presets_bar.combo.itemText(0).startswith("בחר תבנית")
 
 
 class TestCaptureAndApply:
@@ -175,7 +175,7 @@ class TestCaptureAndApply:
     def test_pick_in_combo_applies(self, tab, config_manager):
         preset = DownloadPreset(name="Music", audio_only=True)
         config_manager.update_config(download_presets=[preset.to_dict()])
-        tab.presets_bar.refresh()
+        tab.presets_bar.reload()
         tab.presets_bar.combo.setCurrentIndex(1)
         tab.presets_bar.combo.activated.emit(1)
         assert tab._is_audio_mode
@@ -226,6 +226,7 @@ class TestManage:
 
     def test_save_limit(self, tab, config_manager, monkeypatch, boxes):
         config_manager.update_config(download_presets=[{"name": f"P{i}"} for i in range(MAX_PRESETS)])
+        tab.presets_bar.reload()
         _save(tab, monkeypatch, "One more")
         assert boxes[-1][2] == tr("preset_error_limit", max=MAX_PRESETS)
         assert len(load_presets(config_manager.get_config())) == MAX_PRESETS
@@ -321,6 +322,76 @@ class TestExportImport:
         assert config.proxy_url == ""
         assert config.cookies_browser == ""
         assert "secret" not in json.dumps(config.download_presets)
+
+
+class TestReviewFixes:
+    def test_reads_do_not_parse_formats(self, tab, config_manager, monkeypatch, boxes):
+        from src.backend.yt_dlp_wrapper import YtDlpWrapper
+
+        _save(tab, monkeypatch, "Music")
+        config_manager.update_config(custom_format="bestaudio")
+        _save(tab, monkeypatch, "Formats")
+        calls = []
+        monkeypatch.setattr(YtDlpWrapper, "format_selector_error", staticmethod(lambda spec: calls.append(spec)))
+        bar = tab.presets_bar
+        bar.refresh()
+        bar.combo.setCurrentIndex(bar.combo.findData("Formats"))
+        bar.combo.activated.emit(bar.combo.currentIndex())
+        bar.presets()
+        _save(tab, monkeypatch, "Third")
+        assert calls == []
+        assert [p.name for p in bar.presets()] == ["Music", "Formats", "Third"]
+
+    def test_import_with_bad_format_does_not_crash(self, tab, config_manager, boxes, tmp_path):
+        path = tmp_path / "in.json"
+        entry = {"name": "P", "custom_format": "b[asr<1.5.5]", "output_directory": "\\\\host\\share"}
+        path.write_text(json.dumps({"format": FILE_FORMAT, "version": 1, "presets": [entry]}), encoding="utf-8")
+        assert tab.presets_bar.import_from_path(str(path)) == 1
+        preset = load_presets(config_manager.get_config())[0]
+        assert preset.custom_format == ""
+        assert preset.output_directory == ""
+        assert tr_count_text("msg_preset_import_adjusted", 1) in boxes[-1][2]
+
+    def test_folder_change_is_signalled(self, tab, qtbot, tmp_path):
+        other = tmp_path / "other"
+        other.mkdir()
+        with qtbot.waitSignal(tab.output_directory_saved) as blocker:
+            tab.apply_preset(DownloadPreset(name="P", output_directory=str(other)))
+        assert blocker.args == [str(other)]
+
+    def test_browse_is_signalled(self, tab, qtbot, monkeypatch, tmp_path):
+        from src.ui import download_tab as dt_module
+
+        monkeypatch.setattr(dt_module.QFileDialog, "getExistingDirectory", lambda *a, **k: str(tmp_path))
+        with qtbot.waitSignal(tab.output_directory_saved) as blocker:
+            tab._browse_directory()
+        assert blocker.args == [str(tmp_path)]
+
+    def test_settings_shows_the_new_folder(self, qtbot, config_manager, tmp_path):
+        from src.ui.settings_tab import SettingsTab
+
+        settings = SettingsTab(config_manager)
+        qtbot.addWidget(settings)
+        settings.show_output_directory(str(tmp_path))
+        assert settings.output_input.text() == str(tmp_path)
+
+    def test_settings_format_check_handles_value_error(self):
+        from src.ui.advanced_download_options import AdvancedDownloadOptions
+
+        assert AdvancedDownloadOptions._format_error("b[asr<1.5.5]") == "error_format_syntax"
+
+    def test_format_reload_keeps_unsaved_proxy(self, qtbot, config_manager):
+        from src.ui.advanced_download_options import AdvancedDownloadOptions
+
+        options = AdvancedDownloadOptions()
+        qtbot.addWidget(options)
+        options.load(config_manager.get_config())
+        options.proxy_input.setText(SECRET_PROXY)
+        config_manager.update_config(video_codec_preference="vp9", filename_template_preset="date_title")
+        options.load_format_options(config_manager.get_config())
+        assert options.proxy_input.text() == SECRET_PROXY
+        assert options.video_codec_combo.currentData() == "vp9"
+        assert options.filename_combo.currentData() == "date_title"
 
 
 def tr_count_text(key, count, **kwargs):

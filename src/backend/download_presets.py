@@ -74,7 +74,9 @@ BEST_QUALITY = "Best Quality"
 AUDIO_QUALITIES = tuple(AUDIO_QUALITY_MAP)
 VIDEO_QUALITIES = tuple(key for key in QUALITY_OPTIONS if key == BEST_QUALITY or key not in AUDIO_QUALITY_MAP)
 
-_SUBTITLE_LANG_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_,. ")
+# Letters, digits and the characters of yt-dlp subtitle language patterns,
+# for example "en.*", "-live_chat" or "en,he".
+_SUBTITLE_LANG_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_,.* ")
 
 
 @dataclass(frozen=True)
@@ -271,13 +273,31 @@ def _custom_format_ok(value: str) -> bool:
     if not value:
         return True
     # Let yt-dlp parse it, too (no network), like the Settings tab does.
+    # Any error means a bad string; it must never stop an import or a load.
     from .yt_dlp_wrapper import YtDlpWrapper
 
-    return YtDlpWrapper.format_selector_error(value) is None
+    try:
+        return YtDlpWrapper.format_selector_error(value) is None
+    except Exception:
+        return False
 
 
 def _folder_ok(value: str) -> bool:
-    return len(value) <= _MAX_FOLDER_LENGTH and not any(ord(ch) < 32 or ord(ch) == 127 for ch in value)
+    """Empty, or an absolute local path. No network share, no "~", no relative path.
+
+    Only the text is checked here. The folder is not touched until the user
+    applies the preset.
+    """
+    if not value:
+        return True
+    if len(value) > _MAX_FOLDER_LENGTH or any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        return False
+    # UNC and network paths (\\host\share, //host/share) and device paths (\\?\).
+    if value[:2] in ("\\\\", "//", "\\/", "/\\"):
+        return False
+    if value.startswith("~"):
+        return False
+    return os.path.isabs(value)
 
 
 # ---------- lists ----------
@@ -316,9 +336,26 @@ def presets_to_config(presets: Iterable[DownloadPreset]) -> list[dict[str, Any]]
     return [preset.to_dict() for preset in presets]
 
 
+_FIELD_NAMES = frozenset(f.name for f in fields(DownloadPreset))
+
+
 def load_presets(config: Any) -> list[DownloadPreset]:
-    """The checked presets of an ``AppConfig``."""
-    return parse_presets(getattr(config, "download_presets", [])).presets
+    """The presets of an ``AppConfig``.
+
+    ``ConfigManager`` checks the list once when it loads the file, and the
+    app only stores checked presets, so this read does not check the values
+    again (no yt-dlp parse on each read). Entries that are not objects or
+    have no name are still left out.
+    """
+    presets = []
+    for item in getattr(config, "download_presets", None) or []:
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str) or not item["name"]:
+            continue
+        try:
+            presets.append(DownloadPreset(**{key: value for key, value in item.items() if key in _FIELD_NAMES}))
+        except TypeError:
+            continue
+    return presets
 
 
 # ---------- export and import files ----------
