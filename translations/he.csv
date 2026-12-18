@@ -40,6 +40,12 @@ text_fetching_subs,Fetching…,טוען…,ok
 tooltip_paste,Paste URL from clipboard (Ctrl+V),הדבק URL מהלוח (Ctrl+V),ok
 tooltip_open_dir,Open download directory in file explorer,פתח תיקיית הורדות במנהל הקבצים,ok
 tooltip_thumbnail,Download video thumbnail as JPG,הורד תמונה ממוזערת כ-JPG,ok
+checkbox_embed_cover_short,Cover art,תמונת עטיפה,ok
+tooltip_embed_cover,Put the thumbnail into the file as cover art. Works with MP3 and M4A audio and with MP4 or MKV video. Other types skip it. The JPG is deleted unless Thumbnail is also on.,"הטמע את התמונה הממוזערת בקובץ כתמונת עטיפה. עובד עם אודיו MP3 ו-M4A ועם וידאו MP4 או MKV. סוגים אחרים מדלגים על כך. קובץ ה-JPG נמחק, אלא אם סימנת גם תמונה ממוזערת.",ok
+subtitle_mode_embed,Embed in the video,בתוך הסרטון,ok
+subtitle_mode_separate,Separate SRT files,קובצי SRT נפרדים,ok
+subtitle_mode_both,Both,שניהם,ok
+tooltip_subtitle_mode,"Where to keep the subtitles: in the video, as SRT files next to it, or both. Audio-only downloads always keep SRT files.","היכן לשמור את הכתוביות: בתוך הסרטון, כקובצי SRT לידו, או בשניהם. בהורדת אודיו בלבד קובצי SRT תמיד נשמרים.",ok
 tooltip_subtitles,Download and embed subtitles,הורד והטמע כתוביות,ok
 tooltip_subtitle_langs,"Comma-separated language codes (e.g., en,es,he)","קודי שפה מופרדים בפסיק (למשל: en,es,he)",ok
 tooltip_speed_limit,Download speed limit (0 = unlimited),הגבלת מהירות הורדה (0 = ללא הגבלה),ok
@@ -819,6 +825,12 @@ preset_import_wrong_file,This file is not a YT-DLP Studio presets file.,הקוב
 preset_import_newer_version,This presets file comes from a newer version of YT-DLP Studio. Update the app to import it.,קובץ תבניות ההורדה הזה הגיע מגרסה חדשה יותר של YT-DLP Studio. עדכן את היישום כדי לייבא אותו.,ok
 preset_import_too_many,This file has more than {max} presets. The app imports at most {max}.,בקובץ יש יותר מ-{max} תבניות הורדה. היישום מייבא עד {max}.,ok
 preset_import_read_error,The file could not be read.,לא ניתן היה לקרוא את הקובץ.,ok
+preset_group_builtin,Built-in presets,תבניות מובנות,ok
+preset_group_user,My presets,התבניות שלי,ok
+preset_builtin_music,Music (MP3 320 kbps),מוזיקה (MP3 320 kbps),ok
+preset_builtin_video,Video (1080p MP4),וידאו (1080p MP4),ok
+preset_builtin_small,Small file (480p MP4),קובץ קטן (480p MP4),ok
+preset_builtin_subtitles,Video with subtitles,וידאו עם כתוביות,ok
 button_batch_links,Batch links...,קישורים מרובים...,ok
 button_add_to_queue_short,Add to queue,הוסף לתור,ok
 button_download,Download,הורד,ok
