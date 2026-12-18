@@ -26,6 +26,7 @@ Version 1.0.0 was the **first stable release**. 1.1.0 was a maintenance release,
 - **Start the queue at a set time.** The Queue tab has a "Start at..." button. The queue waits and starts on its own at that time. The app must stay open, in the window or in the tray. Stop all cancels the scheduled start.
 - **A legal notice.** The About tab has a short Legal text, the app shows the notice once at the first start, and the Windows installer shows it before the install.
 - **Hebrew and English:** counts of one item now read correctly, for example "1 valid URL".
+- **Queue fixes:** the right-click menu now acts on the row you clicked. Stop all and Cancel stop a download sooner, and a cancel no longer shows a "Download error" notification.
 - **Qt toolkit:** PySide6 6.12.1.
 
 Not in this release: the Windows EXE is not code-signed, so SmartScreen may warn ("More info", then "Run anyway"). Every release lists a SHA-256 for each file. The winget package waits for Microsoft's review; 1.2.0 is not sent to winget before that.
