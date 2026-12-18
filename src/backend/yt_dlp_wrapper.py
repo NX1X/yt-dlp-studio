@@ -67,7 +67,7 @@ try:
     from yt_dlp.postprocessor import FFmpegEmbedSubtitlePP, FFmpegExtractAudioPP, FFmpegMetadataPP
     from yt_dlp.postprocessor.common import PostProcessor
     from yt_dlp.postprocessor.ffmpeg import ACODECS
-    from yt_dlp.utils import replace_extension
+    from yt_dlp.utils import DownloadCancelled, replace_extension
 
     logger.info(f"yt-dlp imported successfully. Version: {ytdlp_version.__version__}")
 except ImportError as e:
@@ -1114,6 +1114,11 @@ class YtDlpWrapper:
         try:
             return self._run_download(options, ydl_opts, log_bridge, reserved_outputs)
         except Exception as e:
+            if self._download_cancelled:
+                # The progress hook stopped the download for a user cancel:
+                # not a failure, and no error text is kept.
+                logger.info("Download stopped by cancel request")
+                return False
             self._record_failure(e, log_bridge, options)
             return False
         finally:
@@ -1254,8 +1259,9 @@ class YtDlpWrapper:
         """
         Cancel the current download.
 
-        Note: This sets a flag but may not immediately stop the download.
-        yt-dlp doesn't support graceful cancellation easily.
+        This sets a flag. The progress hook raises DownloadCancelled at the
+        next progress report. While yt-dlp reads page data (no progress
+        reports yet) the cancel waits until the first report.
         """
         logger.info("Download cancellation requested")
         self._download_cancelled = True
@@ -1267,11 +1273,12 @@ class YtDlpWrapper:
         Args:
             d: Progress dictionary from yt-dlp
         """
-        # Check if download was cancelled
+        # A cancel stops the download at the next progress report (each chunk
+        # or fragment) instead of after the whole file. yt-dlp lets
+        # DownloadCancelled from a hook pass up to extract_info.
         if self._download_cancelled:
             logger.debug("Progress hook detected cancellation")
-            # Note: yt-dlp doesn't have a clean way to stop mid-download
-            # This flag is mainly for post-download checking
+            raise DownloadCancelled("Download cancelled by user")
 
         # Call user's progress callback if provided
         if self.progress_callback:
