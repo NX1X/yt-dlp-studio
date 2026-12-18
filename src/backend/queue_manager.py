@@ -327,12 +327,19 @@ class QueueManager(QObject):
         logger.info("Starting queue processing")
         self._fill_slots()
 
-    def pause_queue(self) -> None:
-        """Pause queue processing (disable auto-start)."""
+    def pause_queue(self, keep_start_now: bool = False) -> None:
+        """
+        Pause queue processing (disable auto-start).
+
+        Args:
+            keep_start_now: True to keep the "start now" requests of waiting
+                tasks (scheduled start). They still start when a slot frees.
+        """
         logger.info("Queue paused (auto-start disabled)")
         self._auto_start = False
         # Pause means "start no new downloads", also no "start now" ones.
-        self._start_now.clear()
+        if not keep_start_now:
+            self._start_now.clear()
         self._autosave()
         self.paused_changed.emit(True)
 
