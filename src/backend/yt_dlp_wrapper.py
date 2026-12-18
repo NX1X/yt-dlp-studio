@@ -22,12 +22,14 @@ from .download_options import (
     AUTO_FOLDER_DOWNLOAD_DATE_TEMPLATE,
     AUTO_FOLDER_FALLBACK,
     AUTO_FOLDER_INFO_KEY,
+    AUTO_FOLDER_SITE,
     AUTO_FOLDER_TEMPLATES,
     DownloadOptions,
     build_ydl_opts,
     mask_proxy_url,
     redact_ydl_opts,
     safe_folder_name,
+    site_folder_name,
 )
 from .download_preferences import DownloadPreferences, explain_download_error, get_download_preferences
 from .side_files import iter_downloads, write_side_files
@@ -530,8 +532,10 @@ def auto_folder_name(ydl: Any, info: dict[str, Any], mode: str, *, download_date
     """The folder name for ``info``, or None if the info has no value for ``mode``.
 
     yt-dlp evaluates the template of the mode (with its sanitizing), then
-    ``safe_folder_name`` checks the result. In the date mode, a video without
-    a date gets the download month if ``download_date`` is True.
+    ``safe_folder_name`` checks the result. The site mode turns the
+    extractor key into a readable site name (``site_folder_name``). In the
+    date mode, a video without a date gets the download month if
+    ``download_date`` is True.
     """
     templates = [AUTO_FOLDER_TEMPLATES[mode]]
     if mode == AUTO_FOLDER_DATE and download_date:
@@ -542,6 +546,8 @@ def auto_folder_name(ydl: Any, info: dict[str, Any], mode: str, *, download_date
         except Exception:
             logger.debug("Could not evaluate the automatic folder template", exc_info=True)
             continue
+        if mode == AUTO_FOLDER_SITE:
+            value = site_folder_name(value, info.get("webpage_url"))
         name = safe_folder_name(value)
         if name != AUTO_FOLDER_FALLBACK:
             return name
@@ -552,32 +558,29 @@ def _add_auto_folder_hook(ydl: Any, mode: str) -> None:
     """Fill the automatic folder field in each result before yt-dlp processes it.
 
     Wraps ``process_ie_result`` on this instance (yt-dlp calls it for the
-    top result and for each entry of a playlist). The items of a post or a
-    playlist go into the folder of the playlist when the playlist has a value
-    of its own, so they stay together. Otherwise each item uses its own value.
+    top result and for each entry of a playlist). Each item uses its own
+    value, for example its own channel. The value of the playlist (or post)
+    is only the fallback for an item without one. The download month comes
+    last in the date mode.
     """
     original = ydl.process_ie_result
-    playlist_folders: list[str | None] = []
+    playlist_values: list[str | None] = []
 
     def process_ie_result(ie_result: Any, *args: Any, **kwargs: Any) -> Any:
         result_type = ie_result.get("_type", "video") if isinstance(ie_result, dict) else None
         if result_type not in _FOLDER_RESULT_TYPES:
             return original(ie_result, *args, **kwargs)
-        outer = playlist_folders[-1] if playlist_folders else None
-        if result_type not in _PLAYLIST_RESULT_TYPES:
-            name = outer or auto_folder_name(ydl, ie_result, mode)
-            ie_result[AUTO_FOLDER_INFO_KEY] = name or AUTO_FOLDER_FALLBACK
-            return original(ie_result, *args, **kwargs)
-        # The download month is not a value of the playlist: with it, all
-        # items would go to that month, whatever their own dates.
+        outer = next((value for value in reversed(playlist_values) if value), None)
         own = auto_folder_name(ydl, ie_result, mode, download_date=False)
-        name = outer or own
-        ie_result[AUTO_FOLDER_INFO_KEY] = name or auto_folder_name(ydl, ie_result, mode) or AUTO_FOLDER_FALLBACK
-        playlist_folders.append(name)
+        name = own or outer or auto_folder_name(ydl, ie_result, mode) or AUTO_FOLDER_FALLBACK
+        ie_result[AUTO_FOLDER_INFO_KEY] = name
+        if result_type not in _PLAYLIST_RESULT_TYPES:
+            return original(ie_result, *args, **kwargs)
+        playlist_values.append(own)
         try:
             return original(ie_result, *args, **kwargs)
         finally:
-            playlist_folders.pop()
+            playlist_values.pop()
 
     ydl.process_ie_result = process_ie_result
 

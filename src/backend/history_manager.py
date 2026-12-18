@@ -4,6 +4,7 @@ History manager for YT-DLP Studio.
 Manages persistent storage of download history.
 """
 
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -47,7 +48,7 @@ class HistoryManager:
         """
         entry = HistoryEntry(
             url=task.url,
-            title=task.title or task.filename or tr("text_unknown_label"),
+            title=task.title or os.path.basename(task.filename or "") or tr("text_unknown_label"),
             quality=task.quality,
             output_directory=task.output_directory,
             filename=task.filename or "",

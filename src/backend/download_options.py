@@ -23,6 +23,7 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from ..utils.photo_posts import supports_photo_posts
+from ..utils.site_tiers import tested_site_name
 
 # Output file names. The quality part keeps different qualities of one video
 # apart. "%(height&_{}p|)s" gives "_720p", or nothing when the format has no
@@ -68,10 +69,14 @@ AUTO_FOLDER_CHANNEL = "channel"
 AUTO_FOLDER_DATE = "date"
 AUTO_FOLDER_MODES = (AUTO_FOLDER_OFF, AUTO_FOLDER_SITE, AUTO_FOLDER_CHANNEL, AUTO_FOLDER_DATE)
 # The "|" default is empty, so a missing value gives "" and then the fallback.
+# The site mode reads ``extractor_key`` and ``webpage_url`` and makes a
+# readable name with ``site_folder_name``.
 AUTO_FOLDER_TEMPLATES = {
     AUTO_FOLDER_SITE: "%(extractor_key|)s",
     AUTO_FOLDER_CHANNEL: "%(channel,uploader,uploader_id,creator|)s",
-    AUTO_FOLDER_DATE: "%(upload_date>%Y-%m,release_date>%Y-%m|)s",
+    # The wrapper runs before yt-dlp derives upload_date from timestamp, so
+    # the timestamps are read as well.
+    AUTO_FOLDER_DATE: ("%(upload_date>%Y-%m,timestamp>%Y-%m,release_date>%Y-%m,release_timestamp>%Y-%m|)s"),
 }
 # A video without a date goes to the folder of the download month. "epoch"
 # is the time of the look-up.
@@ -82,20 +87,67 @@ AUTO_FOLDER_FALLBACK = "Unknown"
 AUTO_FOLDER_MAX_LENGTH = 80
 AUTO_FOLDER_FIELD = f"%({AUTO_FOLDER_INFO_KEY}|{AUTO_FOLDER_FALLBACK})s"
 
+# Site folders. yt-dlp has several extractors for one site (``Youtube``,
+# ``YoutubeTab`` for playlists and channels, ``InstagramStory``), so the
+# tested sites get the name the app shows for them, from the start of the
+# extractor key or from the link.
+_SITE_KEY_PREFIXES = (
+    ("youtube", "YouTube"),
+    ("instagram", "Instagram"),
+    ("tiktok", "TikTok"),
+    ("facebook", "Facebook"),
+    ("twitter", "X"),
+)
+# Suffixes of other extractor keys that name a list, not the site.
+_SITE_KEY_SUFFIXES = ("Playlist", "Channel", "Tab", "User")
+
+# File names that Windows reserves, with or without an extension.
+_WINDOWS_DEVICE_NAMES = frozenset(
+    {"CON", "PRN", "AUX", "NUL"} | {f"{prefix}{digit}" for prefix in ("COM", "LPT") for digit in "123456789¹²³"}
+)
+
+
+def site_folder_name(extractor_key: object, webpage_url: object = "") -> str:
+    """A readable site name for a folder, or "" if there is none.
+
+    The tested sites (see ``utils.site_tiers``) get their display name, so
+    the videos and the playlists of one site share a folder. Other sites get
+    the extractor key without a list suffix (``VimeoChannel`` gives
+    ``Vimeo``). Direct links keep yt-dlp's key ``Generic``.
+    """
+    key = extractor_key if isinstance(extractor_key, str) else ""
+    lowered = key.lower()
+    for prefix, name in _SITE_KEY_PREFIXES:
+        if lowered.startswith(prefix):
+            return name
+    site = tested_site_name(webpage_url) if isinstance(webpage_url, str) else None
+    if site:
+        return site
+    for suffix in _SITE_KEY_SUFFIXES:
+        if key.endswith(suffix) and len(key) > len(suffix):
+            return key[: -len(suffix)]
+    return key
+
 
 def safe_folder_name(name: object) -> str:
     """Return ``name`` as one folder name, or ``AUTO_FOLDER_FALLBACK``.
 
-    ``name`` is a value that yt-dlp has already sanitized. It is cut to
-    ``AUTO_FOLDER_MAX_LENGTH`` characters. A name that is empty, has only
-    dots and spaces ("." and ".." included), or holds a path separator gives
-    the fallback. So a value from a site can never leave the download folder.
+    ``name`` is a value that yt-dlp has already sanitized. Leading dots and
+    spaces are removed (dots make a hidden folder), and the name is cut to
+    ``AUTO_FOLDER_MAX_LENGTH`` characters. A name that is then empty, has
+    only dots and spaces ("." and ".." included), or holds a path separator
+    gives the fallback. So a value from a site can never leave the download
+    folder. A Windows device name (``CON``, ``nul.txt``, ``COM1``) gets a
+    ``_`` after the device part.
     """
     if not isinstance(name, str):
         return AUTO_FOLDER_FALLBACK
-    name = name[:AUTO_FOLDER_MAX_LENGTH].strip()
+    name = name.strip().lstrip(". ")[:AUTO_FOLDER_MAX_LENGTH].strip()
     if not name.strip(". ") or "/" in name or "\\" in name:
         return AUTO_FOLDER_FALLBACK
+    device, dot, rest = name.partition(".")
+    if device.rstrip().upper() in _WINDOWS_DEVICE_NAMES:
+        name = f"{device.rstrip()}_{dot}{rest}"
     return name
 
 

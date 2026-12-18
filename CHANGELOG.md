@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **A legal notice in the app and the installer.** The About tab has a short Legal text with a link to `DISCLAIMER.md`. A dialog shows the notice once at the first start (also after an upgrade) and saves "I understand" in the config. The Windows installer shows the notice on a page before the install. English and Hebrew in the app.
-- **Automatic folders by site, channel or date.** A new setting under Advanced download options sorts each download into a subfolder of the download folder: by site, by channel or uploader, or by upload month (YYYY-MM). A video without a date goes into the folder of the download month, and a missing value gives the folder `Unknown`. If a post with several items has a value of its own, all its items go into that folder. The file name presets and the custom template still apply. The setting is off by default, so older config files keep today's behavior.
+- **Automatic folders by site, channel or date.** A new setting under Advanced download options sorts each download into a subfolder of the download folder: by site, by channel or uploader, or by upload month (YYYY-MM). A video without a date goes into the folder of the download month, and a missing value gives the folder `Unknown`. Site folders use readable names such as `YouTube`, `Instagram` or `X`, so videos and playlists of one site share a folder. Each item of a playlist or post uses its own value, and the value of the playlist only when the item has none. The file name presets and the custom template still apply. The setting is off by default, so older config files keep today's behavior.
 
 ### Changed
 

@@ -218,7 +218,7 @@ This section is closed by default. Click **Show Advanced Download Options** to o
 | Proxy | A proxy for downloads and for video, subtitle and playlist info. Types: http, https, socks5 and socks5h. Form: `socks5://host:1080`. Leave it empty for no proxy. |
 | File name | How the app names files: **Title_Quality (default)**, **Uploader - Title**, **Date - Title** or **Custom template**. |
 | Custom template | A yt-dlp output template. It must end with `.%(ext)s`. It must be a file name only, without folders. |
-| Automatic folders | Put each download into a subfolder of the download folder: **By site**, **By channel or uploader** or **By date (year-month)**. The default is **Off**. A video without a date goes into the folder of the download month. A missing value gives the folder `Unknown`. If a post with several items has a value of its own, all its items go into that folder. |
+| Automatic folders | Put each download into a subfolder of the download folder: **By site**, **By channel or uploader** or **By date (year-month)**. The default is **Off**. A video without a date goes into the folder of the download month. A missing value gives the folder `Unknown`. Site folders use readable names such as `YouTube`, `Instagram` or `X`, so videos and playlists of one site share a folder. Each item of a playlist or post uses its own value, and the value of the playlist only when the item has none. |
 | Video codec | Prefer H.264, H.265/HEVC, VP9 or AV1. The default is **Any**. |
 | Audio codec | Prefer AAC, Opus or Vorbis for video downloads. The default is **Any**. |
 | Custom format | A yt-dlp format string for advanced users. When it is set, it replaces the quality and codec choices. |
