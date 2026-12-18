@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **SonarCloud cleanup, with no change to how the app works.** Three long functions are split into small helpers: the preset check, the link filter for X post titles and the X photo extractor. The thumbnail loader catches `OSError` alone, because `URLError` and `TimeoutError` are kinds of `OSError`. Two comments with a wrong `NOSONAR` form now explain the `list()` call on their own line. Tests check one condition per `assert` and change shared test classes only through `monkeypatch`.
 - **Last English-only texts in the Hebrew UI.** The errors that the video, playlist and subtitle lookups and the download worker report (for example "Error fetching video info" and "Unexpected error") now have Hebrew text, and so does the fallback title "Video". The error categories and the format and quality lists were already translated, and a new test keeps them so. Saved settings keep their English values.
 
+### Added
+
+- **Download statistics.** A new Statistics button on the History tab opens a window with the total, completed, failed and cancelled downloads, the total size, and counts and sizes per site and per month (YYYY-MM). Site names match the automatic folders, so `YouTube` is one row. An old entry with no saved size is counted, and its size shows as unknown, not 0. The numbers come from the history on your computer; nothing new is stored or sent. English and Hebrew.
+
 ---
 
 ## [1.2.0] - 2026-12-18

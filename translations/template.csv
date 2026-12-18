@@ -206,6 +206,16 @@ msg_failed_open_file,Failed to open file,,missing
 history_empty,No download history,,missing
 history_empty_hint,Downloads will appear here once completed.,,missing
 history_statistics,Statistics,,missing
+tooltip_history_statistics,"Counts and sizes by site and month, from this history",,missing
+stats_tab_sites,By site,,missing
+stats_tab_months,By month,,missing
+stats_col_site,Site,,missing
+stats_col_month,Month,,missing
+stats_col_downloads,Downloads,,missing
+stats_size_partial,{size} + unknown,,missing
+stats_size_note,"Sizes count completed downloads. {count} of them have no saved size, so the real total is at least this much.",,missing
+stats_size_note_one,"Sizes count completed downloads. {count} of them has no saved size, so the real total is at least this much.",,missing
+stats_empty,No downloads in the history yet.,,missing
 history_download_history,Download History,,missing
 label_search,Search:,,missing
 placeholder_search_history,Search by title or URL...,,missing

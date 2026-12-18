@@ -220,6 +220,16 @@ msg_failed_open_file,Failed to open file,נכשל בפתיחת הקובץ,ok
 history_empty,No download history,אין היסטוריית הורדות,ok
 history_empty_hint,Downloads will appear here once completed.,הורדות יופיעו כאן לאחר השלמתן.,ok
 history_statistics,Statistics,סטטיסטיקות,ok
+tooltip_history_statistics,"Counts and sizes by site and month, from this history","מספר הורדות וגדלים לפי אתר וחודש, מתוך ההיסטוריה הזו",ok
+stats_tab_sites,By site,לפי אתר,ok
+stats_tab_months,By month,לפי חודש,ok
+stats_col_site,Site,אתר,ok
+stats_col_month,Month,חודש,ok
+stats_col_downloads,Downloads,הורדות,ok
+stats_size_partial,{size} + unknown,{size} + לא ידוע,ok
+stats_size_note,"Sizes count completed downloads. {count} of them have no saved size, so the real total is at least this much.","הגדלים כוללים הורדות שהושלמו. ל-{count} מהן אין גודל שמור, לכן הסכום האמיתי לפחות כזה.",ok
+stats_size_note_one,"Sizes count completed downloads. {count} of them has no saved size, so the real total is at least this much.","הגדלים כוללים הורדות שהושלמו. לאחת מהן אין גודל שמור, לכן הסכום האמיתי לפחות כזה.",ok
+stats_empty,No downloads in the history yet.,עדיין אין הורדות בהיסטוריה.,ok
 history_download_history,Download History,היסטוריית הורדות,ok
 label_search,Search:,חיפוש:,ok
 placeholder_search_history,Search by title or URL...,חפש לפי כותרת או URL...,ok
