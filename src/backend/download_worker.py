@@ -15,7 +15,8 @@ from PySide6.QtCore import QThread, Signal
 from ..models.download_task import DownloadTask
 from ..utils.constants import PROGRESS_UPDATE_INTERVAL
 from ..utils.logger import get_logger
-from .download_options import DownloadOptions
+from ..utils.translations import tr
+from .download_options import DownloadOptions, valid_max_fps
 from .download_preferences import DownloadPreferences, get_download_preferences
 from .format_handler import FormatHandler
 from .progress_handler import ProgressHandler
@@ -61,6 +62,7 @@ def download_options_for(task: DownloadTask, preferences: DownloadPreferences | 
         audio_codec=prefs.audio_codec,
         custom_format=prefs.custom_format,
         auto_folder=prefs.auto_folder,
+        max_fps=0 if audio_only else valid_max_fps(getattr(task, "max_fps", 0)),
     )
 
 
@@ -186,11 +188,11 @@ class DownloadWorker(QThread):
                     self.download_started.emit(video_info.title)
                     self.log_message.emit(f"Downloading: {video_info.title}")
                 else:
-                    self.download_started.emit("Video")
+                    self.download_started.emit(tr("download_title_fallback"))
                     self.log_message.emit("Starting download...")
             except Exception as e:
                 logger.warning(f"Could not extract video info: {e}")
-                self.download_started.emit("Video")
+                self.download_started.emit(tr("download_title_fallback"))
 
             options = download_options_for(self.task, preferences)
 
@@ -214,7 +216,7 @@ class DownloadWorker(QThread):
                 self._handle_failure(reason or "Download failed")
 
         except Exception as e:
-            error_msg = f"Unexpected error: {str(e)}"
+            error_msg = tr("errdownload_unexpected", error=str(e))
             logger.exception("Download worker error")
             self._handle_failure(error_msg)
 

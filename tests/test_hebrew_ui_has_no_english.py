@@ -347,3 +347,59 @@ def test_dialogs(window):
         problems += [f"{type(dialog).__name__} {p}" for p in leftovers(dialog)]
         dialog.close()
     assert not problems, "\n".join(problems)
+
+
+def test_format_and_quality_combos_are_hebrew_and_keep_english_keys(window):
+    """The combo text is Hebrew; the stored value stays the English key."""
+    tab = window.download_tab
+    for mode in ("video", "audio"):
+        tab.download_type_combo.setCurrentIndex(tab.download_type_combo.findData(mode))
+        tab._on_quality_changed()
+        problems = leftovers(tab)
+        assert not problems, "\n".join(problems)
+    assert tab.container_combo.currentData() == "MP4 (Best Compatibility)"
+    assert tab.container_combo.currentText().startswith("MP4 (תאימות מרבית)")
+    assert tab.audio_format_combo.currentData() == "MP3 (Most Compatible)"
+    problems = leftovers(window.settings_tab)
+    assert not problems, "\n".join(problems)
+
+
+def test_worker_error_texts_are_hebrew(hebrew, monkeypatch):
+    """Errors that the workers send to the dialogs and the log are Hebrew."""
+    import src.backend.playlist_worker as pw
+    import src.backend.video_info_worker as vw
+    from src.backend.playlist_worker import PlaylistWorker
+    from src.backend.subtitle_list_worker import SubtitleListWorker
+    from src.backend.video_info_worker import VideoInfoWorker
+
+    class Boom:
+        def __init__(self, *args, **kwargs):
+            raise RuntimeError("שגיאה")
+
+        @staticmethod
+        def fetch_playlist_info(url):
+            return None
+
+        def get_video_info(self, url):
+            return None
+
+        def get_available_subtitles(self, url):
+            raise RuntimeError("שגיאה")
+
+    monkeypatch.setattr(pw, "PlaylistFetcher", Boom)
+    monkeypatch.setattr(vw, "YtDlpWrapper", Boom)
+    import src.backend.subtitle_list_worker as sw
+
+    monkeypatch.setattr(sw, "YtDlpWrapper", Boom)
+
+    messages = []
+    for worker in (
+        PlaylistWorker("https://www.youtube.com/playlist?list=x"),
+        VideoInfoWorker("https://www.youtube.com/watch?v=x"),
+        SubtitleListWorker("https://www.youtube.com/watch?v=x"),
+    ):
+        worker.fetch_failed.connect(messages.append)
+        worker.run()
+    assert len(messages) == 3
+    problems = [f"{m!r} -> {_english_words(m)}" for m in messages if _english_words(m)]
+    assert not problems, "\n".join(problems)

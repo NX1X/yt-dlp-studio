@@ -522,7 +522,8 @@ class QueueManager(QObject):
                 continue
             running_format = FormatHandler.get_format_string(running_task.quality)
             running_audio_only = getattr(running_task, "audio_only", False)
-            if running_format == pending_format and running_audio_only == pending_audio_only:
+            same_fps = getattr(running_task, "max_fps", 0) == getattr(pending_task, "max_fps", 0)
+            if running_format == pending_format and running_audio_only == pending_audio_only and same_fps:
                 return True
 
         return False

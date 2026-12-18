@@ -48,6 +48,8 @@ from .download_options import (
     FILENAME_PRESET_CUSTOM,
     FILENAME_PRESET_TITLE_QUALITY,
     FILENAME_PRESETS,
+    MAX_FPS_ANY,
+    MAX_FPS_CHOICES,
     VIDEO_CODEC_SORT,
 )
 from .download_preferences import validate_custom_format, validate_filename_template
@@ -94,6 +96,9 @@ class DownloadPreset:
     download_metadata: bool = False
     download_comments: bool = False
     speed_limit: int = 0
+    # Highest video frame rate (1.3.0): 0 (any), 60 or 30. A file from an
+    # older version has no such key and loads with 0.
+    max_fps: int = MAX_FPS_ANY
     # The file name and format options of the Settings tab
     filename_template_preset: str = FILENAME_PRESET_TITLE_QUALITY
     custom_filename_template: str = ""
@@ -207,7 +212,16 @@ def preset_from_dict(data: Any) -> tuple[DownloadPreset | None, bool]:
     name = clean_name(data.get("name"))
     if name is None:
         return None, False
-    defaults = DownloadPreset(name=name)
+    values, bad = _checked_values(data)
+    preset = _fix_linked_options(DownloadPreset(name=name, **values), bad)
+    if bad:
+        # Names of the options only, never the values.
+        logger.info(f"Preset options replaced by defaults: {', '.join(sorted(bad))}")
+    return preset, bool(bad)
+
+
+def _checked_values(data: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """The valid options of ``data``, and the names of the invalid ones."""
     values: dict[str, Any] = {}
     bad: list[str] = []
     for option in OPTION_NAMES:
@@ -218,7 +232,12 @@ def preset_from_dict(data: Any) -> tuple[DownloadPreset | None, bool]:
             values[option] = value.strip() if isinstance(value, str) else value
         else:
             bad.append(option)
-    preset = DownloadPreset(name=name, **values)
+    return values, bad
+
+
+def _fix_linked_options(preset: DownloadPreset, bad: list[str]) -> DownloadPreset:
+    """Check the options that depend on other options. Adds fixed names to ``bad``."""
+    defaults = DownloadPreset(name=preset.name)
     # The quality list depends on the mode, so check it once more.
     if preset.quality not in (AUDIO_QUALITIES if preset.audio_only else VIDEO_QUALITIES):
         preset = DownloadPreset(**{**preset.to_dict(), "quality": defaults.quality})
@@ -228,15 +247,14 @@ def preset_from_dict(data: Any) -> tuple[DownloadPreset | None, bool]:
     if preset.filename_template_preset == FILENAME_PRESET_CUSTOM and not preset.custom_filename_template:
         preset = DownloadPreset(**{**preset.to_dict(), "filename_template_preset": defaults.filename_template_preset})
         bad.append("filename_template_preset")
-    if bad:
-        # Names of the options only, never the values.
-        logger.info(f"Preset options replaced by defaults: {', '.join(sorted(bad))}")
-    return preset, bool(bad)
+    return preset
 
 
 def _option_ok(option: str, value: Any, data: dict[str, Any]) -> bool:
     if option in ("audio_only", "download_subtitles", "download_thumbnail", "download_metadata", "download_comments"):
         return isinstance(value, bool)
+    if option == "max_fps":
+        return isinstance(value, int) and not isinstance(value, bool) and value in MAX_FPS_CHOICES
     if option == "speed_limit":
         return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_SPEED_LIMIT
     if not isinstance(value, str):

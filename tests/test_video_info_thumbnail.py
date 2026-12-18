@@ -56,7 +56,8 @@ def test_unexpected_error_still_logs_the_trace(qapp):
 
 def test_error_text_is_one_short_line():
     text = vid._thumbnail_error_text(_http_error(403, "Forbidden\r\nInjected: line"))
-    assert "\n" not in text and "\r" not in text
+    assert "\n" not in text
+    assert "\r" not in text
     assert text == "HTTP 403 Forbidden Injected: line"
     assert len(vid._thumbnail_error_text(urllib.error.URLError("x" * 500))) == 200
 

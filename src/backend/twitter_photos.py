@@ -47,18 +47,25 @@ def strip_links(text: str) -> str:
         j = i
         while j < n and text[j].isspace():
             j += 1
-        if text.startswith(_LINK_START, j):
-            body = j + (7 if text.startswith("http://", j) else 8)
-            end = body
-            while end < n and text[end] != " ":
-                end += 1
-            if end > body:
-                out.append(text[pos:i])
-                pos = i = end
-                continue
+        end = _link_end(text, j)
+        if end is not None:
+            out.append(text[pos:i])
+            pos = i = end
+            continue
         i = j
     out.append(text[pos:])
     return "".join(out)
+
+
+def _link_end(text: str, start: int) -> int | None:
+    """End of the ``http(s)://<non-space characters>`` link at ``start``, or None."""
+    if not text.startswith(_LINK_START, start):
+        return None
+    body = start + (7 if text.startswith("http://", start) else 8)
+    end = text.find(" ", body)
+    if end == -1:
+        end = len(text)
+    return end if end > body else None
 
 
 def make_twitter_photo_ie() -> type:
@@ -109,7 +116,7 @@ def _build_ie_class() -> type:
         def _extract_with_photos(self, url, twid, selected_index):
             status = self._extract_status(twid)
             media = self._all_media(status)
-            photos = [m for m in media if m.get("type") == "photo"]
+            photos, others = _split_media(media)
             if not photos:
                 return super()._real_extract(url)
 
@@ -119,9 +126,8 @@ def _build_ie_class() -> type:
             ):
                 return self._extract_selected(url, twid, selected_index, media, info)
 
-            others = [m for m in media if m.get("type") != "photo"]
             base = self._extract_base(url) if (others or status.get("card")) else None
-            entries = self._entries_of(base)
+            entries = _entries_of(base)
             photo_entries = [_photo_entry(info, twid, m) for m in photos]
             if not entries and len(photo_entries) == 1:
                 return photo_entries[0]
@@ -129,8 +135,7 @@ def _build_ie_class() -> type:
 
         def _extract_selected(self, url, twid, selected_index, media, info):
             """The URL names one media item (``/photo/2``): return just that one."""
-            number = int(selected_index)
-            desired = media[number - 1] if 0 < number <= len(media) else None
+            desired = _selected_media(media, selected_index)
             if desired is None:
                 raise ExtractorError(f"Media #{selected_index} is unavailable", expected=True)
             if desired.get("type") == "photo":
@@ -144,23 +149,42 @@ def _build_ie_class() -> type:
             except ExtractorError:
                 return None
 
-        @staticmethod
-        def _entries_of(result):
-            if not result:
-                return []
-            if result.get("_type") == "playlist":
-                return list(result.get("entries") or [])
-            return [result]
-
         def _merge(self, info, base, entries, photo_entries):
-            if base is not None and base.get("_type") != "playlist" and entries:
-                # A single video: number it, as the engine does for several.
-                entries[0] = {**entries[0], "title": f"{entries[0].get('title') or info['title']} #1"}
-            for number, entry in enumerate(photo_entries, len(entries) + 1):
-                entry["title"] = f"{entry['title']} #{number}"
-            return self.playlist_result([*entries, *photo_entries], **info)
+            return self.playlist_result(_numbered_entries(info, base, entries, photo_entries), **info)
 
     return TwitterPhotoIE
+
+
+def _split_media(media):
+    """The photos of the post, and the other media items."""
+    photos = [m for m in media if m.get("type") == "photo"]
+    others = [m for m in media if m.get("type") != "photo"]
+    return photos, others
+
+
+def _selected_media(media, selected_index):
+    """The media item that the URL names (``/photo/2`` is the second), or None."""
+    number = int(selected_index)
+    return media[number - 1] if 0 < number <= len(media) else None
+
+
+def _entries_of(result):
+    """The entries of the engine's result: a list, empty for no result."""
+    if not result:
+        return []
+    if result.get("_type") == "playlist":
+        return list(result.get("entries") or [])
+    return [result]
+
+
+def _numbered_entries(info, base, entries, photo_entries):
+    """The videos, then the photos, with a number in each title."""
+    if base is not None and base.get("_type") != "playlist" and entries:
+        # A single video: number it, as the engine does for several.
+        entries[0] = {**entries[0], "title": f"{entries[0].get('title') or info['title']} #1"}
+    for number, entry in enumerate(photo_entries, len(entries) + 1):
+        entry["title"] = f"{entry['title']} #{number}"
+    return [*entries, *photo_entries]
 
 
 def _post_info(twid, status):

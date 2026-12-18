@@ -437,6 +437,8 @@ def _log_download_start(options: DownloadOptions) -> None:
     logger.info(f"Cookies From Browser: {options.cookies_browser or 'none'}")
     logger.info(f"Proxy: {mask_proxy_url(options.proxy) or 'none'}")
     logger.info(f"Video Codec: {options.video_codec}, Audio Codec: {options.audio_codec}")
+    if options.max_fps:
+        logger.info(f"Max Frame Rate: {options.max_fps} fps")
     if options.custom_format:
         logger.info(f"Custom Format: {options.custom_format}")
     logger.info("=" * 80)

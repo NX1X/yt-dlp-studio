@@ -36,6 +36,7 @@ from ..utils.logger import get_logger
 from ..utils.status_labels import history_status_text
 from ..utils.translations import tr, tr_count
 from .display_format import link_text, ltr, open_local_path, quality_label, size_text, speed_text
+from .history_stats_dialog import HistoryStatsDialog
 from .status_messages import show_status
 from .table_delegates import STATUS_KIND_ROLE, StatusDelegate
 
@@ -172,6 +173,11 @@ class HistoryTab(QWidget):
         self.open_dir_button.setToolTip(tr("tooltip_open_downloads_dir"))
         self.open_dir_button.clicked.connect(self._open_download_directory)
         button_row.addWidget(self.open_dir_button)
+        self.stats_button = QPushButton(tr("history_statistics"))
+        self.stats_button.setProperty("buttonStyle", "secondary")
+        self.stats_button.setToolTip(tr("tooltip_history_statistics"))
+        self.stats_button.clicked.connect(self._show_statistics)
+        button_row.addWidget(self.stats_button)
         button_row.addStretch(1)
 
         self.clear_button = QPushButton(tr("button_clear_menu"))
@@ -236,6 +242,11 @@ class HistoryTab(QWidget):
         has_entries = stats["total_downloads"] > 0
         self.clear_button.setEnabled(has_entries)
         self.export_button.setEnabled(has_entries)
+
+    def _show_statistics(self) -> None:
+        """Open the statistics dialog for the whole history."""
+        dialog = HistoryStatsDialog(list(self.history_manager.history.entries), self)
+        dialog.exec()
 
     def _matching_entries(self) -> list:
         """Entries for the search text and the status filter, newest first."""
