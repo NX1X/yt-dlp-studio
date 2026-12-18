@@ -176,20 +176,30 @@ IS_LINUX = os.name == "posix"
 
 # Paths
 def get_app_data_dir() -> Path:
-    """Get application data directory based on platform."""
+    """Get the application data directory path based on platform.
+
+    Only computes the path. It does not create the folder, so importing the
+    app modules (for example from a script) never touches the real data
+    folder. Call ``ensure_app_data_dir()`` when the app starts.
+    """
     if IS_WINDOWS:
         base = Path(os.getenv("APPDATA", str(Path.home() / "AppData" / "Roaming")))
     else:
         base = Path.home() / ".config"
 
-    app_dir = base / APP_NAME
-    app_dir.mkdir(parents=True, exist_ok=True)
-    return app_dir
+    return base / APP_NAME
 
 
 APP_DATA_DIR = get_app_data_dir()
 CONFIG_PATH = APP_DATA_DIR / CONFIG_FILE
 LOG_PATH = APP_DATA_DIR / LOG_FILE
+
+
+def ensure_app_data_dir() -> Path:
+    """Create the application data directory if needed and return it."""
+    APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    return APP_DATA_DIR
+
 
 # About Text
 ABOUT_TEXT = f"""
