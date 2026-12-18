@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Changed
+
+- **SonarCloud cleanup, with no change to how the app works.** Three long functions are split into small helpers: the preset check, the link filter for X post titles and the X photo extractor. The thumbnail loader catches `OSError` alone, because `URLError` and `TimeoutError` are kinds of `OSError`. Two comments with a wrong `NOSONAR` form now explain the `list()` call on their own line. Tests check one condition per `assert` and change shared test classes only through `monkeypatch`.
 
 ---
 
