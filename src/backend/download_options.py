@@ -17,6 +17,7 @@ To add an option:
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import KW_ONLY, dataclass
 from typing import Any
@@ -170,6 +171,38 @@ AUDIO_CODEC_SORT = {
     "vorbis": "acodec:vorbis",
 }
 
+# Maximum video frame rate (1.3.0). 0 means any. A cap makes yt-dlp prefer
+# formats at or below it (see ``cap_format_fps``).
+MAX_FPS_ANY = 0
+MAX_FPS_CHOICES = (MAX_FPS_ANY, 60, 30)
+
+# The format terms that pick a video stream. "bestaudio" is not one of them.
+_VIDEO_TERM = re.compile(r"\b(bestvideo|best|worstvideo|worst)\b")
+
+
+def valid_max_fps(value: object) -> int:
+    """``value`` if it is a frame rate cap from ``MAX_FPS_CHOICES``, else 0 (any)."""
+    if isinstance(value, int) and not isinstance(value, bool) and value in MAX_FPS_CHOICES:
+        return value
+    return MAX_FPS_ANY
+
+
+def cap_format_fps(format_string: str, max_fps: int) -> str:
+    """Return ``format_string`` so that yt-dlp prefers formats up to ``max_fps``.
+
+    The result is two choices: first the format string with ``[fps<=?N]`` on
+    every video term, then the original string. ``<=?`` also accepts a format
+    that has no frame rate data. If no format fits under the cap, the original
+    string still downloads (at the higher rate). A cap of 0 gives the string
+    unchanged.
+    """
+    max_fps = valid_max_fps(max_fps)
+    if not max_fps or not format_string:
+        return format_string
+    capped = _VIDEO_TERM.sub(lambda match: f"{match.group(1)}[fps<=?{max_fps}]", format_string)
+    return f"{capped}/{format_string}"
+
+
 # YouTube rate-limits subtitle requests. A 2 s gap between subtitle downloads
 # avoids the HTTP 429 cascade that would otherwise abort the video download.
 SUBTITLE_SLEEP_SECONDS = 2
@@ -226,6 +259,8 @@ class DownloadOptions:
             Not used for audio-only downloads.
         audio_codec: Preferred audio codec for video downloads, a key of
             ``AUDIO_CODEC_SORT``. Not used for audio-only downloads.
+        max_fps: Highest video frame rate to prefer (30 or 60), or 0 for any.
+            Not used for audio-only downloads or with ``custom_format``.
         custom_format: A yt-dlp format string. When set, it is used instead
             of the quality preset and the codec preferences.
         auto_folder: One of ``AUTO_FOLDER_MODES``. Any mode but "off" puts
@@ -257,6 +292,7 @@ class DownloadOptions:
     audio_codec: str = CODEC_ANY
     custom_format: str = ""
     auto_folder: str = AUTO_FOLDER_OFF
+    max_fps: int = MAX_FPS_ANY
 
     @property
     def uses_auto_folder(self) -> bool:
@@ -466,7 +502,9 @@ def _format_selector(options: DownloadOptions) -> str:
     if options.custom_format:
         return options.custom_format
     # Audio-only downloads always take the best audio stream.
-    return "bestaudio" if options.audio_only else options.format_string
+    if options.audio_only:
+        return "bestaudio"
+    return cap_format_fps(options.format_string, options.max_fps)
 
 
 def _runtime_opts(ffmpeg_location: str | None, deno_path: str | None) -> dict[str, Any]:

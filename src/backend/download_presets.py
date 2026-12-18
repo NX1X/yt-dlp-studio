@@ -48,6 +48,8 @@ from .download_options import (
     FILENAME_PRESET_CUSTOM,
     FILENAME_PRESET_TITLE_QUALITY,
     FILENAME_PRESETS,
+    MAX_FPS_ANY,
+    MAX_FPS_CHOICES,
     VIDEO_CODEC_SORT,
 )
 from .download_preferences import validate_custom_format, validate_filename_template
@@ -94,6 +96,9 @@ class DownloadPreset:
     download_metadata: bool = False
     download_comments: bool = False
     speed_limit: int = 0
+    # Highest video frame rate (1.3.0): 0 (any), 60 or 30. A file from an
+    # older version has no such key and loads with 0.
+    max_fps: int = MAX_FPS_ANY
     # The file name and format options of the Settings tab
     filename_template_preset: str = FILENAME_PRESET_TITLE_QUALITY
     custom_filename_template: str = ""
@@ -248,6 +253,8 @@ def _fix_linked_options(preset: DownloadPreset, bad: list[str]) -> DownloadPrese
 def _option_ok(option: str, value: Any, data: dict[str, Any]) -> bool:
     if option in ("audio_only", "download_subtitles", "download_thumbnail", "download_metadata", "download_comments"):
         return isinstance(value, bool)
+    if option == "max_fps":
+        return isinstance(value, int) and not isinstance(value, bool) and value in MAX_FPS_CHOICES
     if option == "speed_limit":
         return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_SPEED_LIMIT
     if not isinstance(value, str):

@@ -16,7 +16,7 @@ from ..models.download_task import DownloadTask
 from ..utils.constants import PROGRESS_UPDATE_INTERVAL
 from ..utils.logger import get_logger
 from ..utils.translations import tr
-from .download_options import DownloadOptions
+from .download_options import DownloadOptions, valid_max_fps
 from .download_preferences import DownloadPreferences, get_download_preferences
 from .format_handler import FormatHandler
 from .progress_handler import ProgressHandler
@@ -62,6 +62,7 @@ def download_options_for(task: DownloadTask, preferences: DownloadPreferences | 
         audio_codec=prefs.audio_codec,
         custom_format=prefs.custom_format,
         auto_folder=prefs.auto_folder,
+        max_fps=0 if audio_only else valid_max_fps(getattr(task, "max_fps", 0)),
     )
 
 
