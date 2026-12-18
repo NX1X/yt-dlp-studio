@@ -381,9 +381,126 @@ class TestContextMenu:
     def test_double_click_failed_row_shows_error(self, queue_tab, queue_manager):
         add(queue_manager, make_task(0, status=TaskStatus.ERROR, error_message="boom"))
         queue_tab.queue_table.selectRow(0)
-        with patch.object(queue_tab, "_on_show_error_clicked") as show:
+        with patch.object(queue_tab, "_show_error_of") as show:
             queue_tab._on_row_double_clicked(0, 0)
         show.assert_called_once()
+
+
+class TestContextMenuKeepsTheClickedRow:
+    """The menu acts on the right-clicked task, not on the live selection.
+
+    The selection can change while the menu is open (a click elsewhere, or a
+    queue refresh from a progress signal), so every test builds the menu,
+    then changes the selection, then triggers the action.
+    """
+
+    @staticmethod
+    def _menu_then(queue_tab, row, change):
+        queue_tab.queue_table.selectRow(row)
+        menu = queue_tab.build_context_menu(row)
+        change()
+        return menu_actions(menu)
+
+    def test_remove_acts_on_clicked_row_when_selection_cleared(self, queue_tab, queue_manager):
+        tasks = [make_task(i, status=TaskStatus.COMPLETED) for i in range(3)]
+        add(queue_manager, *tasks)
+        actions = self._menu_then(queue_tab, 1, queue_tab.queue_table.clearSelection)
+        actions["remove"].trigger()
+        assert queue_manager.get_all_tasks() == [tasks[0], tasks[2]]
+
+    def test_remove_acts_on_clicked_row_when_selection_moved(self, queue_tab, queue_manager):
+        tasks = [make_task(i, status=TaskStatus.COMPLETED) for i in range(3)]
+        add(queue_manager, *tasks)
+        actions = self._menu_then(queue_tab, 1, lambda: queue_tab.queue_table.selectRow(0))
+        actions["remove"].trigger()
+        assert queue_manager.get_all_tasks() == [tasks[0], tasks[2]]
+
+    def test_remove_follows_the_task_when_rows_shift(self, queue_tab, queue_manager):
+        tasks = [make_task(i, status=TaskStatus.COMPLETED) for i in range(3)]
+        add(queue_manager, *tasks)
+
+        def shift():
+            queue_manager.remove_task(0)
+            queue_manager.queue_updated.emit()
+
+        actions = self._menu_then(queue_tab, 2, shift)
+        actions["remove"].trigger()
+        assert queue_manager.get_all_tasks() == [tasks[1]]
+
+    def test_remove_after_a_refresh_between_menu_and_click(self, queue_tab, queue_manager):
+        tasks = [make_task(i, status=TaskStatus.COMPLETED) for i in range(2)]
+        add(queue_manager, *tasks)
+
+        def refresh():
+            queue_tab.queue_table.clearSelection()
+            queue_tab._refresh_queue()
+
+        actions = self._menu_then(queue_tab, 1, refresh)
+        actions["remove"].trigger()
+        assert queue_manager.get_all_tasks() == [tasks[0]]
+
+    def test_remove_of_a_waiting_task_asks_and_removes_the_clicked_one(self, queue_tab, queue_manager):
+        tasks = [make_task(i) for i in range(2)]
+        add(queue_manager, *tasks)
+        actions = self._menu_then(queue_tab, 1, queue_tab.queue_table.clearSelection)
+        with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes) as ask:
+            actions["remove"].trigger()
+        ask.assert_called_once()
+        assert queue_manager.get_all_tasks() == [tasks[0]]
+
+    def test_copy_link_uses_clicked_row(self, queue_tab, queue_manager):
+        add(queue_manager, make_task(1), make_task(2))
+        actions = self._menu_then(queue_tab, 1, lambda: queue_tab.queue_table.selectRow(0))
+        actions["copy_link"].trigger()
+        assert QGuiApplication.clipboard().text() == "https://www.youtube.com/watch?v=test2"
+
+    def test_cancel_uses_clicked_row(self, queue_tab, queue_manager):
+        tasks = [make_task(i) for i in range(2)]
+        add(queue_manager, *tasks)
+        actions = self._menu_then(queue_tab, 1, queue_tab.queue_table.clearSelection)
+        actions["cancel"].trigger()
+        # A waiting task without a worker is removed by cancel.
+        assert queue_manager.get_all_tasks() == [tasks[0]]
+
+    def test_retry_uses_clicked_row(self, queue_tab, queue_manager):
+        tasks = [make_task(i, status=TaskStatus.ERROR, error_message="boom") for i in range(2)]
+        add(queue_manager, *tasks)
+        actions = self._menu_then(queue_tab, 1, lambda: queue_tab.queue_table.selectRow(0))
+        with patch.object(queue_manager, "retry_task", return_value=True) as retry:
+            actions["retry"].trigger()
+        retry.assert_called_once_with(1)
+
+    def test_move_up_and_down_use_clicked_row(self, queue_tab, queue_manager):
+        tasks = [make_task(i) for i in range(3)]
+        add(queue_manager, *tasks)
+        actions = self._menu_then(queue_tab, 1, queue_tab.queue_table.clearSelection)
+        actions["up"].trigger()
+        assert queue_manager.get_all_tasks() == [tasks[1], tasks[0], tasks[2]]
+        actions = self._menu_then(queue_tab, 2, lambda: queue_tab.queue_table.selectRow(0))
+        actions["up"].trigger()
+        assert queue_manager.get_all_tasks() == [tasks[1], tasks[2], tasks[0]]
+        actions = self._menu_then(queue_tab, 0, queue_tab.queue_table.clearSelection)
+        actions["down"].trigger()
+        assert queue_manager.get_all_tasks() == [tasks[2], tasks[1], tasks[0]]
+
+    def test_show_error_uses_clicked_row(self, queue_tab, queue_manager):
+        add(queue_manager, make_task(0), make_task(1, status=TaskStatus.ERROR, error_message="boom"))
+        actions = self._menu_then(queue_tab, 1, lambda: queue_tab.queue_table.selectRow(0))
+        with patch.object(QMessageBox, "exec", return_value=0) as exec_:
+            actions["error"].trigger()
+        exec_.assert_called_once()
+
+    def test_open_file_and_folder_use_clicked_row(self, queue_tab, queue_manager, tmp_path):
+        (tmp_path / "b.mp4").write_bytes(b"x")
+        first = make_task(0, status=TaskStatus.COMPLETED, filename="a.mp4")
+        second = make_task(1, status=TaskStatus.COMPLETED, filename="b.mp4")
+        first.output_directory = second.output_directory = str(tmp_path)
+        add(queue_manager, first, second)
+        actions = self._menu_then(queue_tab, 1, queue_tab.queue_table.clearSelection)
+        with patch("src.ui.queue_tab.open_local_path", return_value=True) as opener:
+            actions["open_file"].trigger()
+            actions["open_folder"].trigger()
+        assert [c.args[0] for c in opener.call_args_list] == [str(tmp_path / "b.mp4"), str(tmp_path)]
 
 
 class TestKeyboard:
