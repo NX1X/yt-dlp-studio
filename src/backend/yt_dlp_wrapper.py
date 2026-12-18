@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -24,14 +25,23 @@ from .download_options import (
     AUTO_FOLDER_INFO_KEY,
     AUTO_FOLDER_SITE,
     AUTO_FOLDER_TEMPLATES,
+    LIVE_WAIT_RETRY_SECONDS,
     DownloadOptions,
     build_ydl_opts,
     mask_proxy_url,
     redact_ydl_opts,
     safe_folder_name,
     site_folder_name,
+    supports_live_from_start,
 )
 from .download_preferences import DownloadPreferences, explain_download_error, get_download_preferences
+from .live_recording import (
+    LiveSession,
+    bind_session,
+    finalize_part_file,
+    install_process_tracker,
+    wait_plan,
+)
 from .side_files import iter_downloads, write_side_files
 from .subtitle_report import subtitle_notices
 from .twitter_photos import make_twitter_photo_ie
@@ -64,10 +74,11 @@ if _engine_path is not None and str(_engine_path) not in sys.path:
 try:
     from yt_dlp import YoutubeDL
     from yt_dlp import version as ytdlp_version
+    from yt_dlp.downloader import external as _external_downloader
     from yt_dlp.postprocessor import FFmpegEmbedSubtitlePP, FFmpegExtractAudioPP, FFmpegMetadataPP
     from yt_dlp.postprocessor.common import PostProcessor
     from yt_dlp.postprocessor.ffmpeg import ACODECS
-    from yt_dlp.utils import DownloadCancelled, replace_extension
+    from yt_dlp.utils import DownloadCancelled, ReExtractInfo, replace_extension
 
     logger.info(f"yt-dlp imported successfully. Version: {ytdlp_version.__version__}")
 except ImportError as e:
@@ -626,6 +637,35 @@ def _configure_ydl(ydl: Any, options: DownloadOptions, reserved_outputs: list[st
         _make_subtitles_non_fatal(ydl)
 
 
+def _make_wait_cancellable(ydl: Any, session: LiveSession) -> None:
+    """Replace yt-dlp's wait for a stream that has not started with one that Cancel can end.
+
+    yt-dlp's own loop sleeps and cannot be woken. This one has the same rule
+    for the length of the wait (``wait_plan``), reports the planned start and
+    the time left to the UI, and ends at once when ``session`` is stopped.
+    After the wait it raises ``ReExtractInfo``, as yt-dlp does, so the page
+    is read again.
+    """
+    wait_range = tuple(getattr(ydl, "params", {}).get("wait_for_video") or LIVE_WAIT_RETRY_SECONDS)
+
+    def wait_for_video(ie_result: Any = None) -> None:
+        ie_result = ie_result if isinstance(ie_result, dict) else {}
+        # The same cases in which yt-dlp does not wait: not a video, or it has formats.
+        if ie_result.get("_type", "video") != "video" or ie_result.get("formats") or ie_result.get("url"):
+            return
+        seconds, scheduled = wait_plan(ie_result, wait_range, time.time())
+        end = time.monotonic() + seconds
+        while True:
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                raise ReExtractInfo("[wait] Wait period ended", expected=True)
+            session.report_waiting(scheduled, remaining)
+            if session.stop_event.wait(min(1.0, remaining)):
+                raise DownloadCancelled("Download cancelled by user")
+
+    ydl._wait_for_video = wait_for_video
+
+
 def _post_json_path(ydl: Any, info_dict: dict[str, Any] | None) -> str | None:
     """Path of the JSON yt-dlp wrote for a whole post (a playlist result), or None."""
     if not info_dict or not info_dict.get("entries"):
@@ -702,6 +742,9 @@ class YtDlpWrapper:
         # Result of the last successful download() (reset on every call)
         self._last_output_files: list[str] = []
         self._last_title: str | None = None
+        # Live stream recording (see live_recording.py)
+        self._live: LiveSession | None = None
+        self._recording_kept = False
         logger.debug("YtDlpWrapper initialized")
 
     @property
@@ -738,6 +781,12 @@ class YtDlpWrapper:
     def last_title(self) -> str | None:
         """Video title of the last successful download, or None."""
         return self._last_title
+
+    @property
+    def recording_kept(self) -> bool:
+        """True if the last download was a live recording that Stop (or the
+        maximum length) ended and that left a file. It then counts as done."""
+        return self._recording_kept
 
     def _get_ffmpeg_location(self) -> str | None:
         """
@@ -1113,6 +1162,7 @@ class YtDlpWrapper:
         # Output paths this download reserved for auto-numbering; released
         # in the finally block below.
         reserved_outputs: list[str] = []
+        self._begin_live(options)
         try:
             return self._run_download(options, ydl_opts, log_bridge, reserved_outputs)
         except Exception as e:
@@ -1124,6 +1174,7 @@ class YtDlpWrapper:
             self._record_failure(e, log_bridge, options)
             return False
         finally:
+            self._end_live()
             # The file exists now (or the download failed), so the
             # reservation is no longer needed.
             _release_outputs(reserved_outputs)
@@ -1136,6 +1187,8 @@ class YtDlpWrapper:
         self._user_error = None
         self._last_output_files = []
         self._last_title = None
+        self._recording_kept = False
+        self._live = None
 
     def _prepare_ydl_opts(self, options: DownloadOptions) -> dict[str, Any]:
         """Find FFmpeg and Deno, build the yt-dlp options and log them."""
@@ -1176,25 +1229,94 @@ class YtDlpWrapper:
                 return False
 
             _configure_ydl(ydl, options, reserved_outputs)
+            if self._live is not None:
+                _make_wait_cancellable(ydl, self._live)
             logger.info("✓ yt-dlp initialized successfully")
             logger.info(f"✓ Starting download from: {options.url}")
 
-            info_dict = ydl.extract_info(options.url, download=True)
+            info_dict = self._extract_info(ydl, options.url)
+            kept_files = self._kept_recording_files(info_dict)
 
             if self._download_cancelled:
                 logger.info("Download was cancelled")
                 return False
 
-            output_files = _require_output_files(info_dict, log_bridge, use_warning=supports_photo_posts(options.url))
-            self._report_missing_subtitles(options, info_dict)
-            write_side_files(
-                info_dict,
-                metadata=options.download_metadata,
-                comments=options.download_comments,
-                post_json=_post_json_path(ydl, info_dict),
+            output_files = kept_files or _require_output_files(
+                info_dict, log_bridge, use_warning=supports_photo_posts(options.url)
             )
-            self._record_success(output_files, info_dict)
+            if info_dict:
+                self._report_missing_subtitles(options, info_dict)
+                write_side_files(
+                    info_dict,
+                    metadata=options.download_metadata,
+                    comments=options.download_comments,
+                    post_json=_post_json_path(ydl, info_dict),
+                )
+            self._record_success(output_files, info_dict or {})
             return True
+
+    # -- live stream recording ---------------------------------------------
+
+    def _begin_live(self, options: DownloadOptions) -> None:
+        """Start the live session of a live recording (none for a normal download)."""
+        self._live = None
+        if not options.live_stream:
+            return
+        if options.live_from_start and not supports_live_from_start(options.url):
+            self._tell_user(tr("live_log_from_start_youtube_only"))
+        self._live = LiveSession(
+            max_seconds=options.live_max_seconds,
+            emit=self._emit_progress,
+            log=self._tell_user,
+        )
+        install_process_tracker(_external_downloader)
+        bind_session(self._live)
+
+    def _end_live(self) -> None:
+        """Stop the helper thread of the live session. The session stays for the result."""
+        if self._live is not None:
+            bind_session(None)
+            self._live.close()
+
+    def _emit_progress(self, data: dict[str, Any]) -> None:
+        """Send a progress report that does not come from yt-dlp (waiting, FFmpeg recording)."""
+        if self.progress_callback and not self._download_cancelled:
+            self.progress_callback(data)
+
+    def _extract_info(self, ydl: Any, url: str) -> dict[str, Any] | None:
+        """Run yt-dlp. A live recording that was stopped may end with an error; that is not a failure."""
+        try:
+            return ydl.extract_info(url, download=True)
+        except (KeyboardInterrupt, Exception):
+            if not self._can_keep_recording():
+                raise
+            logger.info("The stopped live recording ended with an error; keeping the file", exc_info=True)
+            return None
+
+    def _can_keep_recording(self) -> bool:
+        """True if a recording was running and Stop (or the maximum length) ended it."""
+        live = self._live
+        return live is not None and live.recording and live.stop_requested and not self._download_cancelled
+
+    def _kept_recording_files(self, info_dict: dict[str, Any] | None) -> list[str]:
+        """The files of a recording that was stopped, or [] if this was not one.
+
+        Normally yt-dlp has finished the file. If it ended with an error, the
+        ``.part`` file is renamed. If nothing was recorded, the download
+        counts as cancelled.
+        """
+        if not self._can_keep_recording():
+            return []
+        files = _existing_output_files(info_dict)
+        if not files and self._live is not None:
+            kept = finalize_part_file(self._live.part_path, ".ts" if self._live.mpegts else "")
+            files = [kept] if kept else []
+        if files:
+            self._recording_kept = True
+            self._tell_user(tr("live_log_recording_kept"))
+        else:
+            self._download_cancelled = True
+        return files
 
     def _tell_user(self, message: str) -> None:
         """Send a message to the Activity log, if the caller gave a callback."""
@@ -1266,6 +1388,14 @@ class YtDlpWrapper:
         reports yet) the cancel waits until the first report.
         """
         logger.info("Download cancellation requested")
+        live = self._live
+        if live is not None:
+            # A recording that runs is ended cleanly and kept. Before it runs
+            # (waiting for the stream), this is a normal cancel.
+            if not live.recording:
+                self._download_cancelled = True
+            live.request_stop()
+            return
         self._download_cancelled = True
 
     def _progress_hook(self, d: dict[str, Any]) -> None:
@@ -1278,6 +1408,14 @@ class YtDlpWrapper:
         # A cancel stops the download at the next progress report (each chunk
         # or fragment) instead of after the whole file. yt-dlp lets
         # DownloadCancelled from a hook pass up to extract_info.
+        live = self._live
+        if live is not None and d.get("status") == "downloading":
+            d["live"] = True
+            live.note_hook(d)
+            if live.stop_requested and not self._download_cancelled:
+                # yt-dlp ends a live download cleanly on KeyboardInterrupt and
+                # still merges and finishes the file.
+                raise KeyboardInterrupt
         if self._download_cancelled:
             logger.debug("Progress hook detected cancellation")
             raise DownloadCancelled("Download cancelled by user")

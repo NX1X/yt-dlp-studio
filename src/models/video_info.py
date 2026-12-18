@@ -35,6 +35,9 @@ class VideoInfo:
         automatic_captions: Dict of available auto-generated captions
         is_photo: True for a post that holds photos only (no duration, no
             formats)
+        live_status: yt-dlp's ``live_status`` ("is_live", "is_upcoming",
+            "was_live", "not_live", "post_live"), or "" if unknown
+        release_timestamp: Scheduled start of a stream as a Unix time, or None
     """
 
     title: str
@@ -51,6 +54,13 @@ class VideoInfo:
     subtitles: dict[str, list[dict[str, Any]]] = None
     automatic_captions: dict[str, list[dict[str, Any]]] = None
     is_photo: bool = False
+    live_status: str = ""
+    release_timestamp: float | None = None
+
+    @property
+    def is_live_stream(self) -> bool:
+        """True for a running or a scheduled live stream (not a finished one)."""
+        return self.live_status in ("is_live", "is_upcoming")
 
     def __post_init__(self):
         """Initialize mutable default values."""
@@ -88,6 +98,8 @@ class VideoInfo:
             subtitles=info_dict.get("subtitles", {}),
             automatic_captions=info_dict.get("automatic_captions", {}),
             is_photo=is_photo_post(info_dict),
+            live_status=_live_status(info_dict),
+            release_timestamp=_number_or_none(info_dict.get("release_timestamp")),
         )
 
     def get_available_subtitle_languages(self) -> list[str]:
@@ -140,3 +152,18 @@ class VideoInfo:
     def __repr__(self) -> str:
         """String representation for debugging."""
         return f"VideoInfo(title='{self.title}', duration={self.duration}s, uploader='{self.uploader}')"
+
+
+def _live_status(info_dict: dict[str, Any]) -> str:
+    """The ``live_status`` of the info, from ``is_live`` if yt-dlp gave no status."""
+    status = info_dict.get("live_status")
+    if isinstance(status, str) and status:
+        return status
+    return "is_live" if info_dict.get("is_live") is True else ""
+
+
+def _number_or_none(value: Any) -> float | None:
+    """``value`` as a float, or None if it is not a number."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)

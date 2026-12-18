@@ -43,6 +43,7 @@ from ..utils.logger import get_logger
 from ..utils.status_labels import task_status_text
 from ..utils.translations import tr, tr_count
 from .display_format import duration_text, link_text, ltr, open_local_path, quality_label, size_text, speed_text
+from .live_text import live_waiting_text
 from .start_at_dialog import StartAtDialog
 from .status_messages import show_status
 from .table_delegates import IS_LINK_ROLE, PROGRESS_ROLE, STATUS_KIND_ROLE, LinkAwareDelegate, StatusDelegate
@@ -369,6 +370,17 @@ class QueueTab(QWidget):
         size = size_text(task.file_size)
         speed = speed_text(task.download_speed) if downloading else ""
         eta = duration_text(task.eta_seconds) if downloading else ""
+        live_waiting = downloading and task.live_waiting
+        live_recording = downloading and task.live_recording
+        if status_item is not None and (live_waiting or live_recording):
+            status_item.setData(PROGRESS_ROLE, None)  # no percent for a live stream
+            status_item.setText(live_waiting_text(task) if live_waiting else tr("live_recording_short"))
+        elif status_item is not None:
+            status_item.setText(task_status_text(task.status))
+        if live_waiting:
+            eta = ""
+        elif live_recording:
+            eta = duration_text(task.live_elapsed)  # the time recorded so far
         for column, text in ((COL_SIZE, size), (COL_SPEED, speed), (COL_ETA, eta)):
             item = self.queue_table.item(row, column)
             if item is None:

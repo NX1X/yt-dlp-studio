@@ -16,7 +16,7 @@ from ..models.download_task import DownloadTask
 from ..utils.constants import PROGRESS_UPDATE_INTERVAL
 from ..utils.logger import get_logger
 from ..utils.translations import tr
-from .download_options import DownloadOptions, valid_max_fps
+from .download_options import DownloadOptions, supports_live_from_start, valid_live_max_minutes, valid_max_fps
 from .download_preferences import DownloadPreferences, get_download_preferences
 from .format_handler import FormatHandler
 from .progress_handler import ProgressHandler
@@ -63,6 +63,9 @@ def download_options_for(task: DownloadTask, preferences: DownloadPreferences | 
         custom_format=prefs.custom_format,
         auto_folder=prefs.auto_folder,
         max_fps=0 if audio_only else valid_max_fps(getattr(task, "max_fps", 0)),
+        live_stream=getattr(task, "live_mode", False),
+        live_from_start=getattr(task, "live_from_start", False) and supports_live_from_start(task.url),
+        live_max_seconds=valid_live_max_minutes(getattr(task, "live_max_minutes", 0)) * 60,
     )
 
 
@@ -185,6 +188,11 @@ class DownloadWorker(QThread):
                     # name is not known yet.
                     if video_info.title:
                         self.task.title = video_info.title
+                    if video_info.is_live_stream and not self.task.live_mode:
+                        # A live stream is always recorded as one: it waits for
+                        # the start, and Stop keeps the file.
+                        self.task.live_mode = True
+                        self.log_message.emit(tr("live_log_detected"))
                     self.download_started.emit(video_info.title)
                     self.log_message.emit(f"Downloading: {video_info.title}")
                 else:
@@ -203,8 +211,10 @@ class DownloadWorker(QThread):
 
             success = self.wrapper.download(options)
 
-            # Check result
-            if self._is_cancelled:
+            # Check result. Stop on a live recording keeps the file: that is a success.
+            if success and self.wrapper.recording_kept:
+                self._handle_success()
+            elif self._is_cancelled:
                 self._handle_cancellation()
             elif success:
                 self._handle_success()
@@ -250,6 +260,9 @@ class DownloadWorker(QThread):
         # Throttle progress updates to avoid UI lag
         current_time = time.time()
         status = raw_data.get("status", "")
+        if status == "waiting":
+            self._on_waiting(raw_data)
+            return
         if status == "downloading" and (current_time - self._last_progress_time) < PROGRESS_UPDATE_INTERVAL:
             return  # Skip this update
         self._last_progress_time = current_time
@@ -258,12 +271,17 @@ class DownloadWorker(QThread):
         clean_data = ProgressHandler.parse_progress(raw_data)
 
         # Update task
+        if clean_data["live"]:
+            # No percent and no ETA for a live stream: the size and the time so far.
+            self.task.clear_live_state()
+            self.task.live_recording = True
+            self.task.live_elapsed = clean_data["elapsed"]
         self.task.update_progress(
             progress_percent=clean_data["percent"],
             download_speed=clean_data["speed"],
             eta_seconds=clean_data["eta"],
             downloaded_bytes=clean_data["downloaded"],
-            file_size=clean_data["total"],
+            file_size=clean_data["downloaded"] if clean_data["live"] else clean_data["total"],
         )
 
         # Emit signal to GUI
@@ -273,6 +291,17 @@ class DownloadWorker(QThread):
         if clean_data["status"] == "downloading":
             log_msg = ProgressHandler.create_progress_message(clean_data)
             self.log_message.emit(log_msg)
+
+    def _on_waiting(self, raw_data: dict[str, Any]) -> None:
+        """The stream has not started: show it in the UI (the log gets one line)."""
+        clean_data = ProgressHandler.parse_progress(raw_data)
+        first = not self.task.live_waiting
+        self.task.live_waiting = True
+        self.task.live_scheduled_start = clean_data["scheduled_start"]
+        self.task.live_recording = False
+        if first:
+            self.log_message.emit(tr("live_waiting_status"))
+        self.progress_updated.emit(clean_data)
 
     def _handle_success(self) -> None:
         """Handle successful download completion (v3.0.0 - added success alert)."""

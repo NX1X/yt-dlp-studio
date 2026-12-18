@@ -80,6 +80,15 @@ class DownloadTask:
     # Number of automatic retries already used. The queue manager reads this
     # so an automatic retry can never loop; a manual retry resets it.
     retry_count: int = 0
+    # Live stream recording (1.4.0). Old queue files have none of these.
+    live_mode: bool = False  # record a live stream (waits for it, Stop keeps the file)
+    live_from_start: bool = False  # record from the start of the stream (YouTube only)
+    live_max_minutes: int = 0  # stop by itself after this many minutes, 0 = no limit
+    # Live state shown in the UI. Not stored in the queue file.
+    live_waiting: bool = False  # the stream has not started yet
+    live_scheduled_start: float | None = None  # planned start (Unix time), if known
+    live_recording: bool = False  # a recording is running
+    live_elapsed: int = 0  # seconds recorded so far
 
     def start(self) -> None:
         """Mark task as started."""
@@ -94,6 +103,7 @@ class DownloadTask:
             filename: Name of the downloaded file inside ``output_directory``
         """
         self.status = TaskStatus.COMPLETED
+        self.clear_live_state()
         self.completed_at = datetime.now()
         self.filename = filename
         self.progress_percent = 100.0
@@ -106,12 +116,14 @@ class DownloadTask:
             error_message: Error description
         """
         self.status = TaskStatus.ERROR
+        self.clear_live_state()
         self.error_message = error_message
         self.completed_at = datetime.now()
 
     def cancel(self) -> None:
         """Mark task as cancelled."""
         self.status = TaskStatus.CANCELLED
+        self.clear_live_state()
         self.completed_at = datetime.now()
 
     def reset_for_retry(self) -> None:
@@ -127,8 +139,16 @@ class DownloadTask:
         self.download_speed = 0.0
         self.eta_seconds = 0
         self.downloaded_bytes = 0
+        self.clear_live_state()
         self.started_at = None
         self.completed_at = None
+
+    def clear_live_state(self) -> None:
+        """Forget the waiting and recording state of a live stream."""
+        self.live_waiting = False
+        self.live_scheduled_start = None
+        self.live_recording = False
+        self.live_elapsed = 0
 
     def to_dict(self) -> dict:
         """
@@ -271,6 +291,9 @@ _PERSISTED_FIELDS: dict[str, type | tuple[type, ...]] = {
     "auto_number_duplicates": bool,
     "max_fps": int,
     "retry_count": int,
+    "live_mode": bool,
+    "live_from_start": bool,
+    "live_max_minutes": int,
 }
 
 _REQUIRED_FIELDS = ("url", "output_directory", "quality")
@@ -318,4 +341,6 @@ def _check_field_values(kwargs: dict) -> None:
         kwargs["selected_subtitles"] = list(subtitles)
 
     if kwargs.get("retry_count", 0) < 0 or kwargs.get("speed_limit", 0) < 0 or kwargs.get("max_fps", 0) < 0:
+        raise ValueError("task has a negative number")
+    if kwargs.get("live_max_minutes", 0) < 0:
         raise ValueError("task has a negative number")

@@ -7,6 +7,7 @@ This module processes raw progress data from yt-dlp into a clean format for the 
 from typing import Any
 
 from ..utils.logger import get_logger
+from ..utils.translations import tr
 
 logger = get_logger()
 
@@ -36,6 +37,11 @@ class ProgressHandler:
                 - downloaded: Bytes downloaded
                 - total: Total file size in bytes
                 - filename: Output filename
+                - live: True for a live recording or for waiting for a stream
+                - elapsed: Seconds recorded so far (live only, else 0)
+                - scheduled_start: Planned start of a stream as a Unix time,
+                  or None (status "waiting" only)
+                - remaining: Seconds until the next try (status "waiting" only)
 
         Example:
             >>> raw = {...}  # From yt-dlp
@@ -53,6 +59,10 @@ class ProgressHandler:
             "downloaded": 0,
             "total": 0,
             "filename": "",
+            "live": False,
+            "elapsed": 0,
+            "scheduled_start": None,
+            "remaining": 0,
         }
 
         try:
@@ -64,7 +74,13 @@ class ProgressHandler:
             clean_data["filename"] = raw_data.get("filename", "")
 
             # Handle different statuses
-            if status == "downloading":
+            if status == "waiting":
+                clean_data.update(ProgressHandler._parse_waiting(raw_data))
+
+            elif status == "downloading" and raw_data.get("live"):
+                clean_data.update(ProgressHandler._parse_live(raw_data))
+
+            elif status == "downloading":
                 clean_data.update(ProgressHandler._parse_downloading(raw_data))
 
             elif status == "finished":
@@ -79,6 +95,30 @@ class ProgressHandler:
             logger.exception("Error parsing progress data")
 
         return clean_data
+
+    @staticmethod
+    def _parse_waiting(raw_data: dict[str, Any]) -> dict[str, Any]:
+        """Parse the report of a live stream that has not started."""
+        scheduled = raw_data.get("scheduled_start")
+        remaining = raw_data.get("remaining")
+        return {
+            "live": True,
+            "scheduled_start": scheduled if isinstance(scheduled, (int, float)) else None,
+            "remaining": max(0, int(remaining)) if isinstance(remaining, (int, float)) else 0,
+        }
+
+    @staticmethod
+    def _parse_live(raw_data: dict[str, Any]) -> dict[str, Any]:
+        """Parse a live recording: the size and the time so far, no percent and no ETA."""
+        downloaded = raw_data.get("downloaded_bytes") or 0
+        elapsed = raw_data.get("elapsed")
+        speed = raw_data.get("speed")
+        return {
+            "live": True,
+            "downloaded": downloaded,
+            "elapsed": max(0, int(elapsed)) if isinstance(elapsed, (int, float)) else 0,
+            "speed": float(speed) if isinstance(speed, (int, float)) else 0.0,
+        }
 
     @staticmethod
     def _parse_downloading(raw_data: dict[str, Any]) -> dict[str, Any]:
@@ -146,6 +186,18 @@ class ProgressHandler:
             >>> print(msg)  # "Downloading: 45.3% at 1.2 MB/s (ETA: 30s)"
         """
         status = progress_data.get("status", "unknown")
+
+        if status == "waiting":
+            return tr("live_waiting_status")
+
+        if status == "downloading" and progress_data.get("live"):
+            from ..utils.file_helper import FileHelper
+
+            return tr(
+                "live_progress_log",
+                time=FileHelper.format_time(progress_data.get("elapsed", 0)),
+                size=FileHelper.format_size(progress_data.get("downloaded", 0)),
+            )
 
         if status == "downloading":
             percent = progress_data.get("percent", 0)

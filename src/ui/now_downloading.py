@@ -27,7 +27,8 @@ from PySide6.QtWidgets import (
 from ..backend.queue_manager import QueueManager
 from ..models.download_task import DownloadTask, TaskStatus
 from ..utils.translations import tr, tr_count
-from .display_format import duration_text, link_text, percent_text, speed_text
+from .display_format import duration_text, link_text, percent_text, size_text, speed_text
+from .live_text import live_waiting_text
 
 
 class DownloadRow(QWidget):
@@ -84,6 +85,9 @@ class DownloadRow(QWidget):
 
         percent = float(task.progress_percent or 0.0)
         self.progress_bar.setValue(int(percent * 10))
+        if task.live_waiting or task.live_recording:
+            self._show_live()
+            return
         if percent <= 0 and not task.download_speed:
             # No progress report yet: yt-dlp is still reading the page.
             self.progress_bar.setRange(0, 0)
@@ -106,6 +110,23 @@ class DownloadRow(QWidget):
             eta = duration_text(task.eta_seconds)
             self.eta_label.setText(tr("now_time_left", time=eta) if eta else "")
         self.progress_bar.setAccessibleName(tr("now_progress_accessible", title=title, percent=percent_text(percent)))
+
+    def _show_live(self) -> None:
+        """A live stream: the waiting state, or the time and size so far. No percent, no ETA."""
+        task = self.task
+        self.progress_bar.setRange(0, 0)
+        self.percent_label.setText("")
+        self.eta_label.setText("")
+        if task.live_waiting:
+            text = live_waiting_text(task)
+        else:
+            text = tr(
+                "live_recording_status",
+                time=duration_text(task.live_elapsed) or "0:00",
+                size=size_text(task.downloaded_bytes),
+            )
+        self.speed_label.setText(text)
+        self.progress_bar.setAccessibleName(text)
 
     def resizeEvent(self, event) -> None:  # noqa: N802 - Qt override
         super().resizeEvent(event)
