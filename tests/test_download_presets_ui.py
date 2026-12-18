@@ -99,7 +99,8 @@ class TestLayout:
     def test_row_is_compact(self, tab):
         bar = tab.presets_bar
         assert bar.combo.itemText(0) == tr("preset_placeholder")
-        assert bar.combo.count() == 1
+        # Placeholder, "Built-in presets" heading and the four built-ins
+        assert bar.combo.count() == 6
         assert bar.menu_button.property("buttonStyle") == "secondary"
         assert [a.text() for a in bar.menu_button.menu().actions() if a.text()] == [
             tr("action_preset_save"),
@@ -176,9 +177,83 @@ class TestCaptureAndApply:
         preset = DownloadPreset(name="Music", audio_only=True)
         config_manager.update_config(download_presets=[preset.to_dict()])
         tab.presets_bar.reload()
-        tab.presets_bar.combo.setCurrentIndex(1)
-        tab.presets_bar.combo.activated.emit(1)
+        index = tab.presets_bar.combo.findData("Music")
+        tab.presets_bar.combo.setCurrentIndex(index)
+        tab.presets_bar.combo.activated.emit(index)
         assert tab._is_audio_mode
+
+
+class TestBuiltinPresetsBar:
+    def _pick(self, bar, builtin_id):
+        index = bar.combo.findData(builtin_id, bar_module.BUILTIN_ROLE)
+        assert index > 0
+        bar.combo.setCurrentIndex(index)
+        bar.combo.activated.emit(index)
+
+    def test_listed_first_in_current_language(self, tab):
+        combo = tab.presets_bar.combo
+        texts = [combo.itemText(i) for i in range(combo.count())]
+        assert texts[1] == tr("preset_group_builtin")
+        assert texts[2:] == [
+            tr(k)
+            for k in (
+                "preset_builtin_music",
+                "preset_builtin_video",
+                "preset_builtin_small",
+                "preset_builtin_subtitles",
+            )
+        ]
+        assert not combo.model().item(1).isEnabled()
+
+    def test_hebrew_names(self, qtbot, config_manager):
+        get_translation_manager().set_language("he")
+        with patch.object(DownloadTab, "_auto_detect_clipboard_url"):
+            tab = DownloadTab(config_manager, QueueManager(max_concurrent=1))
+        qtbot.addWidget(tab)
+        combo = tab.presets_bar.combo
+        assert "מוזיקה (MP3 320 kbps)" in combo.itemText(2)
+
+    def test_apply_music(self, tab, config_manager):
+        self._pick(tab.presets_bar, "music")
+        assert tab._is_audio_mode
+        assert tab.embed_cover_checkbox.isChecked()
+        assert not tab.thumbnail_checkbox.isChecked()
+        assert tab._current_quality() == "Audio 320kbps"
+
+    def test_apply_subtitles(self, tab):
+        self._pick(tab.presets_bar, "subtitles")
+        assert not tab._is_audio_mode
+        assert tab.subtitles_checkbox.isChecked()
+        assert tab.subtitle_langs_input.text() == "he,en"
+        assert tab.subtitle_mode_combo.currentData() == "both"
+
+    def test_cannot_rename_or_delete(self, tab):
+        self._pick(tab.presets_bar, "video")
+        assert not tab.presets_bar.rename_action.isEnabled()
+        assert not tab.presets_bar.delete_action.isEnabled()
+        assert tab.presets_bar.selected_name() is None
+
+    def test_not_stored_or_exported(self, tab, config_manager, monkeypatch, boxes, tmp_path):
+        assert config_manager.get_config().download_presets == []
+        assert not tab.presets_bar.export_action.isEnabled()
+        tab.presets_bar.export_presets()
+        assert boxes[-1][0] == "information"
+        _save(tab, monkeypatch, "Mine")
+        assert tab.presets_bar.export_action.isEnabled()
+        path = tmp_path / "out.json"
+        monkeypatch.setattr(bar_module.QFileDialog, "getSaveFileName", lambda *a, **k: (str(path), ""))
+        tab.presets_bar.export_presets()
+        names = [p["name"] for p in json.loads(path.read_text(encoding="utf-8"))["presets"]]
+        assert names == ["Mine"]
+
+    def test_user_preset_with_builtin_name_does_not_clash(self, tab, config_manager, monkeypatch, boxes):
+        name = tr("preset_builtin_video")
+        _save(tab, monkeypatch, name)
+        assert [p.name for p in load_presets(config_manager.get_config())] == [name]
+        assert tab.presets_bar.selected_name() == name
+        # Picking the built-in still selects the built-in
+        self._pick(tab.presets_bar, "video")
+        assert tab.presets_bar.selected_name() is None
 
 
 class TestManage:
@@ -236,7 +311,7 @@ class TestManage:
         tab.presets_bar.delete_selected()
         assert boxes[-1][0] == "question"
         assert load_presets(config_manager.get_config()) == []
-        assert tab.presets_bar.combo.count() == 1
+        assert tab.presets_bar.combo.count() == 6
 
     def test_rename(self, tab, config_manager, monkeypatch, boxes):
         _save(tab, monkeypatch, "Music")
@@ -398,3 +473,30 @@ def tr_count_text(key, count, **kwargs):
     from src.utils.translations import tr_count
 
     return tr_count(key, count, **kwargs)
+
+
+class TestNewControls:
+    def test_capture_and_apply_round_trip(self, tab):
+        tab.embed_cover_checkbox.setChecked(True)
+        tab.subtitle_mode_combo.setCurrentIndex(tab.subtitle_mode_combo.findData("separate"))
+        preset = tab.capture_preset("P")
+        assert preset.embed_thumbnail is True
+        assert preset.subtitle_mode == "separate"
+        tab.apply_preset(DownloadPreset(name="Default"))
+        assert not tab.embed_cover_checkbox.isChecked()
+        assert tab.subtitle_mode_combo.currentData() == "embed"
+        tab.apply_preset(preset)
+        assert tab.embed_cover_checkbox.isChecked()
+        assert tab.subtitle_mode_combo.currentData() == "separate"
+
+    def test_task_carries_the_options(self, tab):
+        tab.embed_cover_checkbox.setChecked(True)
+        tab.subtitle_mode_combo.setCurrentIndex(tab.subtitle_mode_combo.findData("both"))
+        task = tab._build_task("https://youtube.com.example.net/watch", "/tmp/out")
+        assert task.embed_thumbnail is True
+        assert task.subtitle_mode == "both"
+
+    def test_mode_combo_follows_the_subtitles_checkbox(self, tab):
+        assert not tab.subtitle_mode_combo.isEnabled()
+        tab.subtitles_checkbox.setChecked(True)
+        assert tab.subtitle_mode_combo.isEnabled()

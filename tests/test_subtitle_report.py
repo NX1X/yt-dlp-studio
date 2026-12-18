@@ -110,11 +110,11 @@ def test_nothing_is_said_when_all_are_there_or_subtitles_are_off(run):
 
 
 def test_a_failing_log_callback_does_not_fail_the_download(monkeypatch, tmp_path):
-    _RecordingYDL.runs = []
+    monkeypatch.setattr(_RecordingYDL, "runs", [])
     monkeypatch.setattr(mod, "YoutubeDL", _RecordingYDL)
     monkeypatch.setattr(mod.YtDlpWrapper, "_get_ffmpeg_location", lambda self: FFMPEG_DIR)
     monkeypatch.setattr(mod.YtDlpWrapper, "_get_deno_location", lambda self: DENO_PATH)
-    _RecordingYDL.extract = staticmethod(lambda ydl, url: _write_output(ydl, info=_info()))
+    monkeypatch.setattr(_RecordingYDL, "extract", staticmethod(lambda ydl, url: _write_output(ydl, info=_info())))
 
     def boom(message):
         raise RuntimeError("callback failed")

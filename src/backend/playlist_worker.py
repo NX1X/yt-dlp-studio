@@ -8,6 +8,7 @@ without blocking the UI.
 from PySide6.QtCore import QThread, Signal
 
 from ..utils.logger import get_logger
+from ..utils.translations import tr
 from .playlist_fetcher import PlaylistFetcher, PlaylistInfo
 
 logger = get_logger()
@@ -52,9 +53,7 @@ class PlaylistWorker(QThread):
             playlist_info = PlaylistFetcher.fetch_playlist_info(self.url)
 
             if playlist_info is None:
-                error_msg = (
-                    "Could not extract playlist information. The URL may be invalid or the playlist may be unavailable."
-                )
+                error_msg = tr("errfetch_playlist_no_info")
                 logger.error(error_msg)
                 self.fetch_failed.emit(error_msg)
                 return
@@ -65,6 +64,6 @@ class PlaylistWorker(QThread):
             self.playlist_fetched.emit(playlist_info)
 
         except Exception as e:
-            error_msg = f"Error fetching playlist info: {str(e)}"
+            error_msg = tr("errfetch_playlist_failed", error=str(e))
             logger.error(error_msg)
             self.fetch_failed.emit(error_msg)

@@ -9,6 +9,7 @@ from PySide6.QtCore import QThread, Signal
 
 from ..models.video_info import VideoInfo
 from ..utils.logger import get_logger
+from ..utils.translations import tr
 from .yt_dlp_wrapper import YtDlpWrapper
 
 logger = get_logger()
@@ -54,9 +55,7 @@ class VideoInfoWorker(QThread):
             video_info = wrapper.get_video_info(self.url)
 
             if video_info is None:
-                error_msg = (
-                    "Could not extract video information. The URL may be invalid or the video may be unavailable."
-                )
+                error_msg = tr("errfetch_video_no_info")
                 logger.error(error_msg)
                 self.fetch_failed.emit(error_msg)
                 return
@@ -65,6 +64,6 @@ class VideoInfoWorker(QThread):
             self.info_fetched.emit(video_info)
 
         except Exception as e:
-            error_msg = f"Error fetching video info: {str(e)}"
+            error_msg = tr("errfetch_video_failed", error=str(e))
             logger.error(error_msg)
             self.fetch_failed.emit(error_msg)

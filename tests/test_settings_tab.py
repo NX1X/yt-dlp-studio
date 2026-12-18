@@ -257,3 +257,16 @@ class TestPaths:
         monkeypatch.setattr(st_module.QDesktopServices, "openUrl", lambda url: False)
         tab._open_folder(blocker / "sub")
         assert not (blocker / "sub").exists()
+
+
+class TestTextSize:
+    def test_choosing_a_size_applies_and_saves_it(self, tab, config_manager, theme):
+        tab.text_size_combo.setCurrentIndex(tab.text_size_combo.findData(130))
+        theme.set_text_scale.assert_called_once_with(130)
+        assert config_manager.get_config().text_scale == 130
+
+    def test_the_combo_shows_the_saved_size(self, qtbot, config_manager):
+        config_manager.update_config(text_scale=150)
+        widget = SettingsTab(config_manager)
+        qtbot.addWidget(widget)
+        assert widget.text_size_combo.currentData() == 150

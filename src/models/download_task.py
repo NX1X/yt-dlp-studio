@@ -65,7 +65,9 @@ class DownloadTask:
     completed_at: datetime | None = None
     # v1.7.0 features
     download_thumbnail: bool = True
+    embed_thumbnail: bool = False  # Put the thumbnail into the file as cover art
     download_subtitles: bool = False
+    subtitle_mode: str = "embed"  # "embed", "separate" or "both"
     subtitle_languages: str = "en"
     speed_limit: int = 0  # KB/s (0 means unlimited)
     # v2.0.0 features
@@ -76,6 +78,7 @@ class DownloadTask:
     download_metadata: bool = False  # Download metadata (comments, description, etc.)
     download_comments: bool = False  # Download comments to separate .txt file (v2.0.0)
     auto_number_duplicates: bool = True  # Automatically number duplicate files
+    max_fps: int = 0  # Highest video frame rate to prefer (30, 60), 0 = any (1.3.0)
     # Number of automatic retries already used. The queue manager reads this
     # so an automatic retry can never loop; a manual retry resets it.
     retry_count: int = 0
@@ -259,6 +262,8 @@ _PERSISTED_FIELDS: dict[str, type | tuple[type, ...]] = {
     "title": str,
     "error_message": str,
     "download_thumbnail": bool,
+    "embed_thumbnail": bool,
+    "subtitle_mode": str,
     "download_subtitles": bool,
     "subtitle_languages": str,
     "speed_limit": int,
@@ -268,6 +273,7 @@ _PERSISTED_FIELDS: dict[str, type | tuple[type, ...]] = {
     "download_metadata": bool,
     "download_comments": bool,
     "auto_number_duplicates": bool,
+    "max_fps": int,
     "retry_count": int,
 }
 
@@ -309,11 +315,14 @@ def _check_field_values(kwargs: dict) -> None:
         if not kwargs[name]:
             raise ValueError(f"task field '{name}' is empty")
 
+    if kwargs.get("subtitle_mode", "embed") not in ("embed", "separate", "both"):
+        raise ValueError("task field 'subtitle_mode' has an unknown value")
+
     subtitles = kwargs.get("selected_subtitles")
     if subtitles is not None:
         if not all(isinstance(item, str) for item in subtitles):
             raise ValueError("task field 'selected_subtitles' must be a list of strings")
         kwargs["selected_subtitles"] = list(subtitles)
 
-    if kwargs.get("retry_count", 0) < 0 or kwargs.get("speed_limit", 0) < 0:
+    if kwargs.get("retry_count", 0) < 0 or kwargs.get("speed_limit", 0) < 0 or kwargs.get("max_fps", 0) < 0:
         raise ValueError("task has a negative number")

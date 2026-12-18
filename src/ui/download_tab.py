@@ -43,6 +43,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..backend.config_manager import ConfigManager
+from ..backend.download_options import MAX_FPS_ANY, MAX_FPS_CHOICES, SUBTITLE_MODES, valid_max_fps
 from ..backend.download_presets import DownloadPreset
 from ..backend.format_handler import FormatHandler
 from ..backend.playlist_worker import PlaylistWorker
@@ -334,6 +335,7 @@ class DownloadTab(QWidget):
 
         self.quality_combo.currentIndexChanged.connect(self._on_quality_changed)
         self.download_type_combo.currentIndexChanged.connect(self._on_download_type_changed)
+        self.audio_format_combo.currentIndexChanged.connect(self._update_bitrate_enabled)
         self._update_quality_options()
 
         # Row 5: folder
@@ -418,7 +420,17 @@ class DownloadTab(QWidget):
         self.select_subs_button.setProperty("buttonStyle", "secondary")
         self.select_subs_button.setToolTip(tr("tooltip_select_subs"))
         self.select_subs_button.clicked.connect(self._on_select_subtitles_clicked)
-        for widget_ in (self.subtitle_langs_label, self.subtitle_langs_input, self.select_subs_button):
+        self.subtitle_mode_combo = QComboBox()
+        for mode in SUBTITLE_MODES:
+            self.subtitle_mode_combo.addItem(tr(f"subtitle_mode_{mode}"), mode)
+        self.subtitle_mode_combo.setToolTip(tr("tooltip_subtitle_mode"))
+        self.subtitle_mode_combo.setAccessibleName(tr("tooltip_subtitle_mode"))
+        for widget_ in (
+            self.subtitle_langs_label,
+            self.subtitle_langs_input,
+            self.select_subs_button,
+            self.subtitle_mode_combo,
+        ):
             widget_.setEnabled(False)
         subs_row = QHBoxLayout()
         subs_row.setSpacing(8)
@@ -427,12 +439,15 @@ class DownloadTab(QWidget):
         subs_row.addWidget(self.subtitle_langs_label)
         subs_row.addWidget(self.subtitle_langs_input)
         subs_row.addWidget(self.select_subs_button)
+        subs_row.addWidget(self.subtitle_mode_combo)
         subs_row.addStretch(1)
         grid.addLayout(subs_row, 0, 0, 1, 2)
 
         # Extra files
         self.thumbnail_checkbox = QCheckBox(tr("checkbox_thumbnail_short"))
         self.thumbnail_checkbox.setToolTip(tr("tooltip_thumbnail"))
+        self.embed_cover_checkbox = QCheckBox(tr("checkbox_embed_cover_short"))
+        self.embed_cover_checkbox.setToolTip(tr("tooltip_embed_cover"))
         self.metadata_checkbox = QCheckBox(tr("checkbox_metadata_short"))
         self.metadata_checkbox.setToolTip(tr("tooltip_metadata"))
         self.comments_checkbox = QCheckBox(tr("checkbox_comments_short"))
@@ -440,6 +455,7 @@ class DownloadTab(QWidget):
         files_row = QHBoxLayout()
         files_row.setSpacing(16)
         files_row.addWidget(self.thumbnail_checkbox)
+        files_row.addWidget(self.embed_cover_checkbox)
         files_row.addWidget(self.metadata_checkbox)
         files_row.addWidget(self.comments_checkbox)
         files_row.addStretch(1)
@@ -463,6 +479,17 @@ class DownloadTab(QWidget):
         speed_row.setSpacing(8)
         speed_row.addWidget(speed_label)
         speed_row.addWidget(self.speed_limit_spinbox)
+        speed_row.addSpacing(16)
+        # Frame rate cap (1.3.0): video only, so it is hidden in audio mode.
+        self.max_fps_label = QLabel(tr("label_max_fps"))
+        self.max_fps_combo = QComboBox()
+        for fps in MAX_FPS_CHOICES:
+            self.max_fps_combo.addItem(tr("max_fps_any") if fps == MAX_FPS_ANY else tr("max_fps_value", fps=fps), fps)
+        self.max_fps_combo.setToolTip(tr("tooltip_max_fps"))
+        self.max_fps_combo.setAccessibleName(tr("label_max_fps"))
+        self.max_fps_label.setBuddy(self.max_fps_combo)
+        speed_row.addWidget(self.max_fps_label)
+        speed_row.addWidget(self.max_fps_combo)
         speed_row.addStretch(1)
         grid.addLayout(speed_row, 2, 0, 1, 2)
 
@@ -483,12 +510,14 @@ class DownloadTab(QWidget):
         for checkbox in (
             self.subtitles_checkbox,
             self.thumbnail_checkbox,
+            self.embed_cover_checkbox,
             self.metadata_checkbox,
             self.comments_checkbox,
         ):
             checkbox.toggled.connect(self._update_more_summary)
         self.subtitle_langs_input.textChanged.connect(self._update_more_summary)
         self.speed_limit_spinbox.valueChanged.connect(self._update_more_summary)
+        self.max_fps_combo.currentIndexChanged.connect(self._update_more_summary)
         return widget
 
     def _build_log_section(self) -> CollapsibleSection:
@@ -520,6 +549,8 @@ class DownloadTab(QWidget):
             parts.append(tr("summary_subtitles", langs=ltr(langs)))
         if self.thumbnail_checkbox.isChecked():
             parts.append(tr("checkbox_thumbnail_short"))
+        if self.embed_cover_checkbox.isChecked():
+            parts.append(tr("checkbox_embed_cover_short"))
         if self.metadata_checkbox.isChecked():
             parts.append(tr("summary_metadata"))
         if self.comments_checkbox.isChecked():
@@ -527,6 +558,9 @@ class DownloadTab(QWidget):
         limit = self.speed_limit_spinbox.value()
         if limit:
             parts.append(tr("summary_speed_limit", speed=ltr(f"{limit} KB/s")))
+        fps = self._current_max_fps()
+        if fps:
+            parts.append(tr("summary_max_fps", fps=ltr(str(fps))))
         self.more_section.set_summary(", ".join(parts) if parts else tr("more_options_default"))
 
     # ------------------------------------------------------------------
@@ -666,9 +700,12 @@ class DownloadTab(QWidget):
             download_subtitles=self.subtitles_checkbox.isChecked(),
             subtitle_languages=self.subtitle_langs_input.text().strip() or "en",
             download_thumbnail=self.thumbnail_checkbox.isChecked(),
+            embed_thumbnail=self.embed_cover_checkbox.isChecked(),
+            subtitle_mode=self.subtitle_mode_combo.currentData(),
             download_metadata=self.metadata_checkbox.isChecked(),
             download_comments=self.comments_checkbox.isChecked(),
             speed_limit=self.speed_limit_spinbox.value(),
+            max_fps=self._current_max_fps(),
             output_directory=self.output_input.text().strip() if include_folder else "",
             **advanced,
         )
@@ -698,9 +735,13 @@ class DownloadTab(QWidget):
         # Languages picked for one video must not override the preset.
         self.selected_subtitle_codes = []
         self.thumbnail_checkbox.setChecked(preset.download_thumbnail)
+        self.embed_cover_checkbox.setChecked(preset.embed_thumbnail)
+        mode_index = self.subtitle_mode_combo.findData(preset.subtitle_mode)
+        self.subtitle_mode_combo.setCurrentIndex(max(mode_index, 0))
         self.metadata_checkbox.setChecked(preset.download_metadata)
         self.comments_checkbox.setChecked(preset.download_comments)
         self.speed_limit_spinbox.setValue(preset.speed_limit)
+        self.max_fps_combo.setCurrentIndex(max(0, self.max_fps_combo.findData(valid_max_fps(preset.max_fps))))
 
         config = self.config_manager.get_config()
         advanced = {key: getattr(preset, key) for key in self._PRESET_ADVANCED_FIELDS}
@@ -854,9 +895,23 @@ class DownloadTab(QWidget):
         self.container_combo.setVisible(not self._is_audio_mode)
         self.audio_format_combo.setVisible(self._is_audio_mode)
         self.format_label.setBuddy(self.audio_format_combo if self._is_audio_mode else self.container_combo)
+        if hasattr(self, "max_fps_combo"):  # built after the first call
+            self.max_fps_label.setVisible(not self._is_audio_mode)
+            self.max_fps_combo.setVisible(not self._is_audio_mode)
+        self._update_bitrate_enabled()
 
         if hasattr(self, "log_widget"):
             self.log_widget.append_info(tr("log_mode_audio" if self._is_audio_mode else "log_mode_video"))
+
+    def _current_max_fps(self) -> int:
+        """The frame rate cap of the form (0 = any)."""
+        return valid_max_fps(self.max_fps_combo.currentData())
+
+    def _update_bitrate_enabled(self, *_args) -> None:
+        """Lossless audio (FLAC, WAV) has no bitrate, so the quality list is off for it."""
+        lossless = self._is_audio_mode and AUDIO_FORMATS.get(self.audio_format_combo.currentData()) in ("flac", "wav")
+        self.quality_combo.setEnabled(not lossless)
+        self.quality_combo.setToolTip(tr("tooltip_audio_bitrate_lossless") if lossless else "")
 
     def _on_quality_changed(self, *_args) -> None:
         """Log the quality choice with a short description."""
@@ -878,6 +933,7 @@ class DownloadTab(QWidget):
         self.subtitle_langs_label.setEnabled(enabled)
         self.subtitle_langs_input.setEnabled(enabled)
         self.select_subs_button.setEnabled(enabled)
+        self.subtitle_mode_combo.setEnabled(enabled)
 
     def _browse_directory(self) -> None:
         """Open directory browser dialog."""
@@ -991,9 +1047,12 @@ class DownloadTab(QWidget):
             quality=self._current_quality() if quality is None else quality,
             audio_only=self._is_audio_mode if audio_only is None else audio_only,
             download_thumbnail=self.thumbnail_checkbox.isChecked(),
+            embed_thumbnail=self.embed_cover_checkbox.isChecked(),
+            subtitle_mode=self.subtitle_mode_combo.currentData(),
             download_subtitles=download_subtitles,
             subtitle_languages=subtitle_languages,
             speed_limit=self.speed_limit_spinbox.value(),
+            max_fps=0 if (self._is_audio_mode if audio_only is None else audio_only) else self._current_max_fps(),
             video_container=VIDEO_CONTAINER_FORMATS.get(self.container_combo.currentData()),
             audio_format=AUDIO_FORMATS.get(self.audio_format_combo.currentData(), "mp3"),
             selected_subtitles=selected_subtitles,

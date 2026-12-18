@@ -4,6 +4,7 @@ import re
 
 from src.utils.constants import (
     APP_AUTHOR,
+    APP_DATA_DIR,
     APP_NAME,
     APP_VERSION,
     AUDIO_FORMATS,
@@ -16,6 +17,7 @@ from src.utils.constants import (
     URL_PATTERN,
     VIDEO_CONTAINER_FORMATS,
     DownloadStatus,
+    ensure_app_data_dir,
     get_app_data_dir,
 )
 
@@ -103,5 +105,10 @@ class TestOtherConstants:
 
     def test_get_app_data_dir(self):
         result = get_app_data_dir()
-        assert result.exists()
+        assert result.name == "YT-DLP Studio"
+        # Computing the path must not create the folder.
+        assert result == APP_DATA_DIR
+
+    def test_ensure_app_data_dir_creates_folder(self):
+        result = ensure_app_data_dir()
         assert result.is_dir()

@@ -17,6 +17,7 @@ To add an option:
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import KW_ONLY, dataclass
 from typing import Any
@@ -67,6 +68,19 @@ AUTO_FOLDER_OFF = "off"
 AUTO_FOLDER_SITE = "site"
 AUTO_FOLDER_CHANNEL = "channel"
 AUTO_FOLDER_DATE = "date"
+# How subtitles are kept. "embed" puts them into the video and deletes the
+# .srt files, "separate" keeps only the .srt files, "both" does both.
+SUBTITLE_MODE_EMBED = "embed"
+SUBTITLE_MODE_SEPARATE = "separate"
+SUBTITLE_MODE_BOTH = "both"
+SUBTITLE_MODES = (SUBTITLE_MODE_EMBED, SUBTITLE_MODE_SEPARATE, SUBTITLE_MODE_BOTH)
+
+# Files that the engine can embed a cover picture into without the optional
+# mutagen module (it is not in our locked requirements): MP3 and MP4/M4A
+# through FFmpeg, MKV as an attachment. Opus, FLAC, OGG and WAV need mutagen.
+COVER_ART_AUDIO_FORMATS = ("mp3", "m4a")
+COVER_ART_VIDEO_CONTAINERS = ("mp4", "mkv")
+
 AUTO_FOLDER_MODES = (AUTO_FOLDER_OFF, AUTO_FOLDER_SITE, AUTO_FOLDER_CHANNEL, AUTO_FOLDER_DATE)
 # The "|" default is empty, so a missing value gives "" and then the fallback.
 # The site mode reads ``extractor_key`` and ``webpage_url`` and makes a
@@ -170,6 +184,38 @@ AUDIO_CODEC_SORT = {
     "vorbis": "acodec:vorbis",
 }
 
+# Maximum video frame rate (1.3.0). 0 means any. A cap makes yt-dlp prefer
+# formats at or below it (see ``cap_format_fps``).
+MAX_FPS_ANY = 0
+MAX_FPS_CHOICES = (MAX_FPS_ANY, 60, 30)
+
+# The format terms that pick a video stream. "bestaudio" is not one of them.
+_VIDEO_TERM = re.compile(r"\b(bestvideo|best|worstvideo|worst)\b")
+
+
+def valid_max_fps(value: object) -> int:
+    """``value`` if it is a frame rate cap from ``MAX_FPS_CHOICES``, else 0 (any)."""
+    if isinstance(value, int) and not isinstance(value, bool) and value in MAX_FPS_CHOICES:
+        return value
+    return MAX_FPS_ANY
+
+
+def cap_format_fps(format_string: str, max_fps: int) -> str:
+    """Return ``format_string`` so that yt-dlp prefers formats up to ``max_fps``.
+
+    The result is two choices: first the format string with ``[fps<=?N]`` on
+    every video term, then the original string. ``<=?`` also accepts a format
+    that has no frame rate data. If no format fits under the cap, the original
+    string still downloads (at the higher rate). A cap of 0 gives the string
+    unchanged.
+    """
+    max_fps = valid_max_fps(max_fps)
+    if not max_fps or not format_string:
+        return format_string
+    capped = _VIDEO_TERM.sub(lambda match: f"{match.group(1)}[fps<=?{max_fps}]", format_string)
+    return f"{capped}/{format_string}"
+
+
 # YouTube rate-limits subtitle requests. A 2 s gap between subtitle downloads
 # avoids the HTTP 429 cascade that would otherwise abort the video download.
 SUBTITLE_SLEEP_SECONDS = 2
@@ -201,7 +247,14 @@ class DownloadOptions:
         video_container: Merge container (mp4, mkv, webm), or None to let
             yt-dlp choose. Not used for audio-only downloads.
         download_thumbnail: Save the thumbnail, converted to JPG.
+        embed_thumbnail: Put the thumbnail into the file as cover art. Only
+            for ``can_embed_thumbnail`` formats; otherwise it is skipped. The
+            JPG is kept only if ``download_thumbnail`` is also on.
         download_subtitles: Save subtitles (manual and automatic) as SRT.
+        subtitle_mode: One of ``SUBTITLE_MODES``. For video: "embed" (the
+            default) embeds the subtitles and deletes the .srt files,
+            "separate" keeps the .srt files only, "both" embeds and keeps
+            the files. Audio-only downloads cannot embed, so they keep the files.
         subtitle_languages: Comma-separated language codes, used when
             ``selected_subtitles`` is empty.
         selected_subtitles: Language codes picked in the UI. A non-empty list
@@ -226,6 +279,8 @@ class DownloadOptions:
             Not used for audio-only downloads.
         audio_codec: Preferred audio codec for video downloads, a key of
             ``AUDIO_CODEC_SORT``. Not used for audio-only downloads.
+        max_fps: Highest video frame rate to prefer (30 or 60), or 0 for any.
+            Not used for audio-only downloads or with ``custom_format``.
         custom_format: A yt-dlp format string. When set, it is used instead
             of the quality preset and the codec preferences.
         auto_folder: One of ``AUTO_FOLDER_MODES``. Any mode but "off" puts
@@ -241,7 +296,9 @@ class DownloadOptions:
     audio_format: str = "mp3"
     video_container: str | None = None
     download_thumbnail: bool = True
+    embed_thumbnail: bool = False
     download_subtitles: bool = False
+    subtitle_mode: str = SUBTITLE_MODE_EMBED
     subtitle_languages: str = "en"
     selected_subtitles: list[str] | None = None
     download_metadata: bool = False
@@ -257,6 +314,14 @@ class DownloadOptions:
     audio_codec: str = CODEC_ANY
     custom_format: str = ""
     auto_folder: str = AUTO_FOLDER_OFF
+    max_fps: int = MAX_FPS_ANY
+
+    @property
+    def can_embed_thumbnail(self) -> bool:
+        """True if the final file is a type the cover art can go into."""
+        if self.audio_only:
+            return self.audio_format in COVER_ART_AUDIO_FORMATS
+        return self.video_container in COVER_ART_VIDEO_CONTAINERS
 
     @property
     def uses_auto_folder(self) -> bool:
@@ -381,13 +446,21 @@ def build_postprocessors(options: DownloadOptions) -> list[dict[str, Any]]:
                 "nopostoverwrites": False,  # Always convert, even if already in target format
             }
         )
-    if options.download_thumbnail:
+    embed_cover = options.embed_thumbnail and options.can_embed_thumbnail
+    if options.download_thumbnail or embed_cover:
         postprocessors.append({"key": "FFmpegThumbnailsConvertor", "format": "jpg"})
-    if options.download_subtitles and not options.audio_only:
-        postprocessors.append({"key": "FFmpegEmbedSubtitle"})
+    if options.download_subtitles and not options.audio_only and options.subtitle_mode != SUBTITLE_MODE_SEPARATE:
+        embed = {"key": "FFmpegEmbedSubtitle"}
+        if options.subtitle_mode == SUBTITLE_MODE_BOTH:
+            embed["already_have_subtitle"] = True  # keep the .srt files
+        postprocessors.append(embed)
     if options.download_metadata:
-        # Last, so the tags go into the final file (after audio extraction).
+        # After audio extraction, so the tags go into the final file.
         postprocessors.append({"key": "FFmpegMetadata", "add_infojson": "if_exists"})
+    if embed_cover:
+        # Last, so nothing after it rewrites the file. Without
+        # ``already_have_thumbnail`` the JPG is deleted after embedding.
+        postprocessors.append({"key": "EmbedThumbnail", "already_have_thumbnail": options.download_thumbnail})
     return postprocessors
 
 
@@ -466,7 +539,9 @@ def _format_selector(options: DownloadOptions) -> str:
     if options.custom_format:
         return options.custom_format
     # Audio-only downloads always take the best audio stream.
-    return "bestaudio" if options.audio_only else options.format_string
+    if options.audio_only:
+        return "bestaudio"
+    return cap_format_fps(options.format_string, options.max_fps)
 
 
 def _runtime_opts(ffmpeg_location: str | None, deno_path: str | None) -> dict[str, Any]:
@@ -492,7 +567,8 @@ def _rate_limit_opts(options: DownloadOptions) -> dict[str, Any]:
 
 
 def _thumbnail_opts(options: DownloadOptions) -> dict[str, Any]:
-    return {"writethumbnail": True} if options.download_thumbnail else {}
+    wanted = options.download_thumbnail or (options.embed_thumbnail and options.can_embed_thumbnail)
+    return {"writethumbnail": True} if wanted else {}
 
 
 def _subtitle_opts(options: DownloadOptions) -> dict[str, Any]:
