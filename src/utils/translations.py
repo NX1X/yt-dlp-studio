@@ -592,6 +592,11 @@ TRANSLATIONS = {
         "tooltip_settings_open_folder": "Open the folder in the file manager",
         "status_settings_saved": "Settings saved.",
         # About tab
+        "group_about_legal": "Legal",
+        "text_legal_notice": 'YT-DLP Studio is free software and comes "as is", without any warranty. You choose what to download, and you are responsible for it. Follow copyright law, the terms of the site and the laws that apply to you. The app hosts no content and does not break copy protection.',
+        "link_legal_full_text": "Read the full disclaimer",
+        "dialog_legal_notice_title": "Before you start",
+        "button_legal_understand": "I understand",
         "about_tagline": "A desktop app for yt-dlp: download video and audio from YouTube and many other sites.",
         "button_copy_bug_report": "Copy for bug report",
         "tooltip_copy_bug_report": "Copy the versions above and your system details, to paste into a bug report",
@@ -1429,6 +1434,11 @@ TRANSLATIONS = {
         "tooltip_settings_open_folder": "פתח את התיקייה במנהל הקבצים",
         "status_settings_saved": "ההגדרות נשמרו.",
         # About tab
+        "group_about_legal": "מידע משפטי",
+        "text_legal_notice": 'YT-DLP Studio היא תוכנה חופשית ומסופקת "כמות שהיא", ללא אחריות מכל סוג. אתה בוחר מה להוריד, ואתה האחראי לכך. עליך לציית לדיני זכויות היוצרים, לתנאי השימוש של האתר ולחוקים החלים עליך. התוכנה אינה מאחסנת תוכן ואינה עוקפת הגנות העתקה.',
+        "link_legal_full_text": "לקריאת הכתב המלא",
+        "dialog_legal_notice_title": "לפני שמתחילים",
+        "button_legal_understand": "הבנתי",
         "about_tagline": "אפליקציית שולחן עבודה ל-yt-dlp: הורדת וידאו ואודיו מ-YouTube ומאתרים רבים אחרים.",
         "button_copy_bug_report": "העתק לדיווח על באג",
         "tooltip_copy_bug_report": "העתק את הגרסאות שלמעלה ואת פרטי המערכת, כדי להדביק אותם בדיווח על באג",

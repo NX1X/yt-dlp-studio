@@ -54,6 +54,8 @@ MinVersion=10.0
 OutputDir=..\dist
 OutputBaseFilename=YT-DLP-Studio-Setup-{#AppVersion}
 SetupIconFile=..\src\resources\icons\favicon.ico
+; Legal notice page before the install. Inno skips it in /SILENT and /VERYSILENT.
+InfoBeforeFile=disclaimer.txt
 UninstallDisplayIcon={app}\{#AppExeName}
 UninstallDisplayName={#AppName}
 Compression=lzma2

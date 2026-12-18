@@ -1,0 +1,28 @@
+YT-DLP Studio - Legal notice
+
+This notice applies to YT-DLP Studio (the app). If you use the app, you accept it. It is not legal advice. If you are not sure that a download is legal for you, ask a lawyer in your country.
+
+The full, current text is at:
+https://github.com/NX1X/yt-dlp-studio/blob/main/DISCLAIMER.md
+
+1. No warranty
+
+The app is free, open-source software. It comes "as is", without any warranty, express or implied. This includes the warranties of merchantability, fitness for a particular purpose and non-infringement.
+
+The author is not liable for any damage that comes from the use of the app, or from the fact that you cannot use it. The full legal terms are in sections 7 and 8 of the Apache License, Version 2.0. If this notice and the license differ, the license applies.
+
+2. You are responsible for what you download
+
+The app is a tool. It sends your request to the site that you choose and saves the answer on your computer. You choose the links, and you choose what to do with the files.
+
+Before you download, make sure that you have the right to do it. You must obey:
+
+  - the copyright law of your country and of the country of the content,
+  - the terms of service of the site,
+  - all other laws that apply to you.
+
+The author does not check, approve or control what users download, and is not responsible for it.
+
+3. The app hosts no content
+
+The app does not host, store, index or share any media. Every file goes from the site straight to your computer. The app does not break DRM or other copy protection.

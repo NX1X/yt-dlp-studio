@@ -529,6 +529,11 @@ tooltip_theme_combo,Applies at once and is saved,,missing
 button_settings_open_folder,Open folder,,missing
 tooltip_settings_open_folder,Open the folder in the file manager,,missing
 status_settings_saved,Settings saved.,,missing
+group_about_legal,Legal,,missing
+text_legal_notice,"YT-DLP Studio is free software and comes ""as is"", without any warranty. You choose what to download, and you are responsible for it. Follow copyright law, the terms of the site and the laws that apply to you. The app hosts no content and does not break copy protection.",,missing
+link_legal_full_text,Read the full disclaimer,,missing
+dialog_legal_notice_title,Before you start,,missing
+button_legal_understand,I understand,,missing
 about_tagline,A desktop app for yt-dlp: download video and audio from YouTube and many other sites.,,missing
 button_copy_bug_report,Copy for bug report,,missing
 tooltip_copy_bug_report,"Copy the versions above and your system details, to paste into a bug report",,missing
