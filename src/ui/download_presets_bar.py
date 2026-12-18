@@ -2,7 +2,9 @@
 The Presets row of the Download tab.
 
 A combo box with the saved download presets and one "Manage" button with a
-menu: Save, Rename, Delete, Export and Import. Picking a preset in the combo
+menu: Save, Rename, Delete, Export and Import. The built-in presets come
+first in the combo, then the user's own. Only the user's presets can be
+renamed or deleted, and only they are exported. Picking a preset in the combo
 applies it at once. The Download tab gives two functions: one that captures
 the current choices as a ``DownloadPreset`` and one that applies a preset.
 The presets themselves are checked in ``backend/download_presets.py``.
@@ -11,6 +13,7 @@ The presets themselves are checked in ``backend/download_presets.py``.
 from collections.abc import Callable
 from pathlib import Path
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -29,6 +32,7 @@ from PySide6.QtWidgets import (
 
 from ..backend.config_manager import ConfigManager
 from ..backend.download_presets import (
+    BUILTIN_PRESETS,
     DEFAULT_EXPORT_NAME,
     MAX_NAME_LENGTH,
     MAX_PRESETS,
@@ -50,6 +54,9 @@ logger = get_logger()
 
 CaptureFn = Callable[[str, bool], DownloadPreset]
 ApplyFn = Callable[[DownloadPreset], bool]
+# A built-in item has no data (so it never equals a user name) and holds its
+# id in this extra role.
+BUILTIN_ROLE = Qt.UserRole + 1
 
 
 class SavePresetDialog(QDialog):
@@ -151,6 +158,12 @@ class DownloadPresetsBar(QWidget):
         self.combo.blockSignals(True)
         self.combo.clear()
         self.combo.addItem(tr("preset_placeholder"), None)
+        self._add_group(tr("preset_group_builtin"))
+        for item in BUILTIN_PRESETS:
+            self.combo.addItem(tr(item.name_key), None)
+            self.combo.setItemData(self.combo.count() - 1, item.id, BUILTIN_ROLE)
+        if self._presets:
+            self._add_group(tr("preset_group_user"))
         for preset in self.presets():
             self.combo.addItem(preset.name, preset.name)
         index = self.combo.findData(select) if select else 0
@@ -158,23 +171,39 @@ class DownloadPresetsBar(QWidget):
         self.combo.blockSignals(False)
         self._update_actions()
 
+    def _add_group(self, text: str) -> None:
+        """A heading in the list. It cannot be picked."""
+        self.combo.addItem(text, None)
+        item = self.combo.model().item(self.combo.count() - 1)
+        item.setEnabled(False)
+        item.setSelectable(False)
+
     def selected_name(self) -> str | None:
-        return self.combo.currentData()
+        """The name of the selected user preset, or None (nothing, or a built-in)."""
+        data = self.combo.currentData()
+        return data if isinstance(data, str) else None
 
     def _selected_preset(self) -> DownloadPreset | None:
+        """The selected user preset, or None."""
         name = self.selected_name()
         return next((p for p in self.presets() if p.name == name), None) if name else None
+
+    def _selected_builtin(self) -> DownloadPreset | None:
+        """The selected built-in preset, with its name in the UI language, or None."""
+        builtin_id = self.combo.currentData(BUILTIN_ROLE)
+        item = next((b for b in BUILTIN_PRESETS if b.id == builtin_id), None) if builtin_id else None
+        return item.to_preset(tr(item.name_key)) if item else None
 
     def _update_actions(self, *_args) -> None:
         has_selection = self.selected_name() is not None
         self.rename_action.setEnabled(has_selection)
         self.delete_action.setEnabled(has_selection)
-        self.export_action.setEnabled(self.combo.count() > 1)
+        self.export_action.setEnabled(bool(self._presets))
 
     # ---------- apply ----------
 
     def _on_activated(self, _index: int) -> None:
-        preset = self._selected_preset()
+        preset = self._selected_preset() or self._selected_builtin()
         if preset is not None:
             self.apply_preset(preset)
 

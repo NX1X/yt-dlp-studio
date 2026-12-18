@@ -664,6 +664,12 @@ preset_import_wrong_file,This file is not a YT-DLP Studio presets file.,,missing
 preset_import_newer_version,This presets file comes from a newer version of YT-DLP Studio. Update the app to import it.,,missing
 preset_import_too_many,This file has more than {max} presets. The app imports at most {max}.,,missing
 preset_import_read_error,The file could not be read.,,missing
+preset_group_builtin,Built-in presets,,missing
+preset_group_user,My presets,,missing
+preset_builtin_music,Music (MP3 320 kbps),,missing
+preset_builtin_video,Video (1080p MP4),,missing
+preset_builtin_small,Small file (480p MP4),,missing
+preset_builtin_subtitles,Video with subtitles,,missing
 button_batch_links,Batch links...,,missing
 button_add_to_queue_short,Add to queue,,missing
 button_download,Download,,missing
