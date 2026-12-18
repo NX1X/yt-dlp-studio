@@ -117,18 +117,26 @@ class _YtDlpLogBridge:
     The last error is kept so a failed download can show the real reason.
     """
 
-    def __init__(self, photo_site: bool = False) -> None:
+    def __init__(self, photo_site: bool = False, cancel_check: Callable[[], None] | None = None) -> None:
         self.last_error: str | None = None
         self.last_warning: str | None = None
         self._quiet_markers = _QUIET_WARNING_MARKERS + (_PHOTO_SITE_QUIET_MARKERS if photo_site else ())
+        # Called on every yt-dlp message. It raises DownloadCancelled when the
+        # user cancelled while yt-dlp still reads page data, because no
+        # progress hook runs in that phase.
+        self._cancel_check = cancel_check
 
     def debug(self, msg: str) -> None:
         # yt-dlp sends both debug and ordinary progress lines here; keep them
         # below INFO so download progress does not flood the log file.
         logger.debug(msg)
+        if self._cancel_check:
+            self._cancel_check()
 
     def info(self, msg: str) -> None:
         logger.debug(msg)
+        if self._cancel_check:
+            self._cancel_check()
 
     def warning(self, msg: str) -> None:
         self.last_warning = msg
@@ -705,6 +713,7 @@ class YtDlpWrapper:
         self._log_callback = log_callback
         self._preferences = preferences
         self._download_cancelled = False
+        self._transfer_started = False
         self._last_error = None
         self._last_error_type = None
         self._user_error: str | None = None
@@ -1116,7 +1125,10 @@ class YtDlpWrapper:
         ydl_opts = self._prepare_ydl_opts(options)
 
         # Added after the options were logged: the bridge is an object, not config.
-        log_bridge = _YtDlpLogBridge(photo_site=supports_photo_posts(options.url))
+        log_bridge = _YtDlpLogBridge(
+            photo_site=supports_photo_posts(options.url),
+            cancel_check=self._stop_if_cancelled_while_reading,
+        )
         ydl_opts["logger"] = log_bridge
 
         # Output paths this download reserved for auto-numbering; released
@@ -1140,6 +1152,7 @@ class YtDlpWrapper:
     def _reset_result(self) -> None:
         """Clear the cancel flag and the result of the previous download."""
         self._download_cancelled = False
+        self._transfer_started = False
         self._last_error = None
         self._last_error_type = None
         self._user_error = None
@@ -1266,13 +1279,26 @@ class YtDlpWrapper:
         logger.exception("Download failed")
         logger.error("=" * 80)
 
+    def _stop_if_cancelled_while_reading(self) -> None:
+        """Stop at the next yt-dlp message while it reads page data.
+
+        yt-dlp sends a message for nearly every page request, so a cancel acts
+        within a moment. Once the transfer started, the progress hook takes
+        over, and this check does nothing, so a merge or conversion is never
+        cut off halfway. A single request that never answers still waits for
+        the network timeout.
+        """
+        if self._download_cancelled and not self._transfer_started:
+            logger.debug("Log bridge detected cancellation while reading the page")
+            raise DownloadCancelled("Download cancelled by user")
+
     def cancel_download(self) -> None:
         """
         Cancel the current download.
 
         This sets a flag. The progress hook raises DownloadCancelled at the
         next progress report. While yt-dlp reads page data (no progress
-        reports yet) the cancel waits until the first report.
+        reports yet) the log bridge raises it at the next yt-dlp message.
         """
         logger.info("Download cancellation requested")
         self._download_cancelled = True
@@ -1290,6 +1316,7 @@ class YtDlpWrapper:
         if self._download_cancelled:
             logger.debug("Progress hook detected cancellation")
             raise DownloadCancelled("Download cancelled by user")
+        self._transfer_started = True
 
         # Call user's progress callback if provided
         if self.progress_callback:
