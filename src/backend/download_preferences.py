@@ -1,9 +1,9 @@
 """
 Advanced download preferences for YT-DLP Studio.
 
-The Settings tab stores four advanced choices in the config: browser cookies,
-a proxy, the file name template and the format options (codecs or a custom
-format string). ``DownloadPreferences`` holds them, checked, in one frozen
+The Settings tab stores five advanced choices in the config: browser cookies,
+a proxy, the file name template, the automatic folders and the format options
+(codecs or a custom format string). ``DownloadPreferences`` holds them, checked, in one frozen
 value. ``ConfigManager`` publishes a new value each time the config is loaded
 or saved (``set_download_preferences``). Every download and every info,
 subtitle or playlist look-up reads the current value when it starts, so a
@@ -25,6 +25,8 @@ from ..utils.logger import get_logger
 from ..utils.photo_posts import host_matches, supports_photo_posts
 from .download_options import (
     AUDIO_CODEC_SORT,
+    AUTO_FOLDER_MODES,
+    AUTO_FOLDER_OFF,
     CODEC_ANY,
     FILENAME_PRESET_CUSTOM,
     FILENAME_PRESET_TITLE_QUALITY,
@@ -294,6 +296,7 @@ class DownloadPreferences:
     video_codec: str = CODEC_ANY
     audio_codec: str = CODEC_ANY
     custom_format: str = ""
+    auto_folder: str = AUTO_FOLDER_OFF
     # Not compared: it only records which values were replaced.
     rejected: tuple[str, ...] = field(default=(), compare=False)
 
@@ -313,6 +316,7 @@ class DownloadPreferences:
             "video_codec": _text(getattr(config, "video_codec_preference", "")),
             "audio_codec": _text(getattr(config, "audio_codec_preference", "")),
             "custom_format": _text(getattr(config, "custom_format", "")),
+            "auto_folder": _text(getattr(config, "auto_folder", AUTO_FOLDER_OFF)),
         }
         defaults = cls()
         rejected = [name for name, ok in _checks(values).items() if not ok]
@@ -347,6 +351,7 @@ def _checks(values: dict[str, str]) -> dict[str, bool]:
         "video_codec": values["video_codec"] in VIDEO_CODEC_SORT,
         "audio_codec": values["audio_codec"] in AUDIO_CODEC_SORT,
         "custom_format": validate_custom_format(values["custom_format"]) is None,
+        "auto_folder": values["auto_folder"] in AUTO_FOLDER_MODES,
     }
 
 

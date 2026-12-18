@@ -17,7 +17,20 @@ from ..models.video_info import VideoInfo
 from ..utils.logger import get_logger
 from ..utils.photo_posts import image_item_update, is_image_item, needs_twitter_photos, supports_photo_posts
 from ..utils.translations import tr
-from .download_options import DownloadOptions, build_ydl_opts, mask_proxy_url, redact_ydl_opts
+from .download_options import (
+    AUTO_FOLDER_DATE,
+    AUTO_FOLDER_DOWNLOAD_DATE_TEMPLATE,
+    AUTO_FOLDER_FALLBACK,
+    AUTO_FOLDER_INFO_KEY,
+    AUTO_FOLDER_SITE,
+    AUTO_FOLDER_TEMPLATES,
+    DownloadOptions,
+    build_ydl_opts,
+    mask_proxy_url,
+    redact_ydl_opts,
+    safe_folder_name,
+    site_folder_name,
+)
 from .download_preferences import DownloadPreferences, explain_download_error, get_download_preferences
 from .side_files import iter_downloads, write_side_files
 from .subtitle_report import subtitle_notices
@@ -410,6 +423,7 @@ def _log_download_start(options: DownloadOptions) -> None:
     logger.info("=" * 80)
     logger.info(f"URL: {options.url}")
     logger.info(f"Output Directory: {options.output_dir}")
+    logger.info(f"Automatic Folders: {options.auto_folder}")
     logger.info(f"Format String: {options.format_string}")
     logger.info(f"Audio Only: {options.audio_only}")
     logger.info(f"Audio Quality: {_audio_quality_label(options.audio_quality)}")
@@ -500,8 +514,82 @@ def _skip_video_pps_for_images(ydl: Any) -> None:
         pp.run = run
 
 
+# ---------- automatic folders ----------
+#
+# The output template holds the field ``AUTO_FOLDER_INFO_KEY`` (see
+# download_options.py). This hook fills it in each result dict before yt-dlp
+# processes it, so every file name yt-dlp computes (the video, its side
+# files, the numbering check and the JSON of a whole post) has the folder.
+
+# Result types that yt-dlp names files for. A "url" or "url_transparent"
+# result is only a link: yt-dlp extracts it and passes the real result here
+# again. A field set on the link would replace the one of the real result.
+_FOLDER_RESULT_TYPES = ("video", "playlist", "multi_video")
+_PLAYLIST_RESULT_TYPES = ("playlist", "multi_video")
+
+
+def auto_folder_name(ydl: Any, info: dict[str, Any], mode: str, *, download_date: bool = True) -> str | None:
+    """The folder name for ``info``, or None if the info has no value for ``mode``.
+
+    yt-dlp evaluates the template of the mode (with its sanitizing), then
+    ``safe_folder_name`` checks the result. The site mode turns the
+    extractor key into a readable site name (``site_folder_name``). In the
+    date mode, a video without a date gets the download month if
+    ``download_date`` is True.
+    """
+    templates = [AUTO_FOLDER_TEMPLATES[mode]]
+    if mode == AUTO_FOLDER_DATE and download_date:
+        templates.append(AUTO_FOLDER_DOWNLOAD_DATE_TEMPLATE)
+    for template in templates:
+        try:
+            value = ydl.evaluate_outtmpl(template, info, True)
+        except Exception:
+            logger.debug("Could not evaluate the automatic folder template", exc_info=True)
+            continue
+        if mode == AUTO_FOLDER_SITE:
+            value = site_folder_name(value, info.get("webpage_url"))
+        name = safe_folder_name(value)
+        if name != AUTO_FOLDER_FALLBACK:
+            return name
+    return None
+
+
+def _add_auto_folder_hook(ydl: Any, mode: str) -> None:
+    """Fill the automatic folder field in each result before yt-dlp processes it.
+
+    Wraps ``process_ie_result`` on this instance (yt-dlp calls it for the
+    top result and for each entry of a playlist). Each item uses its own
+    value, for example its own channel. The value of the playlist (or post)
+    is only the fallback for an item without one. The download month comes
+    last in the date mode.
+    """
+    original = ydl.process_ie_result
+    playlist_values: list[str | None] = []
+
+    def process_ie_result(ie_result: Any, *args: Any, **kwargs: Any) -> Any:
+        result_type = ie_result.get("_type", "video") if isinstance(ie_result, dict) else None
+        if result_type not in _FOLDER_RESULT_TYPES:
+            return original(ie_result, *args, **kwargs)
+        outer = next((value for value in reversed(playlist_values) if value), None)
+        own = auto_folder_name(ydl, ie_result, mode, download_date=False)
+        name = own or outer or auto_folder_name(ydl, ie_result, mode) or AUTO_FOLDER_FALLBACK
+        ie_result[AUTO_FOLDER_INFO_KEY] = name
+        if result_type not in _PLAYLIST_RESULT_TYPES:
+            return original(ie_result, *args, **kwargs)
+        playlist_values.append(own)
+        try:
+            return original(ie_result, *args, **kwargs)
+        finally:
+            playlist_values.pop()
+
+    ydl.process_ie_result = process_ie_result
+
+
 def _configure_ydl(ydl: Any, options: DownloadOptions, reserved_outputs: list[str]) -> None:
     """Add the photo, duplicate-numbering and cookie hooks; make subtitle failures non-fatal."""
+    if options.uses_auto_folder:
+        _add_auto_folder_hook(ydl, options.auto_folder)
+
     if options.cookies_browser and options.writes_info_json:
         ydl.add_post_processor(_StripInfoJsonCookiesPP(ydl), when="before_dl")
 

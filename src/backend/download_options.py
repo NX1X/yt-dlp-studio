@@ -23,6 +23,7 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from ..utils.photo_posts import supports_photo_posts
+from ..utils.site_tiers import tested_site_name
 
 # Output file names. The quality part keeps different qualities of one video
 # apart. "%(height&_{}p|)s" gives "_720p", or nothing when the format has no
@@ -51,6 +52,104 @@ _FIXED_PRESET_TEMPLATES = {
     FILENAME_PRESET_UPLOADER_TITLE: UPLOADER_TITLE_TEMPLATE,
     FILENAME_PRESET_DATE_TITLE: DATE_TITLE_TEMPLATE,
 }
+
+# Automatic folders (1.2.0): sort downloads into a subfolder of the download
+# folder. For each item, the wrapper evaluates the template of the mode with
+# yt-dlp, checks the result with ``safe_folder_name`` and stores it in the
+# info field ``AUTO_FOLDER_INFO_KEY``. The output template reads that field,
+# so yt-dlp sanitizes the name again when it builds the path.
+#
+# The mode templates do not go into the output template directly: yt-dlp
+# keeps a value of "." or ".." (for example a channel name). Its path
+# handling then drops the folder, or goes one folder up, out of the
+# download folder.
+AUTO_FOLDER_OFF = "off"
+AUTO_FOLDER_SITE = "site"
+AUTO_FOLDER_CHANNEL = "channel"
+AUTO_FOLDER_DATE = "date"
+AUTO_FOLDER_MODES = (AUTO_FOLDER_OFF, AUTO_FOLDER_SITE, AUTO_FOLDER_CHANNEL, AUTO_FOLDER_DATE)
+# The "|" default is empty, so a missing value gives "" and then the fallback.
+# The site mode reads ``extractor_key`` and ``webpage_url`` and makes a
+# readable name with ``site_folder_name``.
+AUTO_FOLDER_TEMPLATES = {
+    AUTO_FOLDER_SITE: "%(extractor_key|)s",
+    AUTO_FOLDER_CHANNEL: "%(channel,uploader,uploader_id,creator|)s",
+    # The wrapper runs before yt-dlp derives upload_date from timestamp, so
+    # the timestamps are read as well.
+    AUTO_FOLDER_DATE: ("%(upload_date>%Y-%m,timestamp>%Y-%m,release_date>%Y-%m,release_timestamp>%Y-%m|)s"),
+}
+# A video without a date goes to the folder of the download month. "epoch"
+# is the time of the look-up.
+AUTO_FOLDER_DOWNLOAD_DATE_TEMPLATE = "%(epoch>%Y-%m|)s"
+AUTO_FOLDER_INFO_KEY = "studio_auto_folder"
+AUTO_FOLDER_FALLBACK = "Unknown"
+# Long channel names are cut, so the full path stays short on Windows.
+AUTO_FOLDER_MAX_LENGTH = 80
+AUTO_FOLDER_FIELD = f"%({AUTO_FOLDER_INFO_KEY}|{AUTO_FOLDER_FALLBACK})s"
+
+# Site folders. yt-dlp has several extractors for one site (``Youtube``,
+# ``YoutubeTab`` for playlists and channels, ``InstagramStory``), so the
+# tested sites get the name the app shows for them, from the start of the
+# extractor key or from the link.
+_SITE_KEY_PREFIXES = (
+    ("youtube", "YouTube"),
+    ("instagram", "Instagram"),
+    ("tiktok", "TikTok"),
+    ("facebook", "Facebook"),
+    ("twitter", "X"),
+)
+# Suffixes of other extractor keys that name a list, not the site.
+_SITE_KEY_SUFFIXES = ("Playlist", "Channel", "Tab", "User")
+
+# File names that Windows reserves, with or without an extension.
+_WINDOWS_DEVICE_NAMES = frozenset(
+    {"CON", "PRN", "AUX", "NUL"} | {f"{prefix}{digit}" for prefix in ("COM", "LPT") for digit in "123456789¹²³"}
+)
+
+
+def site_folder_name(extractor_key: object, webpage_url: object = "") -> str:
+    """A readable site name for a folder, or "" if there is none.
+
+    The tested sites (see ``utils.site_tiers``) get their display name, so
+    the videos and the playlists of one site share a folder. Other sites get
+    the extractor key without a list suffix (``VimeoChannel`` gives
+    ``Vimeo``). Direct links keep yt-dlp's key ``Generic``.
+    """
+    key = extractor_key if isinstance(extractor_key, str) else ""
+    lowered = key.lower()
+    for prefix, name in _SITE_KEY_PREFIXES:
+        if lowered.startswith(prefix):
+            return name
+    site = tested_site_name(webpage_url) if isinstance(webpage_url, str) else None
+    if site:
+        return site
+    for suffix in _SITE_KEY_SUFFIXES:
+        if key.endswith(suffix) and len(key) > len(suffix):
+            return key[: -len(suffix)]
+    return key
+
+
+def safe_folder_name(name: object) -> str:
+    """Return ``name`` as one folder name, or ``AUTO_FOLDER_FALLBACK``.
+
+    ``name`` is a value that yt-dlp has already sanitized. Leading dots and
+    spaces are removed (dots make a hidden folder), and the name is cut to
+    ``AUTO_FOLDER_MAX_LENGTH`` characters. A name that is then empty, has
+    only dots and spaces ("." and ".." included), or holds a path separator
+    gives the fallback. So a value from a site can never leave the download
+    folder. A Windows device name (``CON``, ``nul.txt``, ``COM1``) gets a
+    ``_`` after the device part.
+    """
+    if not isinstance(name, str):
+        return AUTO_FOLDER_FALLBACK
+    name = name.strip().lstrip(". ")[:AUTO_FOLDER_MAX_LENGTH].strip()
+    if not name.strip(". ") or "/" in name or "\\" in name:
+        return AUTO_FOLDER_FALLBACK
+    device, dot, rest = name.partition(".")
+    if device.rstrip().upper() in _WINDOWS_DEVICE_NAMES:
+        name = f"{device.rstrip()}_{dot}{rest}"
+    return name
+
 
 # Codec preferences, mapped to yt-dlp ``format_sort`` fields. A "codec:x"
 # entry prefers x (and codecs that yt-dlp ranks below it) over the others,
@@ -129,6 +228,8 @@ class DownloadOptions:
             ``AUDIO_CODEC_SORT``. Not used for audio-only downloads.
         custom_format: A yt-dlp format string. When set, it is used instead
             of the quality preset and the codec preferences.
+        auto_folder: One of ``AUTO_FOLDER_MODES``. Any mode but "off" puts
+            the files into a subfolder of ``output_dir``.
     """
 
     url: str
@@ -155,6 +256,12 @@ class DownloadOptions:
     video_codec: str = CODEC_ANY
     audio_codec: str = CODEC_ANY
     custom_format: str = ""
+    auto_folder: str = AUTO_FOLDER_OFF
+
+    @property
+    def uses_auto_folder(self) -> bool:
+        """True if the files go into an automatic subfolder."""
+        return self.auto_folder in AUTO_FOLDER_TEMPLATES
 
     @property
     def filename_template(self) -> str:
@@ -184,12 +291,19 @@ class DownloadOptions:
     @property
     def output_template(self) -> str:
         """Full output template (folder and file name) for yt-dlp's ``outtmpl``."""
-        return os.path.join(self.output_dir, self.filename_template)
+        return os.path.join(self._output_folder, self.filename_template)
 
     @property
     def image_output_template(self) -> str:
         """Full output template for a photo of a post."""
-        return os.path.join(self.output_dir, self.image_filename_template)
+        return os.path.join(self._output_folder, self.image_filename_template)
+
+    @property
+    def _output_folder(self) -> str:
+        """The download folder, plus the automatic subfolder field if it is on."""
+        if self.uses_auto_folder:
+            return os.path.join(self.output_dir, AUTO_FOLDER_FIELD)
+        return self.output_dir
 
     @property
     def extract_audio_format(self) -> str | None:

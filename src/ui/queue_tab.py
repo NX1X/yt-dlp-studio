@@ -15,6 +15,8 @@ Space presses the focused button, as everywhere else.
 A line under the top bar shows the time, with a button to cancel it.
 """
 
+import os
+
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
@@ -333,7 +335,7 @@ class QueueTab(QWidget):
 
     def _fill_row(self, row: int, task: DownloadTask) -> None:
         """Write all cells of one row."""
-        title = task.title or task.filename
+        title = task.title or os.path.basename(task.filename or "")
         is_link = not title
         name_item = QTableWidgetItem(title or link_text(task.url))
         name_item.setData(IS_LINK_ROLE, is_link)
@@ -759,6 +761,10 @@ class QueueTab(QWidget):
         if task is None:
             return
         folder = os.path.expanduser(os.path.expandvars(task.output_directory))
+        # With automatic folders the file is in a subfolder: open that one.
+        file_folder = os.path.dirname(task.output_path())
+        if file_folder and os.path.isdir(file_folder):
+            folder = file_folder
         if not os.path.isdir(folder):
             QMessageBox.warning(self, tr("msg_dir_not_found"), tr("msg_dir_not_exist", directory=folder))
             return

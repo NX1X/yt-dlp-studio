@@ -30,7 +30,7 @@ def download_options_for(task: DownloadTask, preferences: DownloadPreferences | 
     Args:
         task: The queue task (URL, quality and the Download tab choices).
         preferences: The advanced settings (cookies, proxy, file name,
-            codecs, custom format). None uses the current ones.
+            automatic folders, codecs, custom format). None uses the current ones.
     """
     prefs = preferences or get_download_preferences()
     # Use the task flag (set by the UI). Do NOT re-derive audio mode from
@@ -60,7 +60,26 @@ def download_options_for(task: DownloadTask, preferences: DownloadPreferences | 
         video_codec=prefs.video_codec,
         audio_codec=prefs.audio_codec,
         custom_format=prefs.custom_format,
+        auto_folder=prefs.auto_folder,
     )
+
+
+def relative_output_name(path: str, output_directory: str) -> str:
+    """The path of a downloaded file, relative to the download folder.
+
+    With automatic folders the file is in a subfolder, for example
+    ``Channel/Title.mp4``. A file outside the folder (or on another drive)
+    gives its name only, as before 1.2.0. The folder is expanded the same way
+    as in ``DownloadTask.output_path``.
+    """
+    folder = os.path.abspath(os.path.expandvars(os.path.expanduser(output_directory or "")))
+    try:
+        relative = os.path.relpath(os.path.abspath(path), folder)
+    except ValueError:  # another drive on Windows
+        return os.path.basename(path)
+    if os.path.isabs(relative) or relative == os.curdir or relative.split(os.sep)[0] == os.pardir:
+        return os.path.basename(path)
+    return relative
 
 
 _YTDLP_PREFIX = re.compile(r"^\[[^\]]+\]\s*[^:\s]+:\s*")
@@ -261,13 +280,16 @@ class DownloadWorker(QThread):
         if title:
             self.task.title = title
         if output_files:
-            # Store the name only: the file is in task.output_directory, and
-            # the Queue tab, the history and the notification show this text.
-            filename = os.path.basename(output_files[0])
+            # Store the path relative to task.output_directory (with the
+            # automatic subfolder, if any). output_path(), the history and
+            # "Open file" join it to the folder again.
+            filename = relative_output_name(output_files[0], self.task.output_directory)
         else:
             filename = self.task.filename or ("audio file" if self.task.audio_only else "video file")
         self.task.complete(filename)
-        self.log_message.emit(f"Download completed: {filename}")
+        # The log and the notification show the file name only.
+        shown_name = os.path.basename(filename)
+        self.log_message.emit(f"Download completed: {shown_name}")
 
         # Play system success sound (v3.0.0, cross-platform v3.2.0)
         try:
@@ -284,7 +306,7 @@ class DownloadWorker(QThread):
             except Exception as beep_error:
                 logger.debug(f"Completion beep failed (non-fatal): {beep_error}")
 
-        self.download_completed.emit(filename)
+        self.download_completed.emit(shown_name)
 
     def _handle_failure(self, error_message: str) -> None:
         """

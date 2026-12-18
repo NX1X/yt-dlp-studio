@@ -268,7 +268,7 @@ class HistoryTab(QWidget):
         date_item = QTableWidgetItem(ltr(entry.timestamp.strftime("%Y-%m-%d %H:%M")))
         self.history_table.setItem(row, COL_DATE, date_item)
 
-        title = entry.title or entry.filename or entry.url
+        title = entry.title or os.path.basename(entry.filename) or entry.url
         title_item = QTableWidgetItem(title)
         tooltip = [title, tr("tooltip_history_link", url=link_text(entry.url))]
         if entry.status == "failed" and entry.error_message:
@@ -362,6 +362,10 @@ class HistoryTab(QWidget):
 
     def _open_entry_folder(self, entry) -> None:
         folder = os.path.expanduser(os.path.expandvars(entry.output_directory or "")) if entry else ""
+        # With automatic folders the file is in a subfolder: open that one.
+        file_folder = os.path.dirname(self._entry_file(entry)) if entry else ""
+        if file_folder and os.path.isdir(file_folder):
+            folder = file_folder
         if not folder or not os.path.isdir(folder):
             QMessageBox.warning(self, tr("msg_dir_not_found"), f"{tr('msg_download_dir_not_exist')}:\n{folder}")
             return

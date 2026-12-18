@@ -99,6 +99,12 @@ tooltip_filename_template,How downloaded files are named. A number such as (1) i
 label_custom_template,Custom template:,תבנית מותאמת:,ok
 placeholder_custom_template,%(title)s [%(id)s].%(ext)s,%(title)s [%(id)s].%(ext)s,missing
 tooltip_custom_template,"A yt-dlp output template. It must end with .%(ext)s and must be a file name only, without folders.","תבנית פלט של yt-dlp. היא חייבת להסתיים ב-.%(ext)s ולהיות שם קובץ בלבד, בלי תיקיות.",ok
+label_auto_folder,Automatic folders:,תיקיות אוטומטיות:,ok
+auto_folder_off,Off (all files in the download folder),כבוי (כל הקבצים בתיקיית ההורדות),ok
+auto_folder_site,By site,לפי אתר,ok
+auto_folder_channel,By channel or uploader,לפי ערוץ או מעלה,ok
+auto_folder_date,By date (year-month),לפי תאריך (שנה-חודש),ok
+tooltip_auto_folder,"Put each download into a subfolder of the download folder, named after the site, the channel or the upload month. A video without a date goes into the folder of the download month.","שמור כל הורדה בתת-תיקייה של תיקיית ההורדות, בשם האתר, הערוץ או חודש ההעלאה. סרטון בלי תאריך נשמר בתיקייה של חודש ההורדה.",ok
 label_video_codec,Video codec:,קידוד וידאו:,ok
 label_audio_codec,Audio codec:,קידוד שמע:,ok
 codec_any,Any,כלשהו,ok
