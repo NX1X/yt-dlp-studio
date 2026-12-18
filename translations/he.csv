@@ -623,6 +623,49 @@ button_cancel,Cancel,ביטול,ok
 button_retry,Retry,נסה שוב,ok
 settings_downloads,Downloads,הורדות,ok
 settings_behavior,Behavior,התנהגות,ok
+settings_remote_notifications,Remote notifications,התראות מרוחקות,ok
+rnotify_intro,Send a message to a service when a download ends. Messages go straight from this app to the service. Secrets are kept in the system key store when one is available.,"שליחת הודעה לשירות כשהורדה מסתיימת. ההודעות נשלחות ישירות מהאפליקציה לשירות. סודות נשמרים במאגר המפתחות של המערכת, אם יש כזה.",ok
+rnotify_event_finished,Notify when a download finishes,הודע כשהורדה מסתיימת,ok
+rnotify_event_failed,Notify when a download fails,הודע כשהורדה נכשלת,ok
+rnotify_channel_discord,Discord,Discord,missing
+rnotify_channel_slack,Slack,Slack,missing
+rnotify_channel_telegram,Telegram,Telegram,missing
+rnotify_channel_email,Email,אימייל,ok
+rnotify_channel_webhook,Webhook (ntfy and others),Webhook (ntfy ואחרים),ok
+rnotify_label_webhook_url,Webhook URL:,כתובת Webhook:,ok
+rnotify_label_bot_token,Bot token:,טוקן בוט:,ok
+rnotify_label_chat_id,Chat ID:,מזהה צ'אט:,ok
+rnotify_label_smtp_host,SMTP server:,שרת SMTP:,ok
+rnotify_label_port,Port:,פורט:,ok
+rnotify_label_security,Security:,אבטחה:,ok
+rnotify_label_user,User name:,שם משתמש:,ok
+rnotify_label_password,Password:,סיסמה:,ok
+rnotify_label_from,From:,מאת:,ok
+rnotify_label_to,To:,אל:,ok
+rnotify_label_format,Format:,פורמט:,ok
+rnotify_format_text,Plain text,טקסט רגיל,ok
+rnotify_button_test,Send test,שלח בדיקה,ok
+rnotify_memory_note,No system key store was found. Secrets are kept until you close the app.,לא נמצא מאגר מפתחות במערכת. הסודות נשמרים עד שסוגרים את האפליקציה.,ok
+rnotify_test_status_name,Test result,תוצאת הבדיקה,ok
+rnotify_test_sending,Sending the test message...,שולח הודעת בדיקה...,ok
+rnotify_test_ok,The test message was sent.,הודעת הבדיקה נשלחה.,ok
+rnotify_test_failed,The test failed: {reason},הבדיקה נכשלה: {reason},ok
+rnotify_test_title,Test,בדיקה,ok
+rnotify_test_body,This is a test message.,זו הודעת בדיקה.,ok
+rnotify_label_title,Title,כותרת,ok
+rnotify_label_site,Site,אתר,ok
+rnotify_label_status,Status,סטטוס,ok
+rnotify_label_file,File,קובץ,ok
+rnotify_label_reason,Reason,סיבה,ok
+rnotify_err_not_configured,fill in all fields first,יש למלא קודם את כל השדות,ok
+rnotify_err_https_only,the address must start with https://,הכתובת חייבת להתחיל ב-https://,ok
+rnotify_err_bad_address,an address or value is not valid,כתובת או ערך לא תקינים,ok
+rnotify_err_timeout,no answer in 10 seconds,אין תשובה תוך 10 שניות,ok
+rnotify_err_network,no connection,אין חיבור,ok
+rnotify_err_tls,the certificate check failed,בדיקת האישור נכשלה,ok
+rnotify_err_auth,the service refused the login,השירות דחה את ההתחברות,ok
+rnotify_err_rejected,the service did not accept the message,השירות לא קיבל את ההודעה,ok
+rnotify_err_internal,unexpected error,שגיאה לא צפויה,ok
 settings_bug_report_files,Files for bug reports,קבצים לדיווח על באג,ok
 label_language_restart_hint,Restart the app to apply a language change.,שינוי השפה ייכנס לתוקף אחרי הפעלה מחדש של האפליקציה.,ok
 tooltip_theme_combo,Applies at once and is saved,מוחל מיד ונשמר,ok

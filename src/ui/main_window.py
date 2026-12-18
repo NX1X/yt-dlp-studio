@@ -68,6 +68,12 @@ class MainWindow(QMainWindow):
         self.notification_manager = NotificationManager(self)
         self.notification_manager.set_enabled(self.config_manager.get_config().notifications_enabled)
 
+        # Remote notifications (1.4.0): Discord, Slack, Telegram, email, webhook.
+        # Sending runs in its own threads and never blocks or fails a download.
+        from ..backend.remote_notifier import RemoteNotifier
+
+        self.remote_notifier = RemoteNotifier(self.config_manager.get_config, parent=self)
+
         # Hide-to-tray state. _quitting is set by an explicit Quit (tray
         # menu or Ctrl+Q), so the close that follows really exits.
         self._close_to_tray = self.config_manager.get_config().close_to_tray
@@ -83,6 +89,7 @@ class MainWindow(QMainWindow):
         self.queue_manager = QueueManager(
             max_concurrent=3,
             notification_manager=self.notification_manager,
+            remote_notifier=self.remote_notifier,
             persist_path=APP_DATA_DIR / QueueManager.QUEUE_FILE,
             history_manager=self.history_manager,
         )
@@ -184,7 +191,7 @@ class MainWindow(QMainWindow):
         self.history_tab = HistoryTab(self.history_manager, config_manager=self.config_manager)
         # New history entries show up without pressing Refresh.
         self.queue_manager.history_recorded.connect(self.history_tab.refresh)
-        self.settings_tab = SettingsTab(self.config_manager)
+        self.settings_tab = SettingsTab(self.config_manager, remote_notifier=self.remote_notifier)
         self.about_tab = AboutTab()
 
         # Connect settings to download tab (v1.9.0 smart folder logic)
@@ -418,6 +425,8 @@ class MainWindow(QMainWindow):
 
             # Remove the tray icon now, so no stale icon stays in the tray.
             self.notification_manager.hide_tray_icon()
+            # Let a message that is on its way finish (each has a timeout).
+            self.remote_notifier.shutdown()
         except Exception:  # noqa: BLE001 - quitting must not depend on cleanup
             logger.exception("Error during shutdown; quitting anyway")
         finally:

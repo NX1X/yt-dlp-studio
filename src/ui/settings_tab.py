@@ -37,6 +37,7 @@ from ..utils.crash_handler import get_crash_dir
 from ..utils.logger import get_logger
 from ..utils.translations import get_translation_manager, save_language, tr
 from .advanced_download_options import AdvancedDownloadOptions
+from .remote_notifications_group import RemoteNotificationsGroup
 from .status_messages import show_status
 from .theme import ThemeMode, get_theme_manager
 
@@ -69,16 +70,18 @@ class SettingsTab(QWidget):
     # window can switch hide-to-tray on or off.
     close_to_tray_changed = Signal(bool)
 
-    def __init__(self, config_manager: ConfigManager, parent=None):
+    def __init__(self, config_manager: ConfigManager, parent=None, remote_notifier=None):
         """
         Initialize settings tab.
 
         Args:
             config_manager: ConfigManager instance
             parent: Parent widget
+            remote_notifier: RemoteNotifier for the "Send test" buttons (optional)
         """
         super().__init__(parent)
         self.config_manager = config_manager
+        self._remote_notifier = remote_notifier
         # Labels of all forms, so the label columns of the groups line up.
         self._form_labels: list[QLabel] = []
         self._setup_ui()
@@ -107,6 +110,10 @@ class SettingsTab(QWidget):
         main_layout.addWidget(self._build_downloads_group())
         main_layout.addWidget(self._build_appearance_group())
         main_layout.addWidget(self._build_behavior_group())
+
+        # Remote notifications (1.4.0): Discord, Slack, Telegram, email, webhook
+        self.remote_group = RemoteNotificationsGroup(self._remote_notifier)
+        main_layout.addWidget(self.remote_group)
 
         # Advanced download options (0.5.0): cookies, proxy, file names, formats
         self.advanced_options = AdvancedDownloadOptions()
@@ -304,6 +311,7 @@ class SettingsTab(QWidget):
         self.notifications_checkbox.setChecked(config.notifications_enabled)
         self.close_to_tray_checkbox.setChecked(config.close_to_tray)
         self.advanced_options.load(config)
+        self.remote_group.load(config)
         logger.debug("Settings loaded into UI")
 
     def show_output_directory(self, directory: str) -> None:
@@ -359,9 +367,13 @@ class SettingsTab(QWidget):
             notifications_enabled=self.notifications_checkbox.isChecked(),
             close_to_tray=self.close_to_tray_checkbox.isChecked(),
             **self.advanced_options.config_values(),
+            **self.remote_group.config_values(),
         )
 
         if success:
+            # Secrets go to the secret store, never to the config file.
+            if not self.remote_group.save_secrets():
+                logger.warning("Some notification secrets could not be saved")
             logger.info("Settings saved successfully")
             self.notifications_enabled_changed.emit(self.notifications_checkbox.isChecked())
             self.close_to_tray_changed.emit(self.close_to_tray_checkbox.isChecked())
@@ -396,6 +408,7 @@ class SettingsTab(QWidget):
 
         if reply == QMessageBox.Yes:
             self.config_manager.reset_to_defaults()
+            self.remote_group.clear_secrets()
             self._load_settings()
             self._apply_theme(self.config_manager.get_config().theme)
             self.notifications_enabled_changed.emit(self.notifications_checkbox.isChecked())
