@@ -254,7 +254,9 @@ def test_dot_channel_names_give_no_folder(ydl, name):
 
 def test_path_in_channel_name_is_sanitized_by_ytdlp(ydl):
     name = mod.auto_folder_name(ydl, _video(channel="../../etc"), AUTO_FOLDER_CHANNEL)
-    assert name and "/" not in name and "\\" not in name
+    assert name
+    assert "/" not in name
+    assert "\\" not in name
 
 
 def test_folder_name_by_date(ydl):
@@ -363,9 +365,9 @@ def test_post_without_a_value_lets_each_item_decide(tmp_path):
     assert _relative(tmp_path, paths) == ["2024-01/One_720p.mp4", "2024-02/Two_720p.mp4"]
 
 
-def test_post_json_follows_the_folder_of_the_post(tmp_path):
+def test_post_json_follows_the_folder_of_the_post(monkeypatch, tmp_path):
     """The JSON of a whole post uses the same field, so the side-file code finds it."""
-    _FakeYDL.fake_info = _post([_video(id="item1", title="One")], channel="Post Channel")
+    monkeypatch.setattr(_FakeYDL, "fake_info", _post([_video(id="item1", title="One")], channel="Post Channel"))
     options = DownloadOptions(URL, str(tmp_path), "best", download_thumbnail=False, auto_folder=AUTO_FOLDER_CHANNEL)
     ydl = mod.YoutubeDL(build_ydl_opts(options))
     reserved: list[str] = []
