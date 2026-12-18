@@ -553,13 +553,25 @@ Continue without subtitles?",,missing
 button_clear,Clear,,missing
 dialog_no_urls,No URLs,,missing
 label_batch_counts,Valid URLs: {valid}    Invalid lines: {invalid},,missing
-msg_validation_invalid_lines,"{valid} valid URLs, {invalid} invalid lines:",,missing
 text_line_number,Line {line}: {text},,missing
 text_and_more,... and {count} more,,missing
 msg_all_urls_valid,All {count} URLs are valid.,,missing
-msg_proceed_with_valid_urls,"Found {valid} valid URLs and {invalid} invalid lines.
+count_valid_urls,{count} valid URLs,,missing
+count_valid_urls_one,{count} valid URL,,missing
+count_invalid_lines,{count} invalid lines,,missing
+count_invalid_lines_one,{count} invalid line,,missing
+msg_validation_counts,"{valid}, {invalid}:",,missing
+msg_proceed_with_valid_counts,"Found {valid} and {invalid}.
 
 Add only the valid URLs?",,missing
+msg_proceed_with_valid_counts_one,"Found {valid} and {invalid}.
+
+Add only the valid URL?",,missing
+text_and_more_one,... and {count} more,,missing
+label_selected_count_one,{selected} of {total} selected,,missing
+msg_stop_all_confirm_one,"{count} download is running.
+
+Cancel it and pause the queue?",,missing
 label_uploader,Uploader,,missing
 label_selected_count,{selected} of {total} selected,,missing
 button_add_videos_to_queue,Add to queue ({count}),,missing

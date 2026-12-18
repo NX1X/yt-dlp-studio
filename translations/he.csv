@@ -639,15 +639,31 @@ Continue without subtitles?","לא בחרת שפת כתוביות.
 button_clear,Clear,נקה,ok
 dialog_no_urls,No URLs,אין כתובות URL,ok
 label_batch_counts,Valid URLs: {valid}    Invalid lines: {invalid},כתובות URL תקינות: {valid}    שורות לא תקינות: {invalid},ok
-msg_validation_invalid_lines,"{valid} valid URLs, {invalid} invalid lines:","{valid} כתובות URL תקינות, {invalid} שורות לא תקינות:",ok
 text_line_number,Line {line}: {text},שורה {line}: {text},ok
 text_and_more,... and {count} more,... ועוד {count},ok
 msg_all_urls_valid,All {count} URLs are valid.,כל {count} כתובות ה-URL תקינות.,ok
-msg_proceed_with_valid_urls,"Found {valid} valid URLs and {invalid} invalid lines.
+count_valid_urls,{count} valid URLs,{count} כתובות URL תקינות,ok
+count_valid_urls_one,{count} valid URL,כתובת URL תקינה אחת,ok
+count_invalid_lines,{count} invalid lines,{count} שורות לא תקינות,ok
+count_invalid_lines_one,{count} invalid line,שורה לא תקינה אחת,ok
+msg_validation_counts,"{valid}, {invalid}:","{valid}, {invalid}:",missing
+msg_proceed_with_valid_counts,"Found {valid} and {invalid}.
 
-Add only the valid URLs?","נמצאו {valid} כתובות URL תקינות ו-{invalid} שורות לא תקינות.
+Add only the valid URLs?","נמצאו: {valid}, {invalid}.
 
 להוסיף רק את הכתובות התקינות?",ok
+msg_proceed_with_valid_counts_one,"Found {valid} and {invalid}.
+
+Add only the valid URL?","נמצאו: {valid}, {invalid}.
+
+להוסיף רק את הכתובת התקינה?",ok
+text_and_more_one,... and {count} more,... ועוד שורה אחת,ok
+label_selected_count_one,{selected} of {total} selected,{selected} מתוך {total} נבחר,ok
+msg_stop_all_confirm_one,"{count} download is running.
+
+Cancel it and pause the queue?","הורדה אחת פעילה.
+
+לבטל אותה ולהשהות את התור?",ok
 label_uploader,Uploader,מעלה,ok
 label_selected_count,{selected} of {total} selected,{selected} מתוך {total} נבחרו,ok
 button_add_videos_to_queue,Add to queue ({count}),הוסף לתור ({count}),ok

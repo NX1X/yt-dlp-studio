@@ -54,6 +54,14 @@ def split_urls(text: str) -> tuple[list[str], list[tuple[int, str]]]:
     return valid, invalid
 
 
+def _count_parts(valid: list, invalid: list) -> dict[str, str]:
+    """The "N valid URLs" and "N invalid lines" texts, each with its own form for one."""
+    return {
+        "valid": tr_count("count_valid_urls", len(valid)),
+        "invalid": tr_count("count_invalid_lines", len(invalid)),
+    }
+
+
 class BatchInputDialog(QDialog):
     """
     Dialog for batch URL input.
@@ -184,10 +192,10 @@ class BatchInputDialog(QDialog):
         logger.debug("Cleared all URLs")
 
     def _invalid_lines_text(self, valid: list[str], invalid: list[tuple[int, str]]) -> str:
-        lines = [tr("msg_validation_invalid_lines", valid=len(valid), invalid=len(invalid))]
+        lines = [tr("msg_validation_counts", **_count_parts(valid, invalid))]
         lines += [tr("text_line_number", line=number, text=text) for number, text in invalid[:MAX_INVALID_SHOWN]]
         if len(invalid) > MAX_INVALID_SHOWN:
-            lines.append(tr("text_and_more", count=len(invalid) - MAX_INVALID_SHOWN))
+            lines.append(tr_count("text_and_more", len(invalid) - MAX_INVALID_SHOWN))
         return "\n".join(lines)
 
     def _validate_urls(self):
@@ -217,7 +225,7 @@ class BatchInputDialog(QDialog):
             reply = QMessageBox.question(
                 self,
                 tr("dialog_invalid_urls_found"),
-                tr("msg_proceed_with_valid_urls", valid=len(valid), invalid=len(invalid)),
+                tr_count("msg_proceed_with_valid_counts", len(valid), **_count_parts(valid, invalid)),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply == QMessageBox.No:

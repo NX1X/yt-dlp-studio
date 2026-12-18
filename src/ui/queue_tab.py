@@ -586,7 +586,7 @@ class QueueTab(QWidget):
             reply = QMessageBox.question(
                 self,
                 tr("dialog_stop_all"),
-                tr("msg_stop_all_confirm", count=active),
+                tr_count("msg_stop_all_confirm", active),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
