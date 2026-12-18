@@ -7,6 +7,9 @@ This module defines the configuration structure for YT-DLP Studio.
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+# Allowed text sizes in percent.
+TEXT_SCALES = (100, 115, 130, 150)
+
 
 @dataclass
 class AppConfig:
@@ -30,6 +33,7 @@ class AppConfig:
         more_options_open: The "More options" section of the Download tab is open
         activity_log_open: The "Activity log" section of the Download tab is open
         theme: UI theme, "dark" (default) or "light"
+        text_scale: Text size in percent: 100 (default), 115, 130 or 150
         cookies_browser: Browser to read cookies from for downloads ("" = none)
         cookies_profile: Browser profile name or folder ("" = default profile)
         proxy_url: Proxy for downloads and info look-ups ("" = no proxy).
@@ -69,6 +73,9 @@ class AppConfig:
     activity_log_open: bool = False
     # UI theme, "dark" or "light". Unknown values start in dark (see ThemeMode.from_value).
     theme: str = "dark"
+    # Text size in percent (1.3.0). One of TEXT_SCALES; 100 keeps the old look,
+    # and a config file from an older version has no such key.
+    text_scale: int = 100
     # Advanced download options (0.5.0)
     cookies_browser: str = ""
     cookies_profile: str = ""
@@ -100,6 +107,11 @@ class AppConfig:
     smtp_from: str = ""
     smtp_to: str = ""
     webhook_format: str = "json"  # "json" or "text"
+
+    def __post_init__(self) -> None:
+        """Replace an unknown text size by 100, so one bad value keeps the other settings."""
+        if isinstance(self.text_scale, bool) or self.text_scale not in TEXT_SCALES:
+            self.text_scale = 100
 
     def to_dict(self) -> dict[str, Any]:
         """

@@ -78,7 +78,8 @@ for f in "${staged[@]}"; do
   case "$f" in
     *.md) ;; # two trailing spaces mean a line break in Markdown
     *)
-      if git show ":$f" | grep -qE '[[:space:]]+$'; then
+      # A CR before the newline is a CRLF line end, not trailing whitespace.
+      if git show ":$f" | tr -d '\r' | grep -qE '[[:space:]]+$'; then
         fail "$f: trailing whitespace. Fix: sed -i 's/[[:space:]]*\$//' $f"
       fi
       ;;

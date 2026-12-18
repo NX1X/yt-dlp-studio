@@ -109,6 +109,7 @@ ALLOWED_WORDS = {
     "vorbis",
     "aac",
     "csv",
+    "srt",
     "json",
     "txt",
     "kbps",
