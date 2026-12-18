@@ -306,6 +306,11 @@ class SettingsTab(QWidget):
         self.advanced_options.load(config)
         logger.debug("Settings loaded into UI")
 
+    def show_output_directory(self, directory: str) -> None:
+        """Show a default folder that was saved elsewhere (the Download tab)."""
+        self.output_input.setText(directory)
+        self.output_input.setCursorPosition(0)
+
     def _browse_directory(self) -> None:
         """Open directory browser dialog."""
         current_dir = self.output_input.text()

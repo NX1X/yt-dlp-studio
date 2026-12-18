@@ -645,15 +645,31 @@ Continue without subtitles?","לא בחרת שפת כתוביות.
 button_clear,Clear,נקה,ok
 dialog_no_urls,No URLs,אין כתובות URL,ok
 label_batch_counts,Valid URLs: {valid}    Invalid lines: {invalid},כתובות URL תקינות: {valid}    שורות לא תקינות: {invalid},ok
-msg_validation_invalid_lines,"{valid} valid URLs, {invalid} invalid lines:","{valid} כתובות URL תקינות, {invalid} שורות לא תקינות:",ok
 text_line_number,Line {line}: {text},שורה {line}: {text},ok
 text_and_more,... and {count} more,... ועוד {count},ok
 msg_all_urls_valid,All {count} URLs are valid.,כל {count} כתובות ה-URL תקינות.,ok
-msg_proceed_with_valid_urls,"Found {valid} valid URLs and {invalid} invalid lines.
+count_valid_urls,{count} valid URLs,{count} כתובות URL תקינות,ok
+count_valid_urls_one,{count} valid URL,כתובת URL תקינה אחת,ok
+count_invalid_lines,{count} invalid lines,{count} שורות לא תקינות,ok
+count_invalid_lines_one,{count} invalid line,שורה לא תקינה אחת,ok
+msg_validation_counts,"{valid}, {invalid}:","{valid}, {invalid}:",missing
+msg_proceed_with_valid_counts,"Found {valid} and {invalid}.
 
-Add only the valid URLs?","נמצאו {valid} כתובות URL תקינות ו-{invalid} שורות לא תקינות.
+Add only the valid URLs?","נמצאו: {valid}, {invalid}.
 
 להוסיף רק את הכתובות התקינות?",ok
+msg_proceed_with_valid_counts_one,"Found {valid} and {invalid}.
+
+Add only the valid URL?","נמצאו: {valid}, {invalid}.
+
+להוסיף רק את הכתובת התקינה?",ok
+text_and_more_one,... and {count} more,... ועוד שורה אחת,ok
+label_selected_count_one,{selected} of {total} selected,{selected} מתוך {total} נבחר,ok
+msg_stop_all_confirm_one,"{count} download is running.
+
+Cancel it and pause the queue?","הורדה אחת פעילה.
+
+לבטל אותה ולהשהות את התור?",ok
 label_uploader,Uploader,מעלה,ok
 label_selected_count,{selected} of {total} selected,{selected} מתוך {total} נבחרו,ok
 button_add_videos_to_queue,Add to queue ({count}),הוסף לתור ({count}),ok
@@ -686,6 +702,60 @@ checkbox_comments_short,Comments,תגובות,ok
 label_speed_limit_short,Speed limit,הגבלת מהירות,ok
 text_advanced_in_settings,"Browser cookies, proxy, file names and format options are in the Settings tab.","עוגיות מהדפדפן, פרוקסי, שמות קבצים ואפשרויות פורמט נמצאים בלשונית ההגדרות.",ok
 button_open_settings,Open Settings,פתח הגדרות,ok
+label_presets,Preset,תבנית הורדה,ok
+preset_placeholder,Choose a preset...,בחר תבנית...,ok
+tooltip_presets,Pick a saved preset to set the download options in one click,בחר תבנית הורדה שמורה כדי לקבוע את אפשרויות ההורדה בלחיצה אחת,ok
+button_preset_menu,Manage,ניהול,ok
+tooltip_preset_menu,"Save, rename, delete, export or import presets","שמירה, שינוי שם, מחיקה, ייצוא או ייבוא של תבניות הורדה",ok
+action_preset_save,Save current options as preset...,שמור את האפשרויות הנוכחיות כתבנית...,ok
+action_preset_rename,Rename...,שנה שם...,ok
+action_preset_delete,Delete,מחק,ok
+action_preset_export,Export presets...,ייצא תבניות...,ok
+action_preset_import,Import presets...,ייבא תבניות...,ok
+dialog_preset_save,Save preset,שמירת תבנית הורדה,ok
+dialog_preset_rename,Rename preset,שינוי שם של תבנית הורדה,ok
+dialog_preset_delete,Delete preset,מחיקת תבנית הורדה,ok
+dialog_preset_export,Export presets,ייצוא תבניות הורדה,ok
+dialog_preset_import,Import presets,ייבוא תבניות הורדה,ok
+label_preset_name,Name,שם,ok
+button_save,Save,שמור,ok
+button_rename,Rename,שנה שם,ok
+checkbox_preset_folder,Also save the download folder,שמור גם את תיקיית ההורדה,ok
+text_preset_contents,A preset saves the options on this tab and the file name and format options from Settings. It never saves browser cookies or the proxy.,תבנית הורדה שומרת את האפשרויות בלשונית זו ואת אפשרויות שם הקובץ והפורמט מההגדרות. היא אף פעם לא שומרת עוגיות מהדפדפן או את הפרוקסי.,ok
+msg_preset_replace,"A preset with the name ""{name}"" exists. Replace it?","קיימת תבנית בשם ""{name}"". להחליף אותה?",ok
+msg_preset_delete,"Delete the preset ""{name}""?","למחוק את התבנית ""{name}""?",ok
+preset_error_name_empty,Type a name for the preset.,הקלד שם לתבנית.,ok
+preset_error_name_too_long,The name is too long. Use at most {max} characters.,השם ארוך מדי. השתמש בעד {max} תווים.,ok
+preset_error_name_invalid,The name has characters that a preset name cannot use.,השם מכיל תווים שאי אפשר להשתמש בהם בשם של תבנית.,ok
+preset_error_name_taken,Another preset has this name. Choose another name.,לתבנית אחרת יש את השם הזה. בחר שם אחר.,ok
+preset_error_limit,"You have {max} presets, the most that the app keeps. Delete a preset first.","יש לך {max} תבניות הורדה, המספר המרבי שהיישום שומר. מחק תבנית קודם.",ok
+preset_error_store,The presets could not be saved. See the log for details.,לא ניתן היה לשמור את תבניות ההורדה. פרטים ביומן.,ok
+status_preset_saved,"Preset ""{name}"" saved.","התבנית ""{name}"" נשמרה.",ok
+status_preset_applied,"Preset ""{name}"" applied.","התבנית ""{name}"" הוחלה.",ok
+status_preset_applied_folder_missing,"Preset ""{name}"" applied. Its folder does not exist, so the folder did not change.","התבנית ""{name}"" הוחלה. התיקייה שלה לא קיימת, לכן התיקייה לא השתנתה.",ok
+status_preset_renamed,"Preset renamed to ""{name}"".","שם התבנית שונה ל-""{name}"".",ok
+status_preset_deleted,"Preset ""{name}"" deleted.","התבנית ""{name}"" נמחקה.",ok
+log_preset_applied,Preset applied: {name},הוחלה תבנית הורדה: {name},ok
+file_filter_json,JSON files (*.json),קובצי JSON (*.json),ok
+msg_preset_export_none,There are no presets to export. Save a preset first.,אין תבניות הורדה לייצוא. שמור תבנית קודם.,ok
+msg_preset_exported,{count} presets exported to {path}.,{count} תבניות הורדה יוצאו אל {path}.,ok
+msg_preset_exported_one,1 preset exported to {path}.,תבנית הורדה אחת יוצאה אל {path}.,ok
+msg_preset_export_error,The presets could not be written to this file. Choose another folder.,לא ניתן היה לכתוב את תבניות ההורדה לקובץ הזה. בחר תיקייה אחרת.,ok
+msg_preset_imported,{count} presets imported.,{count} תבניות הורדה יובאו.,ok
+msg_preset_imported_one,1 preset imported.,תבנית הורדה אחת יובאה.,ok
+msg_preset_import_renamed,"{count} presets got a number after the name, because the name was in use.","{count} תבניות קיבלו מספר אחרי השם, כי השם כבר היה בשימוש.",ok
+msg_preset_import_renamed_one,"1 preset got a number after its name, because the name was in use.","תבנית אחת קיבלה מספר אחרי השם שלה, כי השם כבר היה בשימוש.",ok
+msg_preset_import_adjusted,{count} presets had options that this version does not know. Those options use their default.,ב-{count} תבניות היו אפשרויות שהגרסה הזו לא מכירה. האפשרויות האלה משתמשות בברירת המחדל.,ok
+msg_preset_import_adjusted_one,1 preset had options that this version does not know. Those options use their default.,בתבנית אחת היו אפשרויות שהגרסה הזו לא מכירה. האפשרויות האלה משתמשות בברירת המחדל.,ok
+msg_preset_import_skipped,"{count} entries were skipped. They have no valid name, or there is no room (the app keeps at most {max} presets).","{count} רשומות דולגו. אין להן שם תקין, או שאין מקום (היישום שומר עד {max} תבניות הורדה).",ok
+msg_preset_import_skipped_one,"1 entry was skipped. It has no valid name, or there is no room (the app keeps at most {max} presets).","רשומה אחת דולגה. אין לה שם תקין, או שאין מקום (היישום שומר עד {max} תבניות הורדה).",ok
+msg_preset_import_nothing,The file has no presets that can be imported.,בקובץ אין תבניות הורדה שאפשר לייבא.,ok
+preset_import_too_large,This file is too large for a presets file.,הקובץ גדול מדי לקובץ של תבניות הורדה.,ok
+preset_import_not_json,This file is not a valid JSON file.,הקובץ הזה אינו קובץ JSON תקין.,ok
+preset_import_wrong_file,This file is not a YT-DLP Studio presets file.,הקובץ הזה אינו קובץ תבניות הורדה של YT-DLP Studio.,ok
+preset_import_newer_version,This presets file comes from a newer version of YT-DLP Studio. Update the app to import it.,קובץ תבניות ההורדה הזה הגיע מגרסה חדשה יותר של YT-DLP Studio. עדכן את היישום כדי לייבא אותו.,ok
+preset_import_too_many,This file has more than {max} presets. The app imports at most {max}.,בקובץ יש יותר מ-{max} תבניות הורדה. היישום מייבא עד {max}.,ok
+preset_import_read_error,The file could not be read.,לא ניתן היה לקרוא את הקובץ.,ok
 button_batch_links,Batch links...,קישורים מרובים...,ok
 button_add_to_queue_short,Add to queue,הוסף לתור,ok
 button_download,Download,הורד,ok
@@ -732,6 +802,25 @@ button_stop_all_short,Stop all,עצור הכול,ok
 tooltip_start_queue,Start the waiting downloads. New links then start on their own.,התחל את ההורדות הממתינות. מעכשיו קישורים חדשים יתחילו מעצמם.,ok
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.","ההורדות הפעילות יסתיימו, אבל הורדות חדשות לא יתחילו. לחץ על התחל כדי להמשיך.",ok
 tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,בטל את ההורדות הפעילות והשהה את התור. ההורדות הממתינות נשארות בתור.,ok
+button_start_at,Start at...,התחל בשעה...,ok
+tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.","הפעל את התור בשעה קבועה, למשל בלילה. עד אז קישורים שמוסיפים עם ""הוסף לתור"" ממתינים. הכפתור ""הורד"" עדיין מתחיל הורדה מיד. התוכנה חייבת להישאר פתוחה, בחלון או במגש המערכת. השעה לא נשמרת כשיוצאים מהתוכנה.",ok
+dialog_start_at,Start the queue at a set time,הפעלת התור בשעה קבועה,ok
+label_start_at_time,Start the queue at:,הפעל את התור בשעה:,ok
+tooltip_start_at_time,"Time of day, 24-hour clock. If the time already passed today, the queue starts tomorrow.","שעה ביום, בשעון של 24 שעות. אם השעה כבר עברה היום, התור יתחיל מחר.",ok
+hint_start_at,"The queue pauses until then. Downloads that run now keep running. Links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. Keep the app open, in the window or in the tray. If you quit the app, the queue does not start and stays paused.","התור מושהה עד אז. הורדות שפועלות עכשיו ממשיכות. קישורים שמוסיפים עם ""הוסף לתור"" ממתינים. הכפתור ""הורד"" עדיין מתחיל הורדה מיד. השאר את התוכנה פתוחה, בחלון או במגש המערכת. אם תצא מהתוכנה, התור לא יתחיל ויישאר מושהה.",ok
+button_set_start_time,Set start time,קבע שעת התחלה,ok
+status_queue_starts_at,Queue starts at {time},התור יתחיל בשעה {time},ok
+status_queue_starts_tomorrow,Queue starts tomorrow at {time},התור יתחיל מחר בשעה {time},ok
+button_cancel_schedule,Cancel scheduled start,בטל את ההפעלה המתוזמנת,ok
+tooltip_cancel_schedule,Cancel the scheduled start. The queue stays paused until you press Start.,בטל את ההפעלה המתוזמנת. התור יישאר מושהה עד שתלחץ על התחל.,ok
+status_schedule_cancelled,Scheduled start cancelled,ההפעלה המתוזמנת בוטלה,ok
+log_schedule_set,The queue starts at {time}. Keep the app open until then.,התור יתחיל בשעה {time}. השאר את התוכנה פתוחה עד אז.,ok
+log_schedule_set_tomorrow,The queue starts tomorrow at {time}. Keep the app open until then.,התור יתחיל מחר בשעה {time}. השאר את התוכנה פתוחה עד אז.,ok
+log_schedule_cancelled,Scheduled start cancelled,ההפעלה המתוזמנת בוטלה,ok
+log_schedule_started,Scheduled time reached. The queue started.,הגיעה השעה שנקבעה. התור התחיל.,ok
+dialog_scheduled_start_pending,Scheduled start pending,הפעלה מתוזמנת ממתינה,ok
+msg_scheduled_start_lost,"The queue is set to start at {time}. If you quit, it does not start and stays paused.","התור מתוזמן להתחיל בשעה {time}. אם תצא, הוא לא יתחיל ויישאר מושהה.",ok
+msg_quit_anyway,Quit anyway?,לצאת בכל זאת?,ok
 dialog_stop_all,Stop all downloads?,לעצור את כל ההורדות?,ok
 msg_stop_all_confirm,"Downloads running: {count}.
 

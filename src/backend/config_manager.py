@@ -13,6 +13,7 @@ from ..utils.file_formats import CONFIG_FORMAT, FileState, keep_bad_copy, load_j
 from ..utils.logger import get_logger
 from .download_options import mask_proxy_url
 from .download_preferences import DownloadPreferences, set_download_preferences
+from .download_presets import parse_presets, presets_to_config
 
 logger = get_logger()
 
@@ -108,9 +109,18 @@ class ConfigManager:
         try:
             config = AppConfig.from_dict({key: value for key, value in data.items() if key in known})
             # validate() compares values, so a wrong type raises TypeError.
-            return config if config.validate() else None
+            if not config.validate():
+                return None
         except (TypeError, ValueError):
             return None
+        # A bad preset is dropped or fixed, the rest of the config stays.
+        # No preset may stop the config from loading.
+        try:
+            config.download_presets = presets_to_config(parse_presets(config.download_presets).presets)
+        except Exception:
+            logger.exception("Could not check the saved download presets, starting with none")
+            config.download_presets = []
+        return config
 
     def save_config(self, config: AppConfig) -> bool:
         """

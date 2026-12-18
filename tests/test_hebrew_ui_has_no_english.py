@@ -13,6 +13,7 @@ as a leftover.
 
 import html
 import re
+from datetime import time
 
 import pytest
 from PySide6.QtWidgets import (
@@ -30,8 +31,10 @@ from PySide6.QtWidgets import (
 )
 
 import src.backend.history_manager as hm_module
+import src.ui.about_tab as about_module
 import src.ui.main_window as mw_module
 from src.backend.config_manager import ConfigManager
+from src.backend.environment import FFMPEG_OK
 from src.backend.playlist_fetcher import PlaylistInfo, PlaylistVideoInfo
 from src.backend.yt_dlp_wrapper import YtDlpWrapper
 from src.models.download_task import DownloadTask, TaskStatus
@@ -39,6 +42,7 @@ from src.models.video_info import VideoInfo
 from src.ui.batch_input_dialog import BatchInputDialog
 from src.ui.error_dialog import build_download_error_dialog
 from src.ui.playlist_dialog import PlaylistDialog
+from src.ui.start_at_dialog import StartAtDialog
 from src.ui.subtitle_selection_dialog import SubtitleSelectionDialog
 from src.ui.theme import ThemeMode, get_theme_manager
 from src.ui.update_dialog import UpdateDialog
@@ -192,6 +196,10 @@ def leftovers(root: QWidget) -> list[str]:
 def hebrew(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(mw_module, "APP_DATA_DIR", tmp_path)
     monkeypatch.setattr(hm_module, "APP_DATA_DIR", tmp_path)
+    # The real FFmpeg version can hold a distro word ("8.0.1-3ubuntu2"), and
+    # whether it shows depends on a warm probe cache. Use digits only.
+    monkeypatch.setattr(about_module, "cached_ffmpeg_version_info", lambda: (FFMPEG_OK, "8.0.1"))
+    monkeypatch.setattr(about_module, "get_ffmpeg_version_info", lambda: (FFMPEG_OK, "8.0.1"))
     get_translation_manager().set_language("he")
     yield
     get_translation_manager().set_language("en")
@@ -247,12 +255,25 @@ def test_main_window_tabs(window):
     assert not problems, "\n".join(problems)
 
 
+def test_queue_tab_with_scheduled_start(window):
+    window.queue_scheduler.schedule_at(time(2, 0))
+    try:
+        problems = leftovers(window.queue_tab)
+    finally:
+        # A pending schedule would make the teardown close ask a question.
+        window.queue_scheduler.stop()
+    assert not problems, "\n".join(problems)
+
+
 def test_download_tab_in_audio_mode_and_activity_log(window):
     tab = window.download_tab
     tab.download_type_combo.setCurrentIndex(tab.download_type_combo.findData("audio"))
     tab._on_task_started(0, "סרטון")
     tab._on_task_completed(0, "a.mp4")
     tab._on_task_failed(0, "שגיאה")
+    window.queue_scheduler.schedule_at(time(2, 0))
+    window.queue_scheduler.cancel()
+    tab._on_schedule_started()
     tab._on_quality_changed()
     tab._paste_from_clipboard()
     problems = leftovers(tab)
@@ -316,6 +337,7 @@ def test_dialogs(window):
         PlaylistDialog(playlist, window),
         SubtitleSelectionDialog(subs, window),
         BatchInputDialog(window),
+        StartAtDialog(window),
         UpdateDialog({"version": "9.9.9", "html_url": "https://github.com/x", "body": "", "assets": []}, window),
     ]
     problems = []

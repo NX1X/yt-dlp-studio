@@ -559,13 +559,25 @@ Continue without subtitles?",,missing
 button_clear,Clear,,missing
 dialog_no_urls,No URLs,,missing
 label_batch_counts,Valid URLs: {valid}    Invalid lines: {invalid},,missing
-msg_validation_invalid_lines,"{valid} valid URLs, {invalid} invalid lines:",,missing
 text_line_number,Line {line}: {text},,missing
 text_and_more,... and {count} more,,missing
 msg_all_urls_valid,All {count} URLs are valid.,,missing
-msg_proceed_with_valid_urls,"Found {valid} valid URLs and {invalid} invalid lines.
+count_valid_urls,{count} valid URLs,,missing
+count_valid_urls_one,{count} valid URL,,missing
+count_invalid_lines,{count} invalid lines,,missing
+count_invalid_lines_one,{count} invalid line,,missing
+msg_validation_counts,"{valid}, {invalid}:",,missing
+msg_proceed_with_valid_counts,"Found {valid} and {invalid}.
 
 Add only the valid URLs?",,missing
+msg_proceed_with_valid_counts_one,"Found {valid} and {invalid}.
+
+Add only the valid URL?",,missing
+text_and_more_one,... and {count} more,,missing
+label_selected_count_one,{selected} of {total} selected,,missing
+msg_stop_all_confirm_one,"{count} download is running.
+
+Cancel it and pause the queue?",,missing
 label_uploader,Uploader,,missing
 label_selected_count,{selected} of {total} selected,,missing
 button_add_videos_to_queue,Add to queue ({count}),,missing
@@ -598,6 +610,60 @@ checkbox_comments_short,Comments,,missing
 label_speed_limit_short,Speed limit,,missing
 text_advanced_in_settings,"Browser cookies, proxy, file names and format options are in the Settings tab.",,missing
 button_open_settings,Open Settings,,missing
+label_presets,Preset,,missing
+preset_placeholder,Choose a preset...,,missing
+tooltip_presets,Pick a saved preset to set the download options in one click,,missing
+button_preset_menu,Manage,,missing
+tooltip_preset_menu,"Save, rename, delete, export or import presets",,missing
+action_preset_save,Save current options as preset...,,missing
+action_preset_rename,Rename...,,missing
+action_preset_delete,Delete,,missing
+action_preset_export,Export presets...,,missing
+action_preset_import,Import presets...,,missing
+dialog_preset_save,Save preset,,missing
+dialog_preset_rename,Rename preset,,missing
+dialog_preset_delete,Delete preset,,missing
+dialog_preset_export,Export presets,,missing
+dialog_preset_import,Import presets,,missing
+label_preset_name,Name,,missing
+button_save,Save,,missing
+button_rename,Rename,,missing
+checkbox_preset_folder,Also save the download folder,,missing
+text_preset_contents,A preset saves the options on this tab and the file name and format options from Settings. It never saves browser cookies or the proxy.,,missing
+msg_preset_replace,"A preset with the name ""{name}"" exists. Replace it?",,missing
+msg_preset_delete,"Delete the preset ""{name}""?",,missing
+preset_error_name_empty,Type a name for the preset.,,missing
+preset_error_name_too_long,The name is too long. Use at most {max} characters.,,missing
+preset_error_name_invalid,The name has characters that a preset name cannot use.,,missing
+preset_error_name_taken,Another preset has this name. Choose another name.,,missing
+preset_error_limit,"You have {max} presets, the most that the app keeps. Delete a preset first.",,missing
+preset_error_store,The presets could not be saved. See the log for details.,,missing
+status_preset_saved,"Preset ""{name}"" saved.",,missing
+status_preset_applied,"Preset ""{name}"" applied.",,missing
+status_preset_applied_folder_missing,"Preset ""{name}"" applied. Its folder does not exist, so the folder did not change.",,missing
+status_preset_renamed,"Preset renamed to ""{name}"".",,missing
+status_preset_deleted,"Preset ""{name}"" deleted.",,missing
+log_preset_applied,Preset applied: {name},,missing
+file_filter_json,JSON files (*.json),,missing
+msg_preset_export_none,There are no presets to export. Save a preset first.,,missing
+msg_preset_exported,{count} presets exported to {path}.,,missing
+msg_preset_exported_one,1 preset exported to {path}.,,missing
+msg_preset_export_error,The presets could not be written to this file. Choose another folder.,,missing
+msg_preset_imported,{count} presets imported.,,missing
+msg_preset_imported_one,1 preset imported.,,missing
+msg_preset_import_renamed,"{count} presets got a number after the name, because the name was in use.",,missing
+msg_preset_import_renamed_one,"1 preset got a number after its name, because the name was in use.",,missing
+msg_preset_import_adjusted,{count} presets had options that this version does not know. Those options use their default.,,missing
+msg_preset_import_adjusted_one,1 preset had options that this version does not know. Those options use their default.,,missing
+msg_preset_import_skipped,"{count} entries were skipped. They have no valid name, or there is no room (the app keeps at most {max} presets).",,missing
+msg_preset_import_skipped_one,"1 entry was skipped. It has no valid name, or there is no room (the app keeps at most {max} presets).",,missing
+msg_preset_import_nothing,The file has no presets that can be imported.,,missing
+preset_import_too_large,This file is too large for a presets file.,,missing
+preset_import_not_json,This file is not a valid JSON file.,,missing
+preset_import_wrong_file,This file is not a YT-DLP Studio presets file.,,missing
+preset_import_newer_version,This presets file comes from a newer version of YT-DLP Studio. Update the app to import it.,,missing
+preset_import_too_many,This file has more than {max} presets. The app imports at most {max}.,,missing
+preset_import_read_error,The file could not be read.,,missing
 button_batch_links,Batch links...,,missing
 button_add_to_queue_short,Add to queue,,missing
 button_download,Download,,missing
@@ -642,6 +708,25 @@ button_stop_all_short,Stop all,,missing
 tooltip_start_queue,Start the waiting downloads. New links then start on their own.,,missing
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.",,missing
 tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,,missing
+button_start_at,Start at...,,missing
+tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.",,missing
+dialog_start_at,Start the queue at a set time,,missing
+label_start_at_time,Start the queue at:,,missing
+tooltip_start_at_time,"Time of day, 24-hour clock. If the time already passed today, the queue starts tomorrow.",,missing
+hint_start_at,"The queue pauses until then. Downloads that run now keep running. Links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. Keep the app open, in the window or in the tray. If you quit the app, the queue does not start and stays paused.",,missing
+button_set_start_time,Set start time,,missing
+status_queue_starts_at,Queue starts at {time},,missing
+status_queue_starts_tomorrow,Queue starts tomorrow at {time},,missing
+button_cancel_schedule,Cancel scheduled start,,missing
+tooltip_cancel_schedule,Cancel the scheduled start. The queue stays paused until you press Start.,,missing
+status_schedule_cancelled,Scheduled start cancelled,,missing
+log_schedule_set,The queue starts at {time}. Keep the app open until then.,,missing
+log_schedule_set_tomorrow,The queue starts tomorrow at {time}. Keep the app open until then.,,missing
+log_schedule_cancelled,Scheduled start cancelled,,missing
+log_schedule_started,Scheduled time reached. The queue started.,,missing
+dialog_scheduled_start_pending,Scheduled start pending,,missing
+msg_scheduled_start_lost,"The queue is set to start at {time}. If you quit, it does not start and stays paused.",,missing
+msg_quit_anyway,Quit anyway?,,missing
 dialog_stop_all,Stop all downloads?,,missing
 msg_stop_all_confirm,"Downloads running: {count}.
 

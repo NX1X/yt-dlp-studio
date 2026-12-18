@@ -4,7 +4,7 @@ Application configuration data model.
 This module defines the configuration structure for YT-DLP Studio.
 """
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 
@@ -41,6 +41,8 @@ class AppConfig:
         audio_codec_preference: Preferred audio codec for videos ("any", "aac", "opus", "vorbis")
         custom_format: yt-dlp format string that replaces quality and codecs ("" = not used)
         legal_notice_accepted: The user clicked "I understand" on the first-start legal notice
+        download_presets: Saved download presets, as plain dicts (see
+            backend/download_presets.py). Checked when they are loaded.
 
     The advanced download fields are checked when they are used (see
     backend/download_preferences.py), not in ``validate()``: a bad value
@@ -77,6 +79,9 @@ class AppConfig:
     # First-start legal notice (1.2.0). A config file from an older version has
     # no such key, so an upgrading user sees the notice once.
     legal_notice_accepted: bool = False
+    # Download presets (1.2.0). An older config file has no such key and
+    # loads with an empty list.
+    download_presets: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         """
