@@ -1,4 +1,4 @@
-# YT-DLP Studio v1.1.0 - Release Notes
+# YT-DLP Studio v1.2.0 - Release Notes
 
 **Release Date:** 2026-12-18
 **Status:** Stable
@@ -13,11 +13,30 @@
 
 A user-friendly desktop GUI for [yt-dlp](https://github.com/yt-dlp/yt-dlp) - download video and audio from YouTube, Instagram, TikTok, Facebook, X and many more sites without touching the command line.
 
-Version 1.0.0 was the **first stable release**, and 1.1.0 is a maintenance release with fixes and small improvements. The settings, history and queue file formats stay compatible. The project is in maintenance mode: updates of the yt-dlp engine and dependencies, security fixes and fixes for sites.
+Version 1.0.0 was the **first stable release**. 1.1.0 was a maintenance release, and 1.2.0 adds presets, automatic folders, a scheduled start and a legal notice. The settings, history and queue file formats stay compatible. Updates of the yt-dlp engine and dependencies, security fixes and fixes for sites continue. New features come only by decision.
 
 ---
 
-## What's new in v1.1.0
+## What's new in v1.2.0
+
+**New features that save clicks.**
+
+- **Download presets.** Save the current download options under a name, and apply them again in one click. Rename, delete, export and import presets as a JSON file. A preset never holds browser cookies or the proxy.
+- **Automatic folders.** An optional setting puts each download into a subfolder: by site, by channel or uploader, or by upload month (YYYY-MM). It is off by default.
+- **Start the queue at a set time.** The Queue tab has a "Start at..." button. The queue waits and starts on its own at that time. The app must stay open, in the window or in the tray. Stop all cancels the scheduled start.
+- **A legal notice.** The About tab has a short Legal text, the app shows the notice once at the first start, and the Windows installer shows it before the install.
+- **Hebrew and English:** counts of one item now read correctly, for example "1 valid URL".
+- **Qt toolkit:** PySide6 6.12.1.
+
+Not in this release: the Windows EXE is not code-signed, so SmartScreen may warn ("More info", then "Run anyway"). Every release lists a SHA-256 for each file. The winget package waits for Microsoft's review; 1.2.0 is not sent to winget before that.
+
+Tested on Windows 11. Windows 10 should work but is not tested.
+
+Full detail is in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## What was new in v1.1.0
 
 **A maintenance release: fixes and small improvements.**
 
@@ -34,12 +53,6 @@ Version 1.0.0 was the **first stable release**, and 1.1.0 is a maintenance relea
 - **Builds:** the build files no longer ask for UPX compression. No release was ever compressed, so the files do not change.
 - **More tests** for the update dialog and the Settings tab.
 - **Dependency updates**, including a security update of filelock in the CI tools (not part of the app).
-
-Not in this release: the Windows EXE is not code-signed, so SmartScreen may warn ("More info", then "Run anyway"). Every release lists a SHA-256 for each file. The winget package waits for Microsoft's review; 1.1.0 is not sent to winget before that.
-
-Tested on Windows 11. Windows 10 should work but is not tested.
-
-Full detail is in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
