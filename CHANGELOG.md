@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **A legal notice in the app and the installer.** The About tab has a short Legal text with a link to `DISCLAIMER.md`. A dialog shows the notice once at the first start (also after an upgrade) and saves "I understand" in the config. The Windows installer shows the notice on a page before the install. English and Hebrew in the app.
+- **Start the queue at a set time.** The Queue tab has a "Start at..." button. Pick a time, and the queue pauses until then and starts on its own at that time, today or tomorrow if the time already passed. A line shows "Queue starts at 02:00" with a button to cancel. The Activity log records the schedule and the start. The app must stay open, in the window or in the tray. The time is not saved: if you quit before it, the queue stays paused, and the close question says so. The app checks the clock at least every 30 seconds, so a start after sleep or a clock change happens at the first check.
 
 ### Changed
 

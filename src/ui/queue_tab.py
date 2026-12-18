@@ -10,6 +10,9 @@ right-click menu, never in the cells.
 Keyboard: Delete removes the selected task (it asks first for a running or
 waiting task), Ctrl+Up and Ctrl+Down move it. There is no Space shortcut:
 Space presses the focused button, as everywhere else.
+
+"Start at..." pauses the queue and starts it at a set time (QueueScheduler).
+A line under the top bar shows the time, with a button to cancel it.
 """
 
 from PySide6.QtCore import QPoint, Qt, Signal
@@ -31,12 +34,14 @@ from PySide6.QtWidgets import (
 )
 
 from ..backend.queue_manager import QueueManager
+from ..backend.queue_scheduler import QueueScheduler
 from ..models.download_task import DownloadTask, TaskStatus
 from ..utils.error_handler import ErrorHandler
 from ..utils.logger import get_logger
 from ..utils.status_labels import task_status_text
 from ..utils.translations import tr, tr_count
-from .display_format import duration_text, link_text, open_local_path, quality_label, size_text, speed_text
+from .display_format import duration_text, link_text, ltr, open_local_path, quality_label, size_text, speed_text
+from .start_at_dialog import StartAtDialog
 from .status_messages import show_status
 from .table_delegates import IS_LINK_ROLE, PROGRESS_ROLE, STATUS_KIND_ROLE, LinkAwareDelegate, StatusDelegate
 
@@ -66,16 +71,19 @@ class QueueTab(QWidget):
 
     go_to_download_requested = Signal()
 
-    def __init__(self, queue_manager: QueueManager, parent=None):
+    def __init__(self, queue_manager: QueueManager, parent=None, scheduler: QueueScheduler | None = None):
         """
         Initialize queue tab.
 
         Args:
             queue_manager: QueueManager instance
             parent: Parent widget
+            scheduler: QueueScheduler for "Start at...". Default: a new one
+                for ``queue_manager``, owned by this tab.
         """
         super().__init__(parent)
         self.queue_manager = queue_manager
+        self.scheduler = scheduler if scheduler is not None else QueueScheduler(queue_manager, parent=self)
         # id(task) -> task: running tasks the user removed; they leave the
         # queue as soon as their cancel has gone through.
         self._remove_when_stopped: dict[int, DownloadTask] = {}
@@ -116,6 +124,11 @@ class QueueTab(QWidget):
         self.stop_button.setToolTip(tr("tooltip_stop_all"))
         self.stop_button.clicked.connect(self._on_stop_clicked)
 
+        self.start_at_button = QPushButton(tr("button_start_at"))
+        self.start_at_button.setProperty("buttonStyle", "secondary")
+        self.start_at_button.setToolTip(tr("tooltip_start_at"))
+        self.start_at_button.clicked.connect(self._on_start_at_clicked)
+
         self.counters_label = QLabel()
         self.counters_label.setObjectName("queueCounters")
         self.counters_label.setWordWrap(True)
@@ -123,10 +136,32 @@ class QueueTab(QWidget):
         top_layout.addWidget(self.start_button)
         top_layout.addWidget(self.pause_button)
         top_layout.addWidget(self.stop_button)
+        top_layout.addWidget(self.start_at_button)
         top_layout.addSpacing(8)
         top_layout.addWidget(self.counters_label, 1)
         self._top_layout = top_layout
         main_layout.addWidget(top_bar)
+
+        # Scheduled start: "Queue starts at 02:00" and a cancel button.
+        # Hidden while no start is scheduled.
+        self.schedule_bar = QWidget()
+        self.schedule_bar.setObjectName("queueScheduleBar")
+        schedule_layout = QHBoxLayout(self.schedule_bar)
+        schedule_layout.setContentsMargins(0, 0, 0, 0)
+        schedule_layout.setSpacing(8)
+        self.schedule_label = QLabel()
+        self.schedule_label.setObjectName("queueScheduleLabel")
+        self.schedule_label.setToolTip(tr("tooltip_start_at"))
+        self.cancel_schedule_button = QPushButton(tr("button_cancel_schedule"))
+        self.cancel_schedule_button.setProperty("buttonStyle", "link")
+        self.cancel_schedule_button.setCursor(Qt.PointingHandCursor)
+        self.cancel_schedule_button.setToolTip(tr("tooltip_cancel_schedule"))
+        self.cancel_schedule_button.clicked.connect(self._on_cancel_schedule_clicked)
+        schedule_layout.addWidget(self.schedule_label)
+        schedule_layout.addWidget(self.cancel_schedule_button)
+        schedule_layout.addStretch(1)
+        self.schedule_bar.setVisible(False)
+        main_layout.addWidget(self.schedule_bar)
 
         # Queue table
         queue_group = QGroupBox(tr("queue_download_queue"))
@@ -271,6 +306,8 @@ class QueueTab(QWidget):
         paused_changed = getattr(self.queue_manager, "paused_changed", None)
         if paused_changed is not None:
             paused_changed.connect(self._update_queue_controls)
+        self.scheduler.schedule_changed.connect(self._update_schedule_bar)
+        self._update_schedule_bar()
         # Show the empty state at once, before the first queue_updated.
         self._refresh_queue()
 
@@ -386,6 +423,21 @@ class QueueTab(QWidget):
             parts.append(tr("summary_paused"))
         self.counters_label.setText(", ".join(parts))
 
+    def schedule_text(self) -> str:
+        """The schedule line, for example "Queue starts at 02:00". Empty without a schedule."""
+        target = self.scheduler.scheduled_for
+        if target is None:
+            return ""
+        key = "status_queue_starts_tomorrow" if self.scheduler.is_tomorrow() else "status_queue_starts_at"
+        return tr(key, time=ltr(f"{target:%H:%M}"))
+
+    def _update_schedule_bar(self) -> None:
+        """Show or hide the schedule line. Runs on the GUI thread (scheduler signals)."""
+        text = self.schedule_text()
+        self.schedule_label.setText(text)
+        self.schedule_bar.setVisible(bool(text))
+        self._update_queue_controls()
+
     # ------------------------------------------------------------------
     # Selection
     # ------------------------------------------------------------------
@@ -495,6 +547,28 @@ class QueueTab(QWidget):
         self.queue_manager.start_queue()
         self._update_queue_controls()
         logger.info("Queue started by user")
+
+    def _on_start_at_clicked(self) -> None:
+        """Start at...: ask for a time, then pause the queue until then."""
+        current = self.scheduler.scheduled_for
+        picked = self._ask_start_time(current.time() if current else None)
+        if picked is None:
+            return
+        target = self.scheduler.schedule_at(picked)
+        show_status(self, self.schedule_text())
+        logger.info(f"Queue start scheduled by user for {target:%Y-%m-%d %H:%M}")
+
+    def _ask_start_time(self, initial):
+        """Show the Start at dialog. Returns the picked time, or None (tests replace this)."""
+        dialog = StartAtDialog(self, initial)
+        if dialog.exec() != StartAtDialog.DialogCode.Accepted:
+            return None
+        return dialog.selected_time()
+
+    def _on_cancel_schedule_clicked(self) -> None:
+        """Cancel the scheduled start. The queue stays paused."""
+        if self.scheduler.cancel():
+            show_status(self, tr("status_schedule_cancelled"))
 
     def _on_pause_clicked(self) -> None:
         """Pause: running downloads finish, no new ones start."""
