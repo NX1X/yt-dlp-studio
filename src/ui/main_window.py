@@ -190,6 +190,10 @@ class MainWindow(QMainWindow):
         # Links between the tabs
         self.download_tab.open_queue_requested.connect(lambda: self.tabs.setCurrentWidget(self.queue_tab))
         self.download_tab.open_settings_requested.connect(lambda: self.tabs.setCurrentWidget(self.settings_tab))
+        # A download preset can change the file name and format options.
+        self.download_tab.advanced_options_changed.connect(
+            lambda: self.settings_tab.advanced_options.load(self.config_manager.get_config())
+        )
         self.queue_tab.go_to_download_requested.connect(lambda: self.tabs.setCurrentWidget(self.download_tab))
         self.history_tab.download_again_requested.connect(self._download_again)
 

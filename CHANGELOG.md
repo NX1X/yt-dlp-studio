@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Download presets.** A new Presets row on the Download tab saves the current download options under a name and applies them again in one click. A preset holds the video or audio choice, quality, format, subtitles, extra files, speed limit, the file name and format options from Settings, and, if you ask for it, the download folder. The Manage menu renames, deletes, exports and imports presets as a JSON file. Import checks every value, keeps at most 100 presets and adds " (2)" to a name that is in use. A preset never holds browser cookies or the proxy.
 - **A legal notice in the app and the installer.** The About tab has a short Legal text with a link to `DISCLAIMER.md`. A dialog shows the notice once at the first start (also after an upgrade) and saves "I understand" in the config. The Windows installer shows the notice on a page before the install. English and Hebrew in the app.
 
 ### Changed

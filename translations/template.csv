@@ -592,6 +592,60 @@ checkbox_comments_short,Comments,,missing
 label_speed_limit_short,Speed limit,,missing
 text_advanced_in_settings,"Browser cookies, proxy, file names and format options are in the Settings tab.",,missing
 button_open_settings,Open Settings,,missing
+label_presets,Preset,,missing
+preset_placeholder,Choose a preset...,,missing
+tooltip_presets,Pick a saved preset to set the download options in one click,,missing
+button_preset_menu,Manage,,missing
+tooltip_preset_menu,"Save, rename, delete, export or import presets",,missing
+action_preset_save,Save current options as preset...,,missing
+action_preset_rename,Rename...,,missing
+action_preset_delete,Delete,,missing
+action_preset_export,Export presets...,,missing
+action_preset_import,Import presets...,,missing
+dialog_preset_save,Save preset,,missing
+dialog_preset_rename,Rename preset,,missing
+dialog_preset_delete,Delete preset,,missing
+dialog_preset_export,Export presets,,missing
+dialog_preset_import,Import presets,,missing
+label_preset_name,Name,,missing
+button_save,Save,,missing
+button_rename,Rename,,missing
+checkbox_preset_folder,Also save the download folder,,missing
+text_preset_contents,A preset saves the options on this tab and the file name and format options from Settings. It never saves browser cookies or the proxy.,,missing
+msg_preset_replace,"A preset with the name ""{name}"" exists. Replace it?",,missing
+msg_preset_delete,"Delete the preset ""{name}""?",,missing
+preset_error_name_empty,Type a name for the preset.,,missing
+preset_error_name_too_long,The name is too long. Use at most {max} characters.,,missing
+preset_error_name_invalid,The name has characters that a preset name cannot use.,,missing
+preset_error_name_taken,Another preset has this name. Choose another name.,,missing
+preset_error_limit,"You have {max} presets, the most that the app keeps. Delete a preset first.",,missing
+preset_error_store,The presets could not be saved. See the log for details.,,missing
+status_preset_saved,"Preset ""{name}"" saved.",,missing
+status_preset_applied,"Preset ""{name}"" applied.",,missing
+status_preset_applied_folder_missing,"Preset ""{name}"" applied. Its folder does not exist, so the folder did not change.",,missing
+status_preset_renamed,"Preset renamed to ""{name}"".",,missing
+status_preset_deleted,"Preset ""{name}"" deleted.",,missing
+log_preset_applied,Preset applied: {name},,missing
+file_filter_json,JSON files (*.json),,missing
+msg_preset_export_none,There are no presets to export. Save a preset first.,,missing
+msg_preset_exported,{count} presets exported to {path}.,,missing
+msg_preset_exported_one,1 preset exported to {path}.,,missing
+msg_preset_export_error,The presets could not be written to this file. Choose another folder.,,missing
+msg_preset_imported,{count} presets imported.,,missing
+msg_preset_imported_one,1 preset imported.,,missing
+msg_preset_import_renamed,"{count} presets got a number after the name, because the name was in use.",,missing
+msg_preset_import_renamed_one,"1 preset got a number after its name, because the name was in use.",,missing
+msg_preset_import_adjusted,{count} presets had options that this version does not know. Those options use their default.,,missing
+msg_preset_import_adjusted_one,1 preset had options that this version does not know. Those options use their default.,,missing
+msg_preset_import_skipped,"{count} entries were skipped. They have no valid name, or there is no room (the app keeps at most {max} presets).",,missing
+msg_preset_import_skipped_one,"1 entry was skipped. It has no valid name, or there is no room (the app keeps at most {max} presets).",,missing
+msg_preset_import_nothing,The file has no presets that can be imported.,,missing
+preset_import_too_large,This file is too large for a presets file.,,missing
+preset_import_not_json,This file is not a valid JSON file.,,missing
+preset_import_wrong_file,This file is not a YT-DLP Studio presets file.,,missing
+preset_import_newer_version,This presets file comes from a newer version of YT-DLP Studio. Update the app to import it.,,missing
+preset_import_too_many,This file has more than {max} presets. The app imports at most {max}.,,missing
+preset_import_read_error,The file could not be read.,,missing
 button_batch_links,Batch links...,,missing
 button_add_to_queue_short,Add to queue,,missing
 button_download,Download,,missing
