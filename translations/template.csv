@@ -911,6 +911,13 @@ errcat_unknown_suggestions,"• Try downloading again
 • Check the log for more details
 • Try a different quality setting
 • Verify the URL is still valid",,missing
+errfetch_video_no_info,Could not extract video information. The URL may be invalid or the video may be unavailable.,,missing
+errfetch_playlist_no_info,Could not extract playlist information. The URL may be invalid or the playlist may be unavailable.,,missing
+errfetch_video_failed,Error fetching video info: {error},,missing
+errfetch_playlist_failed,Error fetching playlist info: {error},,missing
+errfetch_subtitles_failed,Error fetching subtitles: {error},,missing
+errdownload_unexpected,Unexpected error: {error},,missing
+download_title_fallback,Video,,missing
 quality_desc_best,Best available quality (video+audio or VBR audio) - No limits,,missing
 quality_desc_8k,"Ultra HD 8K (7680x4320) - Extreme quality, very large files",,missing
 quality_desc_4k,"Ultra HD 4K (3840x2160) - Excellent quality, large files",,missing
