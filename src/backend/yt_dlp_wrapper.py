@@ -75,7 +75,7 @@ try:
     from yt_dlp import YoutubeDL
     from yt_dlp import version as ytdlp_version
     from yt_dlp.downloader import external as _external_downloader
-    from yt_dlp.postprocessor import FFmpegEmbedSubtitlePP, FFmpegExtractAudioPP, FFmpegMetadataPP
+    from yt_dlp.postprocessor import EmbedThumbnailPP, FFmpegEmbedSubtitlePP, FFmpegExtractAudioPP, FFmpegMetadataPP
     from yt_dlp.postprocessor.common import PostProcessor
     from yt_dlp.postprocessor.ffmpeg import ACODECS
     from yt_dlp.utils import DownloadCancelled, ReExtractInfo, replace_extension
@@ -441,7 +441,8 @@ def _log_download_start(options: DownloadOptions) -> None:
     logger.info(f"Audio Format: {options.audio_format}")
     logger.info(f"Video Container: {options.video_container}")
     logger.info(f"Download Thumbnail: {options.download_thumbnail}")
-    logger.info(f"Download Subtitles: {options.download_subtitles}")
+    logger.info(f"Embed Thumbnail: {options.embed_thumbnail}")
+    logger.info(f"Download Subtitles: {options.download_subtitles} (mode: {options.subtitle_mode})")
     logger.info(f"Subtitle Languages: {options.subtitle_languages}")
     logger.info(f"Speed Limit: {options.speed_limit}KB/s")
     # Browser name only; yt-dlp reads the cookies itself and they are never logged.
@@ -466,6 +467,14 @@ def _log_enabled_options(options: DownloadOptions, ydl_opts: dict[str, Any]) -> 
         ("merge_output_format" in ydl_opts, f"Video container format set: {o.video_container}"),
         ("ratelimit" in ydl_opts, f"Speed limit applied: {o.speed_limit}KB/s"),
         (o.download_thumbnail, "Thumbnail download enabled (converted to JPG)"),
+        (
+            o.embed_thumbnail and o.can_embed_thumbnail,
+            "Cover art will be embedded (the JPG is kept only if the thumbnail download is also on)",
+        ),
+        (
+            o.embed_thumbnail and not o.can_embed_thumbnail,
+            "Cover art skipped: this file type cannot hold it (use MP3 or M4A audio, or MP4 or MKV video)",
+        ),
         (o.download_subtitles, f"Subtitle download enabled: {ydl_opts.get('subtitleslangs')} (2s spacing)"),
         (o.download_metadata, "Metadata download enabled (JSON, description, comments)"),
         (o.download_comments, "Comments download enabled (will be saved as .txt file)"),
@@ -500,7 +509,7 @@ def _register_photo_extractor(ydl: Any, url: str) -> None:
 
 # Post-processors that make no sense for a photo: they work on audio, video
 # and subtitles.
-_VIDEO_ONLY_PPS = (FFmpegMetadataPP, FFmpegEmbedSubtitlePP, FFmpegExtractAudioPP)
+_VIDEO_ONLY_PPS = (FFmpegMetadataPP, FFmpegEmbedSubtitlePP, FFmpegExtractAudioPP, EmbedThumbnailPP)
 
 
 def _skip_video_pps_for_images(ydl: Any) -> None:

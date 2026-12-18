@@ -166,8 +166,11 @@ SIZE_UNITS = ["B", "KB", "MB", "GB", "TB"]
 DOWNLOAD_TIMEOUT = 300  # 5 minutes for initial connection
 PROGRESS_UPDATE_INTERVAL = 0.5  # Update UI every 500ms
 
-# URL Validation Pattern (basic)
-URL_PATTERN = r"https?://(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&/=]*)"
+# URL Validation Pattern (basic). The last label (TLD) may be up to 63 characters
+# and may hold hyphens, so long TLDs and punycode (xn--...) pass.
+URL_PATTERN = (
+    r"https?://(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()-]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&/=]*)"
+)
 
 # Platform Detection
 IS_WINDOWS = os.name == "nt"
@@ -176,20 +179,30 @@ IS_LINUX = os.name == "posix"
 
 # Paths
 def get_app_data_dir() -> Path:
-    """Get application data directory based on platform."""
+    """Get the application data directory path based on platform.
+
+    Only computes the path. It does not create the folder, so importing the
+    app modules (for example from a script) never touches the real data
+    folder. Call ``ensure_app_data_dir()`` when the app starts.
+    """
     if IS_WINDOWS:
         base = Path(os.getenv("APPDATA", str(Path.home() / "AppData" / "Roaming")))
     else:
         base = Path.home() / ".config"
 
-    app_dir = base / APP_NAME
-    app_dir.mkdir(parents=True, exist_ok=True)
-    return app_dir
+    return base / APP_NAME
 
 
 APP_DATA_DIR = get_app_data_dir()
 CONFIG_PATH = APP_DATA_DIR / CONFIG_FILE
 LOG_PATH = APP_DATA_DIR / LOG_FILE
+
+
+def ensure_app_data_dir() -> Path:
+    """Create the application data directory if needed and return it."""
+    APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    return APP_DATA_DIR
+
 
 # About Text
 ABOUT_TEXT = f"""
