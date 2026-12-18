@@ -717,7 +717,7 @@ button_pause,Pause,,missing
 button_stop_all_short,Stop all,,missing
 tooltip_start_queue,Start the waiting downloads. New links then start on their own.,,missing
 tooltip_pause_queue,"Let the running downloads finish, but start no new ones. Use Start to continue.",,missing
-tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue.,,missing
+tooltip_stop_all,Cancel the running downloads and pause the queue. Waiting downloads stay in the queue. A scheduled start is cancelled too.,,missing
 button_start_at,Start at...,,missing
 tooltip_start_at,"Start the queue at a set time, for example at night. Until then, links you add with ""Add to queue"" wait. The ""Download"" button still starts a download right away. The app must stay open, in the window or in the tray. The time is not saved when you quit the app.",,missing
 dialog_start_at,Start the queue at a set time,,missing
@@ -921,6 +921,13 @@ errcat_unknown_suggestions,"• Try downloading again
 • Check the log for more details
 • Try a different quality setting
 • Verify the URL is still valid",,missing
+errfetch_video_no_info,Could not extract video information. The URL may be invalid or the video may be unavailable.,,missing
+errfetch_playlist_no_info,Could not extract playlist information. The URL may be invalid or the playlist may be unavailable.,,missing
+errfetch_video_failed,Error fetching video info: {error},,missing
+errfetch_playlist_failed,Error fetching playlist info: {error},,missing
+errfetch_subtitles_failed,Error fetching subtitles: {error},,missing
+errdownload_unexpected,Unexpected error: {error},,missing
+download_title_fallback,Video,,missing
 quality_desc_best,Best available quality (video+audio or VBR audio) - No limits,,missing
 quality_desc_8k,"Ultra HD 8K (7680x4320) - Extreme quality, very large files",,missing
 quality_desc_4k,"Ultra HD 4K (3840x2160) - Excellent quality, large files",,missing

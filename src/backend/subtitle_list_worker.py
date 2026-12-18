@@ -11,6 +11,7 @@ back via signals, so the UI stays responsive.
 from PySide6.QtCore import QThread, Signal
 
 from ..utils.logger import get_logger
+from ..utils.translations import tr
 from .yt_dlp_wrapper import YtDlpWrapper
 
 logger = get_logger()
@@ -44,6 +45,6 @@ class SubtitleListWorker(QThread):
             logger.info(f"Subtitle fetch complete; {len(available)} languages")
             self.subtitles_fetched.emit(available)
         except Exception as e:
-            error_msg = f"Error fetching subtitles: {e}"
+            error_msg = tr("errfetch_subtitles_failed", error=str(e))
             logger.error(error_msg)
             self.fetch_failed.emit(error_msg)

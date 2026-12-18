@@ -187,7 +187,8 @@ class NowDownloadingPanel(QGroupBox):
         """Remove rows of tasks that stopped, add rows for new ones and put them in queue order."""
         wanted = {id(task): task for task in running}
 
-        for key in list(self._rows):  # NOSONAR: the loop removes from the dict
+        # list() is needed: the loop removes from the dict.
+        for key in list(self._rows):
             if key not in wanted:
                 row = self._rows.pop(key)
                 self.rows_layout.removeWidget(row)
