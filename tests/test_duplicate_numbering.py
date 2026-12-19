@@ -17,7 +17,7 @@ from src.backend import yt_dlp_wrapper as mod
 from src.backend.download_options import DownloadOptions
 
 VIDEO_INFO = {"id": "abc123", "title": "My Video", "ext": "mp4", "height": 720}
-AUDIO_INFO = {"id": "abc123", "title": "My Song", "ext": "webm", "quality": "medium"}
+AUDIO_INFO = {"id": "abc123", "title": "My Song", "ext": "webm"}
 
 
 class _FakeDownloadYDL(mod.YoutubeDL):
@@ -138,18 +138,18 @@ def test_auto_number_off_keeps_skip_behaviour(tmp_path):
 
 def test_audio_check_uses_converted_extension(tmp_path):
     """bestaudio arrives as .webm but the user gets .mp3; only .mp3 counts."""
-    (tmp_path / "My Song_medium.webm").write_text("unrelated")
+    (tmp_path / "My Song_192kbps.webm").write_text("unrelated")
     first = _download(tmp_path, info=AUDIO_INFO, audio_only=True, audio_format="mp3")
-    assert os.path.basename(first) == "My Song_medium.mp3"
+    assert os.path.basename(first) == "My Song_192kbps.mp3"
 
     second = _download(tmp_path, info=AUDIO_INFO, audio_only=True, audio_format="mp3")
-    assert os.path.basename(second) == "My Song_medium (1).mp3"
+    assert os.path.basename(second) == "My Song_192kbps (1).mp3"
 
 
 def test_audio_vorbis_maps_to_ogg(tmp_path):
-    (tmp_path / "My Song_medium.ogg").write_text("old")
+    (tmp_path / "My Song_192kbps.ogg").write_text("old")
     path = _download(tmp_path, info=AUDIO_INFO, audio_only=True, audio_format="vorbis")
-    assert os.path.basename(path) == "My Song_medium (1).ogg"
+    assert os.path.basename(path) == "My Song_192kbps (1).ogg"
 
 
 def test_video_check_uses_merged_extension(tmp_path):

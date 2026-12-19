@@ -42,7 +42,26 @@ def test_options_are_frozen():
 
 def test_output_template_by_mode():
     assert _opts().output_template == os.path.join(OUT, VIDEO_FILENAME_TEMPLATE)
-    assert _opts(audio_only=True).output_template == os.path.join(OUT, AUDIO_FILENAME_TEMPLATE)
+    assert _opts(audio_only=True).output_template == os.path.join(OUT, "%(title).150s_192kbps.%(ext)s")
+
+
+@pytest.mark.parametrize(
+    ("audio_format", "audio_quality", "name"),
+    [
+        ("mp3", "320", "%(title).150s_320kbps.%(ext)s"),
+        ("m4a", "256", "%(title).150s_256kbps.%(ext)s"),
+        ("opus", "128", "%(title).150s_128kbps.%(ext)s"),
+        ("mp3", "0", AUDIO_FILENAME_TEMPLATE),
+        ("flac", "320", AUDIO_FILENAME_TEMPLATE),
+        ("wav", "192", AUDIO_FILENAME_TEMPLATE),
+        ("mp3", "", AUDIO_FILENAME_TEMPLATE),
+    ],
+)
+def test_audio_file_name_carries_the_chosen_bitrate(audio_format, audio_quality, name):
+    # The name never holds yt-dlp's format "quality" number ("_3.0").
+    opts = _opts(audio_only=True, audio_format=audio_format, audio_quality=audio_quality)
+    assert opts.filename_template == name
+    assert "%(quality)s" not in opts.filename_template
 
 
 def test_extract_audio_format_only_for_audio():

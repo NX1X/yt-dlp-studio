@@ -192,10 +192,19 @@ _BASE = {
     "ffmpeg_location": FFMPEG_DIR,
     "js_runtimes": {"deno": {"path": DENO_PATH}},
 }
+
+
+def _audio_tmpl(codec="mp3", quality="192"):
+    # Lossless formats and "Best (VBR)" ("0") have no bitrate in the name.
+    if codec in ("flac", "wav") or quality == "0":
+        return OUT + "/%(title).150s.%(ext)s"
+    return OUT + f"/%(title).150s_{quality}kbps.%(ext)s"
+
+
 _AUDIO_BASE = {
     **_BASE,
     "format": "bestaudio",
-    "outtmpl": OUT + "/%(title).150s_%(quality)s.%(ext)s",
+    "outtmpl": _audio_tmpl(),
     "keepvideo": False,
 }
 _THUMB_PP = {"key": "FFmpegThumbnailsConvertor", "format": "jpg"}
@@ -230,8 +239,8 @@ def _audio_pp(codec, quality):
     }
 
 
-def _audio_numbering(codec):
-    template = OUT + "/%(title).150s_%(quality)s.%(ext)s"
+def _audio_numbering(codec, quality="192"):
+    template = _audio_tmpl(codec, quality)
     return [
         {"when": "video", "template": template, "audio_format": codec},
         {"when": "after_video", "template": template, "audio_format": codec},
@@ -443,8 +452,8 @@ _AUDIO_FORMAT_CASES = [("mp3", "320"), ("m4a", "256"), ("opus", "128"), ("flac",
 for _codec, _quality in _AUDIO_FORMAT_CASES:
     CASES[f"audio_{_codec}_{_quality}"] = (
         {"audio_only": True, "audio_format": _codec, "audio_quality": _quality, "download_thumbnail": False},
-        {**_AUDIO_BASE, "postprocessors": [_audio_pp(_codec, _quality)]},
-        _audio_numbering(_codec),
+        {**_AUDIO_BASE, "outtmpl": _audio_tmpl(_codec, _quality), "postprocessors": [_audio_pp(_codec, _quality)]},
+        _audio_numbering(_codec, _quality),
         False,
     )
 
@@ -1096,10 +1105,11 @@ def test_worker_audio_presets(quality, tmp_path, fake_ydl, no_sound):
     task, _, snap = _run_worker(tmp_path, fake_ydl, quality=quality, audio_only=True, audio_format="opus")
     assert snap["ydl_opts"] == {
         **_AUDIO_BASE,
+        "outtmpl": _audio_tmpl("opus", _AUDIO_PRESET_QUALITY[quality]),
         "writethumbnail": True,
         "postprocessors": [_audio_pp("opus", _AUDIO_PRESET_QUALITY[quality]), _THUMB_PP],
     }
-    assert snap["added_pps"] == _audio_numbering("opus")
+    assert snap["added_pps"] == _audio_numbering("opus", _AUDIO_PRESET_QUALITY[quality])
 
 
 def test_worker_passes_every_task_field(tmp_path, fake_ydl, no_sound):

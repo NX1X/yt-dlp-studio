@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Fixed
+
+- **Audio file names show the chosen bitrate.** An MP3 at 320 kbps is now "<title>_320kbps.mp3". Before, the name ended in yt-dlp's internal format quality number, for example "_3.0". FLAC, WAV and "Best (VBR)" files get no bitrate in the name. Names from the other file name presets do not change.
 
 ---
 
