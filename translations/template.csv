@@ -309,6 +309,7 @@ dialog_download_in_progress,Download in Progress,,missing
 msg_download_in_progress_exit,A download is currently in progress. Are you sure you want to exit?,,missing
 theme_dark,Dark,,missing
 theme_light,Light,,missing
+theme_high_contrast,High contrast,,missing
 msg_theme_switched,Theme switched to: {theme},,missing
 dialog_select_download_dir,Select Download Directory,,missing
 error_generic,Error,,missing

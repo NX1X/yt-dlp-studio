@@ -323,6 +323,7 @@ dialog_download_in_progress,Download in Progress,הורדה מתבצעת,ok
 msg_download_in_progress_exit,A download is currently in progress. Are you sure you want to exit?,הורדה מתבצעת כעת. האם אתה בטוח שברצונך לצאת?,ok
 theme_dark,Dark,כהה,ok
 theme_light,Light,בהיר,ok
+theme_high_contrast,High contrast,ניגודיות גבוהה,ok
 msg_theme_switched,Theme switched to: {theme},ערכת הנושא שונתה ל: {theme},ok
 dialog_select_download_dir,Select Download Directory,בחר תיקיית הורדה,ok
 error_generic,Error,שגיאה,ok

@@ -32,7 +32,7 @@ class AppConfig:
         close_to_tray: Hide the window to the system tray on close, instead of quitting
         more_options_open: The "More options" section of the Download tab is open
         activity_log_open: The "Activity log" section of the Download tab is open
-        theme: UI theme, "dark" (default) or "light"
+        theme: UI theme, "dark" (default), "light" or "high_contrast"
         text_scale: Text size in percent: 100 (default), 115, 130 or 150
         cookies_browser: Browser to read cookies from for downloads ("" = none)
         cookies_profile: Browser profile name or folder ("" = default profile)
@@ -66,7 +66,7 @@ class AppConfig:
     # Download tab sections that the user left open (both closed by default)
     more_options_open: bool = False
     activity_log_open: bool = False
-    # UI theme, "dark" or "light". Unknown values start in dark (see ThemeMode.from_value).
+    # UI theme, "dark", "light" or "high_contrast". Unknown values start in dark (see ThemeMode.from_value).
     theme: str = "dark"
     # Text size in percent (1.3.0). One of TEXT_SCALES; 100 keeps the old look,
     # and a config file from an older version has no such key.

@@ -425,6 +425,7 @@ TRANSLATIONS = {
         "msg_download_in_progress_exit": "A download is currently in progress. Are you sure you want to exit?",
         "theme_dark": "Dark",
         "theme_light": "Light",
+        "theme_high_contrast": "High contrast",
         "msg_theme_switched": "Theme switched to: {theme}",
         # Additional Download Tab
         "dialog_select_download_dir": "Select Download Directory",
@@ -1401,6 +1402,7 @@ TRANSLATIONS = {
         "msg_download_in_progress_exit": "הורדה מתבצעת כעת. האם אתה בטוח שברצונך לצאת?",
         "theme_dark": "כהה",
         "theme_light": "בהיר",
+        "theme_high_contrast": "ניגודיות גבוהה",
         "msg_theme_switched": "ערכת הנושא שונתה ל: {theme}",
         # Additional Download Tab
         "dialog_select_download_dir": "בחר תיקיית הורדה",
