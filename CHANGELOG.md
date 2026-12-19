@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_(no entries yet)_
+
+---
+
+## [1.3.0] - 2026-12-19
+
 ### Added
 
 - **Download statistics.** A new Statistics button on the History tab opens a window with the total, completed, failed and cancelled downloads, the total size, and counts and sizes per site and per month (YYYY-MM). Site names match the automatic folders, so `YouTube` is one row. An old entry with no saved size is counted, and its size shows as unknown, not 0. The numbers come from the history on your computer; nothing new is stored or sent. English and Hebrew.

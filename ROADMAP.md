@@ -8,8 +8,8 @@ This page says where the app is and where it may go. What changed in each versio
 
 ## Status
 
-- **Current version:** 1.2.0 (2026-12-18): download presets, automatic folders, a scheduled start and a legal notice. 1.0.0 (2026-11-28) was the first stable release.
-- **Next version:** 1.3.0, no date yet. It adds a font size and UI scaling setting, audio bitrate and frame-rate options, and download statistics from the history. It also has code cleanup, Hebrew for the last English-only texts, and more tests.
+- **Current version:** 1.3.0 (2026-12-19): built-in presets, text size, download statistics, a maximum frame rate, cover art and a subtitle choice. 1.0.0 (2026-11-28) was the first stable release.
+- **Next version:** 1.4.0, no date yet. It adds channel and playlist monitoring, live stream recording, notifications (Discord, Slack, Telegram, email and webhooks) and a high contrast theme. After that, 1.5.0 is planned with Flatpak, AUR, cloud upload and custom FFmpeg steps.
 - **Updates:** the app gets updates of the yt-dlp engine and other dependencies, security fixes and fixes for sites that stop working. New features come only by decision; see "Future ideas" below.
 - **winget:** the first package `NX1X.YTDLPStudio` (version 1.0.0) passed Microsoft's automatic checks on 2026-11-28 and waits for a volunteer moderator to approve it. Newer versions go to winget after that. Until then, download from [GitHub Releases](https://github.com/NX1X/yt-dlp-studio/releases/latest).
 - **Code signing:** the Windows files are not code-signed yet, so Windows SmartScreen may warn. Each release lists a SHA-256 for every file. See [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md).
@@ -37,6 +37,7 @@ This page says where the app is and where it may go. What changed in each versio
 
 | Version | Date | Theme |
 |---|---|---|
+| 1.3.0 | 2026-12-19 | Built-in presets, text size, statistics, frame rate, cover art, subtitle choice |
 | 1.2.0 | 2026-12-18 | Presets, automatic folders, scheduled start, legal notice |
 | 1.1.0 | 2026-12-18 | Maintenance: playlist crash fix, long file names, newer yt-dlp engine, subtitle notices |
 | 1.0.0 | 2026-11-28 | Stable: photo posts, help links to the website guide |
@@ -88,4 +89,4 @@ These are ideas for future releases. None of them has a date.
 
 ---
 
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-19
