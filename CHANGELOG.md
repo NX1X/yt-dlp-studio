@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Cancel and Stop act while yt-dlp reads the page.** Before, a cancel before the first progress report waited until that report. Now the yt-dlp message bridge stops the download at the next yt-dlp message, usually within a second. Once the transfer starts, the progress hook handles the cancel as before, so a merge or conversion is never cut off halfway. One page request that never answers still waits for the network timeout.
 
+---
+
+## [1.3.0] - 2026-12-19
+
 ### Added
 
 - **Download statistics.** A new Statistics button on the History tab opens a window with the total, completed, failed and cancelled downloads, the total size, and counts and sizes per site and per month (YYYY-MM). Site names match the automatic folders, so `YouTube` is one row. An old entry with no saved size is counted, and its size shows as unknown, not 0. The numbers come from the history on your computer; nothing new is stored or sent. English and Hebrew.
