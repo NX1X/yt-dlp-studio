@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no entries yet)_
+### Fixed
+
+- **Cancel and Stop act while yt-dlp reads the page.** Before, a cancel before the first progress report waited until that report. Now the yt-dlp message bridge stops the download at the next yt-dlp message, usually within a second. Once the transfer starts, the progress hook handles the cancel as before, so a merge or conversion is never cut off halfway. One page request that never answers still waits for the network timeout.
 
 ---
 
