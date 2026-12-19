@@ -18,6 +18,7 @@ Rules kept here:
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import smtplib
@@ -332,11 +333,10 @@ def _smtp_connect(settings: RemoteSettings, context: ssl.SSLContext, timeout: fl
     if settings.smtp_security == "ssl":
         return smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=timeout, context=context)
     server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=timeout)
-    try:
+    with contextlib.ExitStack() as close_on_error:
+        close_on_error.callback(server.close)
         server.starttls(context=context)
-    except BaseException:
-        server.close()
-        raise
+        close_on_error.pop_all()
     return server
 
 
