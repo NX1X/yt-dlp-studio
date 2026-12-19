@@ -72,6 +72,7 @@ class QueueTab(QWidget):
     """
 
     go_to_download_requested = Signal()
+    monitor_channels_requested = Signal()
 
     def __init__(self, queue_manager: QueueManager, parent=None, scheduler: QueueScheduler | None = None):
         """
@@ -131,6 +132,11 @@ class QueueTab(QWidget):
         self.start_at_button.setToolTip(tr("tooltip_start_at"))
         self.start_at_button.clicked.connect(self._on_start_at_clicked)
 
+        self.monitor_button = QPushButton(tr("button_monitor_channels"))
+        self.monitor_button.setProperty("buttonStyle", "secondary")
+        self.monitor_button.setToolTip(tr("tooltip_monitor_channels"))
+        self.monitor_button.clicked.connect(self.monitor_channels_requested.emit)
+
         self.counters_label = QLabel()
         self.counters_label.setObjectName("queueCounters")
         self.counters_label.setWordWrap(True)
@@ -139,6 +145,7 @@ class QueueTab(QWidget):
         top_layout.addWidget(self.pause_button)
         top_layout.addWidget(self.stop_button)
         top_layout.addWidget(self.start_at_button)
+        top_layout.addWidget(self.monitor_button)
         top_layout.addSpacing(8)
         top_layout.addWidget(self.counters_label, 1)
         self._top_layout = top_layout

@@ -9,6 +9,9 @@ from typing import Any
 
 # Allowed text sizes in percent.
 TEXT_SCALES = (100, 115, 130, 150)
+# Allowed times between two checks of monitored channels, in minutes (1.4.0).
+MONITOR_INTERVALS = (30, 60, 360, 1440)
+DEFAULT_MONITOR_INTERVAL = 60
 
 
 @dataclass
@@ -34,6 +37,7 @@ class AppConfig:
         activity_log_open: The "Activity log" section of the Download tab is open
         theme: UI theme, "dark" (default) or "light"
         text_scale: Text size in percent: 100 (default), 115, 130 or 150
+        monitor_interval_minutes: Minutes between checks of monitored channels: 30, 60 (default), 360 or 1440
         cookies_browser: Browser to read cookies from for downloads ("" = none)
         cookies_profile: Browser profile name or folder ("" = default profile)
         proxy_url: Proxy for downloads and info look-ups ("" = no proxy).
@@ -86,6 +90,9 @@ class AppConfig:
     # First-start legal notice (1.2.0). A config file from an older version has
     # no such key, so an upgrading user sees the notice once.
     legal_notice_accepted: bool = False
+    # Minutes between two checks of monitored channels (1.4.0). One of
+    # MONITOR_INTERVALS. An older config file has no such key.
+    monitor_interval_minutes: int = DEFAULT_MONITOR_INTERVAL
     # Download presets (1.2.0). An older config file has no such key and
     # loads with an empty list.
     download_presets: list[dict[str, Any]] = field(default_factory=list)
@@ -94,6 +101,8 @@ class AppConfig:
         """Replace an unknown text size by 100, so one bad value keeps the other settings."""
         if isinstance(self.text_scale, bool) or self.text_scale not in TEXT_SCALES:
             self.text_scale = 100
+        if isinstance(self.monitor_interval_minutes, bool) or self.monitor_interval_minutes not in MONITOR_INTERVALS:
+            self.monitor_interval_minutes = DEFAULT_MONITOR_INTERVAL
 
     def to_dict(self) -> dict[str, Any]:
         """

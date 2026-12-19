@@ -67,6 +67,9 @@ yt-dlp-studio/
 │   │   ├── download_worker.py   # QThread for one download
 │   │   ├── queue_manager.py     # Queue, concurrency, retries, queue file
 │   │   ├── history_manager.py   # Download history file
+│   │   ├── channel_monitor.py   # Monitored channels: data, monitors.json, check rules
+│   │   ├── channel_monitor_fetcher.py  # Flat listing of a channel or playlist
+│   │   ├── channel_monitor_manager.py  # Timer, one check at a time, queues new videos
 │   │   ├── config_manager.py    # Settings file
 │   │   ├── format_handler.py    # Quality names to yt-dlp format strings
 │   │   ├── progress_handler.py  # Raw yt-dlp progress to UI data
@@ -255,6 +258,7 @@ All files below are in the app data folder: `%APPDATA%\YT-DLP Studio` on Windows
 | File | Contents |
 |------|----------|
 | `yt-dlp-studio_config.json` | Settings |
+| `monitors.json` | `MonitorStore`, `MONITORS_FORMAT` | 1 | `monitors` (list: `id`, `url`, `name`, `preset`, `enabled`, `last_check`, `last_success`, `last_error`, `seeded`, `first_last_n`, `seen` (video ids, at most 2000 kept)) |
 | `language.json` | Language choice |
 | `yt-dlp-studio.log` | Log file (rotates at 5 MB, 3 backups) |
 | `download_history.json` | Download history |
@@ -278,7 +282,7 @@ Every file has a top-level `"version"` key: an integer, the version of the file 
 | `download_queue.json` | `QueueManager`, `QUEUE_FORMAT` | 1 | `paused` (bool), `tasks` (list of `DownloadTask.to_dict()`, the fields in `_PERSISTED_FIELDS` plus `status` and `created_at`) |
 | `language.json` | `translations.py`, `LANGUAGE_FORMAT` | 1 | `language` (`"en"` or `"he"`) |
 
-Version 1 of the settings, history and language files adds only the `"version"` key; all other fields are the same as in version 0. The queue file had `"version": 1` from the start, so it has no version 0: a queue file without a version is damaged.
+Version 1 of the settings, history, monitors and language files adds only the `"version"` key; all other fields are the same as in version 0. The queue file had `"version": 1` from the start, so it has no version 0: a queue file without a version is damaged.
 
 ### What happens when a file is read
 

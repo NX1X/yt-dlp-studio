@@ -12,6 +12,7 @@ from PySide6.QtCore import QLibraryInfo, QSize, Qt, QTimer, QTranslator
 from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QMessageBox, QStatusBar, QTabWidget
 
+from ..backend.channel_monitor_manager import ChannelMonitorManager
 from ..backend.config_manager import ConfigManager
 from ..backend.history_manager import HistoryManager
 from ..backend.queue_manager import QueueManager
@@ -24,8 +25,10 @@ from .display_format import ltr
 from .download_tab import DownloadTab
 from .help_links import anchor_for_tab, open_guide
 from .history_tab import HistoryTab
+from .monitor_dialog import MonitorDialog
 from .queue_tab import QueueTab
 from .settings_tab import SettingsTab
+from .status_messages import show_status
 from .theme import ThemeMode, get_theme_manager
 
 logger = get_logger()
@@ -97,6 +100,7 @@ class MainWindow(QMainWindow):
         # Restore the saved queue after the Queue tab exists, so the tab
         # shows the restored tasks. Saving starts only after this call.
         self.queue_manager.load_queue()
+        self.monitor_manager.start()
         self._maybe_check_updates_on_startup()
         logger.info("MainWindow initialized")
 
@@ -184,6 +188,11 @@ class MainWindow(QMainWindow):
         # on the Download tab records it.
         self.queue_scheduler = self.queue_tab.scheduler
         self.download_tab.connect_scheduler(self.queue_scheduler)
+        # Monitored channels and playlists (1.4.0): a timer checks them while
+        # the app runs, in the window or in the tray.
+        self.monitor_manager = ChannelMonitorManager(self.queue_manager, self.config_manager, parent=self)
+        self.monitor_manager.message.connect(self._on_monitor_message)
+        self.queue_tab.monitor_channels_requested.connect(self._open_monitor_dialog)
         self.history_tab = HistoryTab(self.history_manager, config_manager=self.config_manager)
         # New history entries show up without pressing Refresh.
         self.queue_manager.history_recorded.connect(self.history_tab.refresh)
@@ -411,13 +420,14 @@ class MainWindow(QMainWindow):
         try:
             # The scheduled start ends with the app (the queue stays paused).
             self.queue_scheduler.stop()
+            self.monitor_manager.stop()
             # Once the close is certain: save the download queue (running
             # downloads are saved as in-progress and resume next start), then
             # cancel the queue workers and wait for them, at most 4 s in total.
             self.queue_manager.shutdown()
             # Info, playlist and subtitle fetches cannot be cancelled. One
             # that still runs would be destroyed with the window.
-            note_threads_left_running(self.download_tab.running_threads())
+            note_threads_left_running(self.download_tab.running_threads() + len(self.monitor_manager.running_threads()))
 
             # Remove the tray icon now, so no stale icon stays in the tray.
             self.notification_manager.hide_tray_icon()
@@ -431,6 +441,17 @@ class MainWindow(QMainWindow):
             # cleanup failed: otherwise a hidden process would stay behind.
             # Outside exec() this call does nothing.
             QApplication.quit()
+
+    def _open_monitor_dialog(self) -> None:
+        """Open the "Monitor channels..." dialog."""
+        MonitorDialog(self.monitor_manager, self.config_manager, self).exec()
+
+    def _on_monitor_message(self, text: str, warning: bool) -> None:
+        """Show a monitor result in the activity log and the status bar."""
+        log = self.download_tab.log_widget
+        (log.append_warning if warning else log.append_info)(text)
+        if not warning:
+            show_status(self, text)
 
     def _close_question(self) -> tuple[str, str] | None:
         """
