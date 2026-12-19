@@ -9,6 +9,7 @@ automatically for network errors.
 """
 
 import json
+import os
 import time
 from functools import partial
 from pathlib import Path
@@ -185,6 +186,7 @@ class QueueManager(QObject):
         self,
         max_concurrent: int = 3,
         notification_manager=None,
+        remote_notifier=None,
         persist_path: Path | None = None,
         history_manager=None,
     ):
@@ -208,6 +210,7 @@ class QueueManager(QObject):
         self._shutting_down = False
         self._auto_start = True  # Auto-start next task when one completes
         self.notification_manager = notification_manager  # v1.7.0
+        self.remote_notifier = remote_notifier  # 1.4.0: Discord, Slack, Telegram, email, webhook
         self.history_manager = history_manager
         self.persist_path = Path(persist_path) if persist_path is not None else None
         self._persistence_enabled = False  # set by load_queue(), cleared by shutdown()
@@ -669,6 +672,16 @@ class QueueManager(QObject):
         self.task_started.emit(index, title)
         self.queue_updated.emit()
 
+    def _notify_remote(self, event: str, task: DownloadTask, detail: str) -> None:
+        """Start a message to the chosen services. Never raises, never blocks."""
+        if self.remote_notifier is None:
+            return
+        try:
+            title = task.title or task.url
+            self.remote_notifier.notify(event, title, _platform_of(task.url), detail)
+        except Exception:
+            logger.warning("Remote notification not started")
+
     def record_history(self, task: DownloadTask, status: str, error_message: str = "") -> None:
         """Add a finished download to the download history (GUI thread only).
 
@@ -698,6 +711,7 @@ class QueueManager(QObject):
         if self.notification_manager:
             file_size = task.get_file_size_str() if hasattr(task, "get_file_size_str") else ""
             self.notification_manager.notify_download_complete(filename, file_size)
+        self._notify_remote("finished", task, os.path.basename(filename or ""))
 
         self.record_history(task, "completed")
         self._release_worker(worker)
@@ -758,6 +772,8 @@ class QueueManager(QObject):
             # The worker's own "Download failed" is English: send the yt-dlp
             # reason instead.
             self.notification_manager.notify_download_error(title, detail or "")
+        if not cancelled:
+            self._notify_remote("failed", task, detail or error)
 
         if cancelled:
             self.record_history(task, "cancelled", error_message="")

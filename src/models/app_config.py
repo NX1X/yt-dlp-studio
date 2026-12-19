@@ -45,6 +45,11 @@ class AppConfig:
         audio_codec_preference: Preferred audio codec for videos ("any", "aac", "opus", "vorbis")
         custom_format: yt-dlp format string that replaces quality and codecs ("" = not used)
         legal_notice_accepted: The user clicked "I understand" on the first-start legal notice
+        remote_notify_channels: Channels that get a message when a download ends
+            ("discord", "slack", "telegram", "email", "webhook"). Only the
+            non-secret settings of the channels are kept here; webhook URLs,
+            the bot token and the SMTP password live in the secret store
+            (see backend/secret_store.py), never in this file.
         download_presets: Saved download presets, as plain dicts (see
             backend/download_presets.py). Checked when they are loaded.
 
@@ -89,6 +94,19 @@ class AppConfig:
     # Download presets (1.2.0). An older config file has no such key and
     # loads with an empty list.
     download_presets: list[dict[str, Any]] = field(default_factory=list)
+    # Remote notifications (1.4.0). Non-secret settings only. An older config
+    # file has no such keys and loads with all channels off.
+    remote_notify_channels: list[str] = field(default_factory=list)
+    remote_notify_finished: bool = True
+    remote_notify_failed: bool = True
+    telegram_chat_id: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: str = "starttls"  # "starttls" or "ssl"
+    smtp_user: str = ""
+    smtp_from: str = ""
+    smtp_to: str = ""
+    webhook_format: str = "json"  # "json" or "text"
 
     def __post_init__(self) -> None:
         """Replace an unknown text size by 100, so one bad value keeps the other settings."""

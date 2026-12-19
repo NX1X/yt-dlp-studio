@@ -547,6 +547,49 @@ button_cancel,Cancel,,missing
 button_retry,Retry,,missing
 settings_downloads,Downloads,,missing
 settings_behavior,Behavior,,missing
+settings_remote_notifications,Remote notifications,,missing
+rnotify_intro,Send a message to a service when a download ends. Messages go straight from this app to the service. Secrets are kept in the system key store when one is available.,,missing
+rnotify_event_finished,Notify when a download finishes,,missing
+rnotify_event_failed,Notify when a download fails,,missing
+rnotify_channel_discord,Discord,,missing
+rnotify_channel_slack,Slack,,missing
+rnotify_channel_telegram,Telegram,,missing
+rnotify_channel_email,Email,,missing
+rnotify_channel_webhook,Webhook (ntfy and others),,missing
+rnotify_label_webhook_url,Webhook URL:,,missing
+rnotify_label_bot_token,Bot token:,,missing
+rnotify_label_chat_id,Chat ID:,,missing
+rnotify_label_smtp_host,SMTP server:,,missing
+rnotify_label_port,Port:,,missing
+rnotify_label_security,Security:,,missing
+rnotify_label_user,User name:,,missing
+rnotify_label_smtp_pass,Password:,,missing
+rnotify_label_from,From:,,missing
+rnotify_label_to,To:,,missing
+rnotify_label_format,Format:,,missing
+rnotify_format_text,Plain text,,missing
+rnotify_button_test,Send test,,missing
+rnotify_memory_note,No system key store was found. Secrets are kept until you close the app.,,missing
+rnotify_test_status_name,Test result,,missing
+rnotify_test_sending,Sending the test message...,,missing
+rnotify_test_ok,The test message was sent.,,missing
+rnotify_test_failed,The test failed: {reason},,missing
+rnotify_test_title,Test,,missing
+rnotify_test_body,This is a test message.,,missing
+rnotify_label_title,Title,,missing
+rnotify_label_site,Site,,missing
+rnotify_label_status,Status,,missing
+rnotify_label_file,File,,missing
+rnotify_label_reason,Reason,,missing
+rnotify_err_not_configured,fill in all fields first,,missing
+rnotify_err_https_only,the address must start with https://,,missing
+rnotify_err_bad_address,an address or value is not valid,,missing
+rnotify_err_timeout,no answer in 10 seconds,,missing
+rnotify_err_network,no connection,,missing
+rnotify_err_tls,the certificate check failed,,missing
+rnotify_err_auth,the service refused the login,,missing
+rnotify_err_rejected,the service did not accept the message,,missing
+rnotify_err_internal,unexpected error,,missing
 settings_bug_report_files,Files for bug reports,,missing
 label_language_restart_hint,Restart the app to apply a language change.,,missing
 tooltip_theme_combo,Applies at once and is saved,,missing
