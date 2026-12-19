@@ -1706,7 +1706,7 @@ TRANSLATIONS = {
         # 1.4.0: live stream recording
         "checkbox_live_stream": "שידור חי",
         "tooltip_live_stream": (
-            "הקלטת שידור חי. אם השידור עוד לא התחיל, האפליקציה ממתינה לו. עצירה מסיימת את ההקלטה ושומרת את הקובץ."
+            "הקלטת שידור חי. אם השידור עוד לא התחיל, התוכנה ממתינה לו. עצירה מסיימת את ההקלטה ושומרת את הקובץ."
         ),
         "checkbox_live_from_start": "הקלט מההתחלה",
         "tooltip_live_from_start": "הקלטת השידור מהרגע הראשון שלו, לא מעכשיו. ב-YouTube בלבד.",
@@ -1720,7 +1720,7 @@ TRANSLATIONS = {
         "summary_live": "שידור חי",
         "live_log_detected": "זה שידור חי. הוא יוקלט כשידור חי.",
         "live_log_from_start_youtube_only": "הקלטה מההתחלה אפשרית רק ב-YouTube. מקליט מעכשיו.",
-        "live_log_limit_reached": "הגעת לאורך המרבי. ההקלטה נעצרת.",
+        "live_log_limit_reached": "ההקלטה הגיעה לאורך המרבי ונעצרת.",
         "live_log_recording_kept": "ההקלטה נעצרה. הקובץ נשמר.",
         "live_waiting_status": "ממתין לתחילת השידור",
         "live_waiting_status_at": "ממתין לתחילת השידור ({time})",
