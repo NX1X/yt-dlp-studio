@@ -12,7 +12,6 @@ import pytest
 
 from src.backend import yt_dlp_wrapper as wrapper_mod
 from src.backend.download_options import (
-    AUDIO_FILENAME_TEMPLATE,
     DATE_TITLE_TEMPLATE,
     FILENAME_PRESET_CUSTOM,
     FILENAME_PRESET_DATE_TITLE,
@@ -304,7 +303,7 @@ def test_yt_dlp_parses_the_custom_format():
 @pytest.mark.parametrize(
     ("preset", "video", "audio"),
     [
-        (FILENAME_PRESET_TITLE_QUALITY, VIDEO_FILENAME_TEMPLATE, AUDIO_FILENAME_TEMPLATE),
+        (FILENAME_PRESET_TITLE_QUALITY, VIDEO_FILENAME_TEMPLATE, "%(title).150s_192kbps.%(ext)s"),
         (FILENAME_PRESET_UPLOADER_TITLE, UPLOADER_TITLE_TEMPLATE, UPLOADER_TITLE_TEMPLATE),
         (FILENAME_PRESET_DATE_TITLE, DATE_TITLE_TEMPLATE, DATE_TITLE_TEMPLATE),
     ],

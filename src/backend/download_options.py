@@ -31,7 +31,12 @@ from ..utils.site_tiers import tested_site_name
 # height (Facebook sd/hd, Instagram progressive files), so the name never
 # holds "_NAp". Duplicate numbering adds " (1)" before ".%(ext)s".
 VIDEO_FILENAME_TEMPLATE = "%(title).150s%(height&_{}p|)s.%(ext)s"
-AUDIO_FILENAME_TEMPLATE = "%(title).150s_%(quality)s.%(ext)s"
+# Audio names carry the chosen bitrate ("_320kbps"), so two bitrates of one
+# song do not collide. Lossless formats and "Best (VBR)" have no fixed
+# bitrate, so their names have no quality part.
+AUDIO_FILENAME_TEMPLATE = "%(title).150s.%(ext)s"
+AUDIO_BITRATE_FILENAME_TEMPLATE = "%(title).150s_{kbps}kbps.%(ext)s"
+LOSSLESS_AUDIO_FORMATS = ("flac", "wav")
 # A photo has no height or quality in its name. The id keeps the photos of one
 # post apart (they often share the title).
 IMAGE_FILENAME_TEMPLATE = "%(title).150s [%(id)s].%(ext)s"
@@ -340,7 +345,9 @@ class DownloadOptions:
         fixed = _FIXED_PRESET_TEMPLATES.get(self.filename_preset)
         if fixed:
             return fixed
-        return AUDIO_FILENAME_TEMPLATE if self.audio_only else VIDEO_FILENAME_TEMPLATE
+        if not self.audio_only:
+            return VIDEO_FILENAME_TEMPLATE
+        return audio_filename_template(self.audio_format, self.audio_quality)
 
     @property
     def image_filename_template(self) -> str:
@@ -432,6 +439,18 @@ def build_ydl_opts(
     if postprocessors:
         ydl_opts["postprocessors"] = postprocessors
     return ydl_opts
+
+
+def audio_filename_template(audio_format: str, audio_quality: str) -> str:
+    """Default file name template for an audio download.
+
+    A lossy format with a fixed bitrate gives ``"<title>_320kbps.<ext>"``.
+    A lossless format, "Best (VBR)" (``"0"``) or a quality that is not a
+    whole number gives ``"<title>.<ext>"``.
+    """
+    if audio_format in LOSSLESS_AUDIO_FORMATS or not audio_quality.isdigit() or audio_quality == "0":
+        return AUDIO_FILENAME_TEMPLATE
+    return AUDIO_BITRATE_FILENAME_TEMPLATE.format(kbps=audio_quality)
 
 
 def build_postprocessors(options: DownloadOptions) -> list[dict[str, Any]]:
