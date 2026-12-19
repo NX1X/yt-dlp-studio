@@ -1,6 +1,6 @@
-# YT-DLP Studio v1.2.0 - Release Notes
+# YT-DLP Studio v1.3.0 - Release Notes
 
-**Release Date:** 2026-12-18
+**Release Date:** 2026-12-19
 **Status:** Stable
 
 > This file describes the **current release**. For full per-version history, see [CHANGELOG.md](CHANGELOG.md). For planned future work, see [ROADMAP.md](ROADMAP.md).
@@ -13,11 +13,32 @@
 
 A user-friendly desktop GUI for [yt-dlp](https://github.com/yt-dlp/yt-dlp) - download video and audio from YouTube, Instagram, TikTok, Facebook, X and many more sites without touching the command line.
 
-Version 1.0.0 was the **first stable release**. 1.1.0 was a maintenance release, and 1.2.0 adds presets, automatic folders, a scheduled start and a legal notice. The settings, history and queue file formats stay compatible. Updates of the yt-dlp engine and dependencies, security fixes and fixes for sites continue. New features come only by decision.
+Version 1.0.0 was the **first stable release**. 1.1.0 was a maintenance release, 1.2.0 added presets, automatic folders and a scheduled start, and 1.3.0 adds built-in presets, text size and download statistics. The settings, history and queue file formats stay compatible. Updates of the yt-dlp engine and dependencies, security fixes and fixes for sites continue. New features come only by decision.
 
 ---
 
-## What's new in v1.2.0
+## What's new in v1.3.0
+
+**More control, easier to read.**
+
+- **Built-in presets.** The Preset list starts with four ready-made presets: Music (MP3 320 kbps with cover art), Video (1080p MP4), Small file (480p MP4) and Video with subtitles. Names follow the app language. Save a copy to change one.
+- **Cover art.** A new "Cover art" option puts the thumbnail into MP3 and M4A audio and MP4 or MKV video. Other file types skip it, and the download still works.
+- **Where subtitles go.** Choose "Embed in the video" (as before), "Separate SRT files", or both.
+- **Maximum frame rate.** Any, 60 or 30 fps. If no format fits, the best one is used.
+- **Text size.** 100%, 115%, 130% or 150% in Settings, applied at once.
+- **Download statistics.** A Statistics button on the History tab shows counts and sizes per site and per month.
+- **Hebrew:** the last English-only error texts are translated.
+- **Fixes:** links with long domain endings (such as `.photography`) are accepted. Running developer scripts no longer writes to the app's log.
+
+Not in this release: the Windows EXE is not code-signed, so SmartScreen may warn ("More info", then "Run anyway"). Every release lists a SHA-256 for each file. The winget package waits for Microsoft's review; 1.3.0 is not sent to winget before that.
+
+Tested on Windows 11. Windows 10 should work but is not tested.
+
+Full detail is in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## What was new in v1.2.0
 
 **New features that save clicks.**
 
@@ -28,12 +49,6 @@ Version 1.0.0 was the **first stable release**. 1.1.0 was a maintenance release,
 - **Hebrew and English:** counts of one item now read correctly, for example "1 valid URL".
 - **Queue fixes:** the right-click menu now acts on the row you clicked. Stop all and Cancel stop a download sooner, and a cancel no longer shows a "Download error" notification.
 - **Qt toolkit:** PySide6 6.12.1.
-
-Not in this release: the Windows EXE is not code-signed, so SmartScreen may warn ("More info", then "Run anyway"). Every release lists a SHA-256 for each file. The winget package waits for Microsoft's review; 1.2.0 is not sent to winget before that.
-
-Tested on Windows 11. Windows 10 should work but is not tested.
-
-Full detail is in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 

@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Cancel and Stop act while yt-dlp reads the page.** Before, a cancel before the first progress report waited until that report. Now the yt-dlp message bridge stops the download at the next yt-dlp message, usually within a second. Once the transfer starts, the progress hook handles the cancel as before, so a merge or conversion is never cut off halfway. One page request that never answers still waits for the network timeout.
+
+---
+
+## [1.3.0] - 2026-12-19
+
 ### Added
 
 - **High contrast theme.** A third choice in the Theme list in Settings: black background, white text, yellow accents and a thick cyan focus ring. Text pairs reach a contrast of 7:1 or more and borders and focus 3:1 or more. Disabled controls get a dashed border and the selected tab is bold, so no state shows by color alone. It works with every text size and in Hebrew. Saved settings keep their theme, and an unknown value still falls back to Dark.
