@@ -216,6 +216,30 @@ def cap_format_fps(format_string: str, max_fps: int) -> str:
     return f"{capped}/{format_string}"
 
 
+# Live stream recording (1.4.0). "Stop after" choices in minutes, 0 means no
+# limit. A stream that has not started yet is waited for: yt-dlp waits until
+# the planned start, but never less than the first and never more than the
+# second number of seconds, then looks again. So a stream with no known start
+# is checked every minute and a far-off one at least every 5 minutes.
+LIVE_MAX_MINUTES_NONE = 0
+LIVE_MAX_MINUTES_CHOICES = (LIVE_MAX_MINUTES_NONE, 30, 60, 120, 240)
+LIVE_WAIT_RETRY_SECONDS = (60, 300)
+# Sites where yt-dlp can record a live stream from its start (live_from_start).
+LIVE_FROM_START_SITES = ("YouTube",)
+
+
+def valid_live_max_minutes(value: object) -> int:
+    """``value`` if it is a "stop after" choice from ``LIVE_MAX_MINUTES_CHOICES``, else 0 (no limit)."""
+    if isinstance(value, int) and not isinstance(value, bool) and value in LIVE_MAX_MINUTES_CHOICES:
+        return value
+    return LIVE_MAX_MINUTES_NONE
+
+
+def supports_live_from_start(url: str) -> bool:
+    """True if the app can record the live stream at ``url`` from its start (YouTube only)."""
+    return tested_site_name(url) in LIVE_FROM_START_SITES
+
+
 # YouTube rate-limits subtitle requests. A 2 s gap between subtitle downloads
 # avoids the HTTP 429 cascade that would otherwise abort the video download.
 SUBTITLE_SLEEP_SECONDS = 2
@@ -285,6 +309,14 @@ class DownloadOptions:
             of the quality preset and the codec preferences.
         auto_folder: One of ``AUTO_FOLDER_MODES``. Any mode but "off" puts
             the files into a subfolder of ``output_dir``.
+        live_stream: Record a live stream. The download waits for a stream
+            that has not started, and Stop ends the recording and keeps the
+            file.
+        live_from_start: Record from the start of the stream, not from now
+            (yt-dlp's ``live_from_start``). Only used with ``live_stream``,
+            and only for the sites in ``LIVE_FROM_START_SITES``.
+        live_max_seconds: Stop the recording by itself after this many
+            seconds and keep the file. 0 means no limit.
     """
 
     url: str
@@ -315,6 +347,9 @@ class DownloadOptions:
     custom_format: str = ""
     auto_folder: str = AUTO_FOLDER_OFF
     max_fps: int = MAX_FPS_ANY
+    live_stream: bool = False
+    live_from_start: bool = False
+    live_max_seconds: int = 0
 
     @property
     def can_embed_thumbnail(self) -> bool:
@@ -427,6 +462,7 @@ def build_ydl_opts(
     ydl_opts.update(_audio_opts(options))
     ydl_opts.update(_photo_opts(options.url))
     ydl_opts.update(_format_sort_opts(options))
+    ydl_opts.update(_live_opts(options))
     ydl_opts.update(network_opts(options.proxy, options.cookies_browser, options.cookies_profile))
     postprocessors = build_postprocessors(options)
     if postprocessors:
@@ -632,3 +668,14 @@ def _format_sort_opts(options: DownloadOptions) -> dict[str, Any]:
     ]
     sort = [field for field in fields if field]
     return {"format_sort": sort} if sort else {}
+
+
+def _live_opts(options: DownloadOptions) -> dict[str, Any]:
+    # The maximum length is not a yt-dlp option: the wrapper stops the
+    # recording itself (see ``live_recording``).
+    if not options.live_stream:
+        return {}
+    opts: dict[str, Any] = {"wait_for_video": LIVE_WAIT_RETRY_SECONDS}
+    if options.live_from_start and supports_live_from_start(options.url):
+        opts["live_from_start"] = True
+    return opts
