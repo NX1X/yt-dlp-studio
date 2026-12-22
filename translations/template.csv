@@ -631,6 +631,27 @@ max_fps_any,Any,,missing
 max_fps_value,{fps} fps,,missing
 tooltip_max_fps,"Prefer video up to this frame rate. If no format fits, the best one is used. Not used for audio.",,missing
 summary_max_fps,Up to {fps} fps,,missing
+checkbox_live_stream,Live stream,,missing
+tooltip_live_stream,"Record a live stream. If it has not started, the app waits for it. Stop ends the recording and keeps the file.",,missing
+checkbox_live_from_start,Record from the start,,missing
+tooltip_live_from_start,"Record the stream from its first moment, not from now. YouTube only.",,missing
+tooltip_live_from_start_other,Recording from the start works for YouTube links only.,,missing
+label_live_max_length,Stop after,,missing
+tooltip_live_max_length,The recording stops by itself after this time and keeps the file.,,missing
+live_max_minutes,{minutes} min,,missing
+live_max_hours,{hours} h,,missing
+live_max_one_hour,1 h,,missing
+live_max_two_hours,2 h,,missing
+summary_live,Live stream,,missing
+live_log_detected,This is a live stream. It will be recorded as a live stream.,,missing
+live_log_from_start_youtube_only,Recording from the start works for YouTube only. Recording from now.,,missing
+live_log_limit_reached,Maximum length reached. Stopping the recording.,,missing
+live_log_recording_kept,Recording stopped. The file is kept.,,missing
+live_waiting_status,Waiting for the stream to start,,missing
+live_waiting_status_at,Waiting for the stream to start ({time}),,missing
+live_recording_status,Recording {time} - {size},,missing
+live_recording_short,Recording,,missing
+live_progress_log,"Recording: {time}, {size}",,missing
 tooltip_audio_bitrate_lossless,"FLAC and WAV are lossless, so the bitrate has no effect.",,missing
 text_advanced_in_settings,"Browser cookies, proxy, file names and format options are in the Settings tab.",,missing
 button_open_settings,Open Settings,,missing

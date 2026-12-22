@@ -43,7 +43,16 @@ from PySide6.QtWidgets import (
 )
 
 from ..backend.config_manager import ConfigManager
-from ..backend.download_options import MAX_FPS_ANY, MAX_FPS_CHOICES, SUBTITLE_MODES, valid_max_fps
+from ..backend.download_options import (
+    LIVE_MAX_MINUTES_CHOICES,
+    LIVE_MAX_MINUTES_NONE,
+    MAX_FPS_ANY,
+    MAX_FPS_CHOICES,
+    SUBTITLE_MODES,
+    supports_live_from_start,
+    valid_live_max_minutes,
+    valid_max_fps,
+)
 from ..backend.download_presets import DownloadPreset
 from ..backend.format_handler import FormatHandler
 from ..backend.playlist_worker import PlaylistWorker
@@ -131,6 +140,19 @@ def _tier_pixmap(tier: SiteTier, device_ratio: float = 1.0) -> QPixmap:
         painter.drawPoint(QPointF(size / 2, 12.0))
     painter.end()
     return pixmap
+
+
+def _live_max_hours_label(hours: int) -> str:
+    """Label for a whole-hour "Stop after" choice.
+
+    Hebrew has its own words for one hour and two hours ("1 שעות" is wrong), so
+    1 and 2 use their own keys and other values use the "{hours}" key.
+    """
+    if hours == 1:
+        return tr("live_max_one_hour")
+    if hours == 2:
+        return tr("live_max_two_hours")
+    return tr("live_max_hours", hours=hours)
 
 
 class DownloadTab(QWidget):
@@ -492,6 +514,7 @@ class DownloadTab(QWidget):
         speed_row.addWidget(self.max_fps_combo)
         speed_row.addStretch(1)
         grid.addLayout(speed_row, 2, 0, 1, 2)
+        grid.addLayout(self._build_live_row(), 3, 0, 1, 2)
 
         # The advanced options live in the Settings tab.
         advanced_note = QLabel(tr("text_advanced_in_settings"))
@@ -505,7 +528,7 @@ class DownloadTab(QWidget):
         advanced_row.setSpacing(4)
         advanced_row.addWidget(advanced_note, 1)
         advanced_row.addWidget(self.open_settings_button)
-        grid.addLayout(advanced_row, 3, 0, 1, 2)
+        grid.addLayout(advanced_row, 4, 0, 1, 2)
 
         for checkbox in (
             self.subtitles_checkbox,
@@ -513,12 +536,56 @@ class DownloadTab(QWidget):
             self.embed_cover_checkbox,
             self.metadata_checkbox,
             self.comments_checkbox,
+            self.live_checkbox,
         ):
             checkbox.toggled.connect(self._update_more_summary)
         self.subtitle_langs_input.textChanged.connect(self._update_more_summary)
         self.speed_limit_spinbox.valueChanged.connect(self._update_more_summary)
         self.max_fps_combo.currentIndexChanged.connect(self._update_more_summary)
         return widget
+
+    def _build_live_row(self) -> QHBoxLayout:
+        """Live stream recording (1.4.0): the mode, "from the start" and the maximum length."""
+        self.live_checkbox = QCheckBox(tr("checkbox_live_stream"))
+        self.live_checkbox.setToolTip(tr("tooltip_live_stream"))
+        self.live_from_start_checkbox = QCheckBox(tr("checkbox_live_from_start"))
+        self.live_from_start_checkbox.setToolTip(tr("tooltip_live_from_start"))
+        self.live_max_label = QLabel(tr("label_live_max_length"))
+        self.live_max_combo = QComboBox()
+        for minutes in LIVE_MAX_MINUTES_CHOICES:
+            if minutes == LIVE_MAX_MINUTES_NONE:
+                label = tr("text_unlimited")
+            elif minutes % 60:
+                label = tr("live_max_minutes", minutes=minutes)
+            else:
+                label = _live_max_hours_label(minutes // 60)
+            self.live_max_combo.addItem(label, minutes)
+        self.live_max_combo.setToolTip(tr("tooltip_live_max_length"))
+        self.live_max_combo.setAccessibleName(tr("label_live_max_length"))
+        self.live_max_label.setBuddy(self.live_max_combo)
+        self.live_checkbox.toggled.connect(self._update_live_controls)
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        row.addWidget(self.live_checkbox)
+        row.addSpacing(12)
+        row.addWidget(self.live_from_start_checkbox)
+        row.addSpacing(12)
+        row.addWidget(self.live_max_label)
+        row.addWidget(self.live_max_combo)
+        row.addStretch(1)
+        self._update_live_controls()
+        return row
+
+    def _update_live_controls(self, *_args) -> None:
+        """The live options work only in live mode. "From the start" is for YouTube only."""
+        live = self.live_checkbox.isChecked()
+        youtube = supports_live_from_start(self.url_input.text().strip()) if hasattr(self, "url_input") else False
+        self.live_from_start_checkbox.setEnabled(live and youtube)
+        self.live_from_start_checkbox.setToolTip(
+            tr("tooltip_live_from_start" if youtube else "tooltip_live_from_start_other")
+        )
+        self.live_max_label.setEnabled(live)
+        self.live_max_combo.setEnabled(live)
 
     def _build_log_section(self) -> CollapsibleSection:
         """The activity log, folded away by default."""
@@ -561,6 +628,8 @@ class DownloadTab(QWidget):
         fps = self._current_max_fps()
         if fps:
             parts.append(tr("summary_max_fps", fps=ltr(str(fps))))
+        if self.live_checkbox.isChecked():
+            parts.append(tr("summary_live"))
         self.more_section.set_summary(", ".join(parts) if parts else tr("more_options_default"))
 
     # ------------------------------------------------------------------
@@ -793,6 +862,7 @@ class DownloadTab(QWidget):
         self._set_url_error("")
         self.site_tier_label.update_for_url(text)
         self._sync_site_tier_icon()
+        self._update_live_controls()
 
     def _sync_site_tier_icon(self) -> None:
         tier = self.site_tier_label.tier
@@ -1060,6 +1130,9 @@ class DownloadTab(QWidget):
             download_metadata=self.metadata_checkbox.isChecked(),
             download_comments=self.comments_checkbox.isChecked(),
             auto_number_duplicates=True,
+            live_mode=self.live_checkbox.isChecked(),
+            live_from_start=self.live_checkbox.isChecked() and self.live_from_start_checkbox.isChecked(),
+            live_max_minutes=valid_live_max_minutes(self.live_max_combo.currentData()),
         )
 
     def _report_added(self, task: DownloadTask, index: int, start_now: bool) -> None:
@@ -1185,6 +1258,10 @@ class DownloadTab(QWidget):
             self.site_tier_label.update_for_url(video_info.url)
             self._sync_site_tier_icon()
         self.log_widget.append_success(tr("log_video_info_fetched", title=video_info.title))
+        if getattr(video_info, "is_live_stream", False) and not self.live_checkbox.isChecked():
+            # Offer the live options: the stream is recorded as a live stream.
+            self.live_checkbox.setChecked(True)
+            self.log_widget.append_info(tr("live_log_detected"))
 
         dialog = VideoInfoDialog(video_info, self)
         # The dialog shows a Download button because this is connected. The

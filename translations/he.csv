@@ -723,6 +723,27 @@ max_fps_any,Any,כלשהו,ok
 max_fps_value,{fps} fps,{fps} פריימים לשנייה,ok
 tooltip_max_fps,"Prefer video up to this frame rate. If no format fits, the best one is used. Not used for audio.","העדף וידאו עד קצב הפריימים הזה. אם אין פורמט מתאים, יורד הפורמט הטוב ביותר. לא חל על אודיו.",ok
 summary_max_fps,Up to {fps} fps,עד {fps} פריימים לשנייה,ok
+checkbox_live_stream,Live stream,שידור חי,ok
+tooltip_live_stream,"Record a live stream. If it has not started, the app waits for it. Stop ends the recording and keeps the file.","הקלטת שידור חי. אם השידור עוד לא התחיל, התוכנה ממתינה לו. עצירה מסיימת את ההקלטה ושומרת את הקובץ.",ok
+checkbox_live_from_start,Record from the start,הקלט מההתחלה,ok
+tooltip_live_from_start,"Record the stream from its first moment, not from now. YouTube only.","הקלטת השידור מהרגע הראשון שלו, לא מעכשיו. ב-YouTube בלבד.",ok
+tooltip_live_from_start_other,Recording from the start works for YouTube links only.,הקלטה מההתחלה אפשרית רק בקישורי YouTube.,ok
+label_live_max_length,Stop after,עצור אחרי,ok
+tooltip_live_max_length,The recording stops by itself after this time and keeps the file.,"ההקלטה נעצרת מעצמה אחרי הזמן הזה, והקובץ נשמר.",ok
+live_max_minutes,{minutes} min,{minutes} דקות,ok
+live_max_hours,{hours} h,{hours} שעות,ok
+live_max_one_hour,1 h,שעה,ok
+live_max_two_hours,2 h,שעתיים,ok
+summary_live,Live stream,שידור חי,ok
+live_log_detected,This is a live stream. It will be recorded as a live stream.,זה שידור חי. הוא יוקלט כשידור חי.,ok
+live_log_from_start_youtube_only,Recording from the start works for YouTube only. Recording from now.,הקלטה מההתחלה אפשרית רק ב-YouTube. מקליט מעכשיו.,ok
+live_log_limit_reached,Maximum length reached. Stopping the recording.,ההקלטה הגיעה לאורך המרבי ונעצרת.,ok
+live_log_recording_kept,Recording stopped. The file is kept.,ההקלטה נעצרה. הקובץ נשמר.,ok
+live_waiting_status,Waiting for the stream to start,ממתין לתחילת השידור,ok
+live_waiting_status_at,Waiting for the stream to start ({time}),ממתין לתחילת השידור ({time}),ok
+live_recording_status,Recording {time} - {size},מקליט {time} - {size},ok
+live_recording_short,Recording,מקליט,ok
+live_progress_log,"Recording: {time}, {size}","מקליט: {time}, {size}",ok
 tooltip_audio_bitrate_lossless,"FLAC and WAV are lossless, so the bitrate has no effect.","FLAC ו-WAV הם ללא אובדן איכות, ולכן קצב הסיביות לא משפיע.",ok
 text_advanced_in_settings,"Browser cookies, proxy, file names and format options are in the Settings tab.","עוגיות מהדפדפן, פרוקסי, שמות קבצים ואפשרויות פורמט נמצאים בלשונית ההגדרות.",ok
 button_open_settings,Open Settings,פתח הגדרות,ok
