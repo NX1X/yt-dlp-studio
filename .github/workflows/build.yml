@@ -36,7 +36,7 @@ jobs:
       build: ${{ steps.diff.outputs.build }}
     steps:
     - name: Harden runner
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true
@@ -91,7 +91,7 @@ jobs:
       # dependency exfiltrating data or pulling from an unexpected origin.
       # SHA pinned (Renovate keeps the digest current; matches the repo
       # convention for every other third-party action).
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true                 # no apt/sudo step in this job
@@ -115,7 +115,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: '3.14.10'
+        python-version: '3.14.11'
         cache: pip
         cache-dependency-path: requirements/ci-tools.txt
 
@@ -157,7 +157,7 @@ jobs:
       # job). The job itself must still run and report: a skipped matrix job
       # shows an unexpanded name, which would leave the required "Tests
       # (ubuntu-26.04)" and "Tests (windows-2025)" checks pending.
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: false                # Linux leg runs `sudo apt-get`
@@ -194,7 +194,7 @@ jobs:
       if: needs.changes.outputs.code == 'true'
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: '3.14.10'
+        python-version: '3.14.11'
         cache: pip
         cache-dependency-path: requirements/*.txt
 
@@ -288,7 +288,7 @@ jobs:
       # redirect to objects.githubusercontent.com (the GitHub release CDN) -
       # both already in the baseline. Sigstore endpoints (incl. the often-
       # missed sigstore.github.com) are required by attest-build-provenance.
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true                 # Windows; no sudo step
@@ -320,7 +320,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: '3.14.10'
+        python-version: '3.14.11'
         cache: pip
         cache-dependency-path: requirements/*.txt
 
@@ -501,7 +501,7 @@ jobs:
       # Baseline plus the certificate revocation hosts that Windows asks when
       # it checks the signature of the installer and the installed EXE
       # (blocked, they may stall a launch while Windows waits for an answer).
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true                 # Windows; no sudo step
@@ -579,7 +579,7 @@ jobs:
       # and the Ubuntu archive for apt inside the container. uv,
       # python-build-standalone and the AppImage tools come from github.com
       # release assets; wheels from PyPI.
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true                 # docker needs no sudo here
@@ -674,7 +674,7 @@ jobs:
       # See lint job for rationale. Baseline plus the Fedora registry and its
       # layer CDN (image pull) and the single dnf mirror. No sudo:
       # the runner user can use docker without it.
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true                 # docker needs no sudo here

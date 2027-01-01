@@ -65,7 +65,7 @@ jobs:
       # StepSecurity harden-runner: per-job egress allowlist in `block` mode.
       # pip-audit queries two CVE backends — PyPI JSON for package metadata
       # and api.osv.dev for advisory data. No `deps.dev` (that's Scorecard).
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true
@@ -90,7 +90,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: '3.14.10'
+        python-version: '3.14.11'
 
     - name: Install pip-audit
       # Hash-pinned CI tooling (see requirements/ci-tools.in).
@@ -122,7 +122,7 @@ jobs:
       # zizmor's online audits hit api.github.com only (to resolve action
       # SHAs / permissions). SARIF upload via codeql-action/upload-sarif
       # also goes through api.github.com.
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true
@@ -146,7 +146,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: '3.14.10'
+        python-version: '3.14.11'
 
     - name: Install zizmor
       # Hash-pinned CI tooling (see requirements/ci-tools.in).
@@ -169,7 +169,7 @@ jobs:
 
     - name: Upload SARIF to code scanning
       if: always() && github.event.pull_request.head.repo.fork != true
-      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         sarif_file: zizmor.sarif
         category: zizmor
@@ -206,7 +206,7 @@ jobs:
       # of a `block`-mode false positive; if a check fails on an unlisted
       # endpoint, the harden-runner network log in the run summary will name
       # it — add it here and rerun (do NOT flip the policy back to audit).
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true
@@ -253,7 +253,7 @@ jobs:
         publish_results: true
 
     - name: Upload Scorecard SARIF to code scanning
-      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         sarif_file: scorecard.sarif
         category: scorecard

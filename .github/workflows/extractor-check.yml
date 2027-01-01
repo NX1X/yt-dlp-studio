@@ -63,7 +63,7 @@ jobs:
       # www.tiktok.com. Its mobile API host (api16-normal-c-useast1a.tiktokv.com)
       # is used only when the app_info extractor argument is set, which this
       # app never does, and the media CDN hosts only for a download.
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true                 # no apt/sudo step in this job
@@ -92,7 +92,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: '3.14.10'
+        python-version: '3.14.11'
 
     - name: Install Python dependencies
       run: |
@@ -168,7 +168,7 @@ jobs:
       issues: write       # create the label, open, comment on and close the issue
     steps:
     - name: Harden runner
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: block
         disable-sudo: true                 # no sudo step in this job
